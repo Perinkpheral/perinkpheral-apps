@@ -1,0 +1,63 @@
+{
+  "no_data": "Нет данных",
+  "good": "Хорошо",
+  "fair": "Удовлетворительно",
+  "moderate": "Умеренно",
+  "poor": "Плохо",
+  "very_poor": "Очень плохо",
+  "extreme": "Опасно",
+  "sensitive": "Для чувствительных",
+  "unhealthy": "Плохо",
+  "very_unhealthy": "Очень плохо",
+  "hazardous": "Опасно",
+  "pm25": "PM2.5",
+  "pm10": "PM10",
+  "ozone": "Озон",
+  "uv": "УФ",
+  "birch": "Береза",
+  "grass": "Травы",
+  "manifest": {
+    "title": "Качество воздуха",
+    "description": "Вредные частицы, УФ и главные раздражители",
+    "settings": {
+      "city": {
+        "title": "Город"
+      },
+      "lat": {
+        "title": "Широта"
+      },
+      "lon": {
+        "title": "Долгота"
+      },
+      "scale": {
+        "title": "Индекс",
+        "options": {
+          "European": "Европейский",
+          "US": "США"
+        }
+      },
+      "every": {
+        "title": "Обновление",
+        "options": {
+          "15 min": "15 мин",
+          "30 min": "30 мин",
+          "1 h": "1 ч"
+        }
+      },
+      "header_city": {
+        "title": "Город в заголовке"
+      }
+    }
+  },
+  "no2": "NO2",
+  "so2": "SO2",
+  "co": "CO",
+  "dust": "Пыль",
+  "alder": "Ольха",
+  "mugwort": "Полынь",
+  "ragweed": "Амброзия",
+  "olive": "Олива",
+  "decimal_point": ",",
+  "storage_error": "Ошибка",
+  "storage_error_second": "хранилища."
+}

@@ -1,0 +1,42 @@
+{
+  "http://torrent.test:8080/transmission/rpc?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "status": 409,
+    "body": "",
+    "headers": {
+      "X-Transmission-Session-Id": "csrf-fixture"
+    }
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=probe-session": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "body": "{\"result\":\"success\",\"arguments\":{\"rpc-version\":18}}"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=pause": {
+    "method": "POST",
+    "request_body": "{\"method\":\"torrent-stop\",\"arguments\":{\"ids\":[\"0000000000000000000000000000000000000002\"]}}",
+    "body": "{\"result\":\"success\"}"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=resume": {
+    "method": "POST",
+    "request_body": "{\"method\":\"torrent-start\",\"arguments\":{\"ids\":[\"0000000000000000000000000000000000000002\"]}}",
+    "body": "{\"result\":\"success\"}"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=list-0": {
+    "file": "transmission-empty.json"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=list-1": {
+    "file": "transmission-empty.json"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=list-2": {
+    "file": "transmission-empty.json"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=list-3": {
+    "file": "transmission-empty.json"
+  },
+  "http://torrent.test:8080*": {
+    "status": 404,
+    "body": ""
+  }
+}

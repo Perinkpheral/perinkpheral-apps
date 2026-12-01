@@ -1,0 +1,39 @@
+{
+  "http://torrent.test:8080/api/v2/app/version?fixture=probe": {
+    "body": "v5.0.3"
+  },
+  "http://torrent.test:8080/api/v2/auth/login?fixture=login": {
+    "method": "POST",
+    "request_body": "username=owner&password=pass",
+    "body": "Ok.",
+    "headers": {
+      "Set-Cookie": "SID=fixture; HttpOnly; path=/"
+    }
+  },
+  "http://torrent.test:8080/api/v2/torrents/stop?fixture=pause": {
+    "method": "POST",
+    "request_body": "hashes=0000000000000000000000000000000000000002",
+    "body": ""
+  },
+  "http://torrent.test:8080/api/v2/torrents/start?fixture=resume": {
+    "method": "POST",
+    "request_body": "hashes=0000000000000000000000000000000000000002",
+    "body": ""
+  },
+  "http://torrent.test:8080/api/v2/torrents/info?fixture=list-0": {
+    "file": "qbittorrent-empty.json"
+  },
+  "http://torrent.test:8080/api/v2/torrents/info?fixture=list-1": {
+    "file": "qbittorrent-empty.json"
+  },
+  "http://torrent.test:8080/api/v2/torrents/info?fixture=list-2": {
+    "file": "qbittorrent-empty.json"
+  },
+  "http://torrent.test:8080/api/v2/torrents/info?fixture=list-3": {
+    "file": "qbittorrent-empty.json"
+  },
+  "http://torrent.test:8080*": {
+    "status": 404,
+    "body": ""
+  }
+}

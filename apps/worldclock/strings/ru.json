@@ -1,0 +1,18 @@
+{
+  "sunday": "Воскресенье",
+  "monday": "Понедельник",
+  "tuesday": "Вторник",
+  "wednesday": "Среда",
+  "thursday": "Четверг",
+  "friday": "Пятница",
+  "saturday": "Суббота",
+  "manifest": {
+    "title": "Мировые часы",
+    "description": "Время в нескольких городах",
+    "settings": {
+      "cities": {
+        "title": "Города"
+      }
+    }
+  }
+}

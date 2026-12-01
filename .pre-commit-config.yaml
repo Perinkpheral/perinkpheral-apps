@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: MIT
+# Commit-time checks, the same rules as perinkpheral-os. Install once per clone:
+# pre-commit install. CI runs the same hooks on every file (the Lint job).
+minimum_pre_commit_version: "4.0.0"
+default_install_hook_types: [pre-commit]
+# The catalog is build output; mock answers in tests are byte-exact.
+exclude: >-
+  (?x)^(
+    catalog/|
+    glyphs/|
+    .*\.(png|bmp|jpg|webp|wasm|bin|pdf|otf|ttf|glyphs)$
+  )
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^(tests|apps/[^/]+/test)/
+      - id: end-of-file-fixer
+        exclude: ^(tests|apps/[^/]+/test)/
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: ^(tests|apps/[^/]+/test)/
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-symlinks
+      - id: check-yaml
+      - id: check-json
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: check-added-large-files
+        # --enforce-all: CI runs every file, not only the added ones.
+        args: [--maxkb=1024, --enforce-all]
+      - id: detect-private-key
+
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v23.1.5
+    hooks:
+      - id: clang-format
+        types_or: [c]
+
+  - repo: local
+    hooks:
+      - id: cppcheck
+        name: cppcheck
+        language: python
+        additional_dependencies: [cppcheck==1.5.3]
+        entry: >-
+          cppcheck --std=c11 --language=c --enable=warning,performance,portability
+          --inline-suppr --quiet --error-exitcode=1
+          --suppress=missingIncludeSystem --suppress=missingInclude
+          --suppressions-list=tools/lint/cppcheck-suppressions.txt
+          --include=tools/lint/cppcheck.h
+          --template={file}:{line}:\ {severity}/{id}:\ {message}
+        types: [c]
+
+      - id: text-rules
+        name: text rules
+        language: script
+        entry: tools/lint/text_rules.py
+        types: [text]
+        exclude: (^|/)ru\.json$|\.ru\.
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck

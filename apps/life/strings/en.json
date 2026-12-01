@@ -1,0 +1,8 @@
+{
+  "generation": "Gen",
+  "running": "Running",
+  "paused": "Paused",
+  "empty": "Empty",
+  "paused_actions": "OK: Run  Down: Step",
+  "pause_action": "OK: Pause"
+}

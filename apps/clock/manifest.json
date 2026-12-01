@@ -1,0 +1,27 @@
+{
+  "name": "clock",
+  "title": "Clock",
+  "author": "Perinkpheral",
+  "description": "Large clock with the date",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "raw",
+  "fullscreen": true,
+  "icon": [
+    "...#####...",
+    "..#.....#..",
+    ".#...#...#.",
+    "#....#....#",
+    "#....#....#",
+    "#....###..#",
+    "#.........#",
+    "#.........#",
+    ".#.......#.",
+    "..#.....#..",
+    "...#####..."
+  ],
+  "intents": [
+    "time_changed"
+  ]
+}

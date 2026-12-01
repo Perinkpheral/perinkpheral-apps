@@ -1,0 +1,27 @@
+{
+  "app": "apps/github",
+  "at": 1794832200,
+  "tz": "Europe/Moscow",
+  "language": "en",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "store": {
+    "token": "offline-test-token",
+    "refresh": "6 h"
+  },
+  "mocks": {
+    "https://api.github.com/graphql": {
+      "status": 200,
+      "body": "{\"data\":{\"viewer\":null},\"errors\":[{\"type\":\"RATE_LIMITED\",\"message\":\"API rate limit exceeded\"}]}",
+      "headers": {
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Reset": "1794859200",
+        "Retry-After": "43200"
+      }
+    }
+  },
+  "steps": [
+    "wait 2",
+    "shot rate-limited"
+  ]
+}

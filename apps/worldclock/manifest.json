@@ -1,0 +1,39 @@
+{
+  "name": "worldclock",
+  "title": "World clock",
+  "author": "Perinkpheral",
+  "description": "Time in several cities",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "raw",
+  "fullscreen": false,
+  "settings": [
+    {
+      "key": "cities",
+      "type": "list",
+      "title": "Cities",
+      "default": [
+        "London",
+        "New York",
+        "Tokyo"
+      ]
+    }
+  ],
+  "intents": [
+    "time_changed"
+  ],
+  "icon": [
+    "...#####...",
+    "..#..#..#..",
+    ".#.#...#.#.",
+    "#..#...#..#",
+    "#..#...#..#",
+    "###########",
+    "#..#...#..#",
+    "#..#...#..#",
+    ".#.#...#.#.",
+    "..#..#..#..",
+    "...#####..."
+  ]
+}

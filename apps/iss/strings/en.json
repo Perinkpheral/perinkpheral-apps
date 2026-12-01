@@ -1,0 +1,13 @@
+{
+  "north": "N",
+  "south": "S",
+  "east": "E",
+  "west": "W",
+  "kmh": "km/h",
+  "altitude": "Altitude",
+  "velocity": "Speed",
+  "meters": "m",
+  "update_failed": "Update failed",
+  "last_update": "Last update: {0}",
+  "decimal_point": "."
+}

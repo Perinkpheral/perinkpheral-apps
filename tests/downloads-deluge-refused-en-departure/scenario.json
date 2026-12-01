@@ -1,0 +1,21 @@
+{
+  "app": "tests/fixtures/downloads/sim",
+  "at": 1794832200,
+  "tz": "UTC",
+  "font": "departure",
+  "language": "en",
+  "glyphs": "glyphs",
+  "store": {
+    "address": "http://torrent.test:8080",
+    "login": "owner",
+    "password": "wrong"
+  },
+  "mocks": "../fixtures/downloads/mocks-deluge-refused.json",
+  "steps": [
+    "wait 2",
+    "shot login-refused",
+    "forward 300",
+    "wait 2",
+    "shot login-refused-retry"
+  ]
+}

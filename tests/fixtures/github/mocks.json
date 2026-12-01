@@ -1,0 +1,6 @@
+{
+  "https://api.github.com/graphql": {
+    "status": 200,
+    "file": "calendar.json"
+  }
+}

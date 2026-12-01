@@ -1,0 +1,16 @@
+{
+  "app": "apps/power",
+  "at": 1774742400,
+  "tz": "Europe/Berlin",
+  "language": "en",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "mocks": "mocks.json",
+  "steps": [
+    "wait 2",
+    "shot before-jump",
+    "forward 3600",
+    "wait 2",
+    "shot after-jump"
+  ]
+}

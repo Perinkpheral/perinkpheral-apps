@@ -1,0 +1,6 @@
+{
+  "http://torrent.test:8080*": {
+    "status": 404,
+    "body": ""
+  }
+}

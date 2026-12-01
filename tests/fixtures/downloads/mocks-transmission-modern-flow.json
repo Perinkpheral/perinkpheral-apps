@@ -1,0 +1,51 @@
+{
+  "http://torrent.test:8080/transmission/rpc?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "status": 409,
+    "body": "",
+    "headers": {
+      "X-Transmission-Session-Id": "csrf-fixture"
+    }
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=probe-session-legacy": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method not found\"}}"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=probe-session": {
+    "method": "POST",
+    "request_body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"session_get\",\"params\":{}}",
+    "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"rpc_version_semver\":\"6.0.0\"}}"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=list-legacy": {
+    "method": "POST",
+    "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method not found\"}}"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=pause": {
+    "method": "POST",
+    "request_body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"torrent_stop\",\"params\":{\"ids\":[\"0000000000000000000000000000000000000002\"]}}",
+    "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=resume": {
+    "method": "POST",
+    "request_body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"torrent_start\",\"params\":{\"ids\":[\"0000000000000000000000000000000000000002\"]}}",
+    "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=list-0": {
+    "file": "transmission-modern.json"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=list-1": {
+    "file": "transmission-modern-paused.json"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=list-2": {
+    "file": "transmission-modern-resumed.json"
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=list-3": {
+    "file": "transmission-modern-changed.json"
+  },
+  "http://torrent.test:8080*": {
+    "status": 404,
+    "body": ""
+  }
+}

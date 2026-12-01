@@ -1,0 +1,29 @@
+{
+  "http://torrent.test:8080/api/v2/app/version": {
+    "method": "GET",
+    "body": "v5.3.1"
+  },
+  "http://torrent.test:8080/api/v2/auth/login": {
+    "method": "POST",
+    "request_body": "username=admin&password=pass",
+    "status": 204,
+    "headers": {
+      "set-cookie": "QBT_SID_18080=nOfI0QfxoQZs/rjbE6QFuH3u/T9YJs6r; HttpOnly; SameSite=Lax; expires=Mon, 30-Nov-2026 03:43:12 GMT; path=/"
+    },
+    "body": ""
+  },
+  "http://torrent.test:8080/api/v2/torrents/info*": {
+    "method": "GET",
+    "file": "qbittorrent.json"
+  },
+  "http://torrent.test:8080/api/v2/torrents/stop": {
+    "method": "POST",
+    "status": 204,
+    "body": ""
+  },
+  "http://torrent.test:8080/api/v2/torrents/start": {
+    "method": "POST",
+    "status": 204,
+    "body": ""
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "today": "сегодня",
+  "this_week": "за неделю",
+  "storage_error": "Ошибка хранилища.",
+  "manifest": {
+    "description": "Непрерывная активность",
+    "settings": {
+      "token": {
+        "title": "Токен",
+        "help": "Токен со страницы github.com/settings/tokens"
+      },
+      "refresh": {
+        "title": "Обновление",
+        "options": {
+          "1 h": "1 ч",
+          "6 h": "6 ч",
+          "12 h": "12 ч",
+          "24 h": "Ежедневно"
+        }
+      }
+    }
+  },
+  "month_1": "янв",
+  "month_2": "фев",
+  "month_3": "мар",
+  "month_4": "апр",
+  "month_5": "май",
+  "month_6": "июн",
+  "month_7": "июл",
+  "month_8": "авг",
+  "month_9": "сен",
+  "month_10": "окт",
+  "month_11": "ноя",
+  "month_12": "дек"
+}

@@ -1,0 +1,14 @@
+{
+  "app": "apps/worldclock",
+  "at": 1795968030,
+  "tz": "UTC",
+  "language": "ru",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "store": {
+    "cities": "London\nAtlantis\nKathmandu\nSydney"
+  },
+  "steps": [
+    "shot places"
+  ]
+}

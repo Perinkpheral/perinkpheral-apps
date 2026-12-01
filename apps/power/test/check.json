@@ -1,0 +1,13 @@
+{
+  "at": 1795968000,
+  "tz": "Europe/Berlin",
+  "mocks": {
+    "https://api.energy-charts.info/price?bzn=*": {
+      "status": 200,
+      "file": "../../../tests/fixtures/power/today-only.json"
+    }
+  },
+  "store": {
+    "zone": "Netherlands (NL)"
+  }
+}

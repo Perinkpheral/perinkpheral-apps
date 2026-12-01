@@ -1,0 +1,30 @@
+{
+  "http://torrent.test:8080/api/v2/app/version?fixture=probe": {
+    "method": "GET",
+    "request_body": "",
+    "status": 404,
+    "body": ""
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "status": 404,
+    "body": ""
+  },
+  "http://torrent.test:8080/rpc?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "status": 404,
+    "body": ""
+  },
+  "http://torrent.test:8080/json?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"auth.check_session\",\"params\":[]}",
+    "body": "{\"id\":1,\"result\":false,\"error\":null}"
+  },
+  "http://torrent.test:8080/json?fixture=login": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"auth.login\",\"params\":[\"wrong\"]}",
+    "body": "{\"id\":1,\"result\":false,\"error\":null}"
+  }
+}

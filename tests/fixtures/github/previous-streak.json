@@ -1,0 +1,42 @@
+{
+  "data": {
+    "viewer": {
+      "login": "desk-owner",
+      "contributionsCollection": {
+        "contributionCalendar": {
+          "totalContributions": 3,
+          "weeks": [
+            {
+              "contributionDays": [
+                {
+                  "date": "2025-11-13",
+                  "contributionCount": 0,
+                  "contributionLevel": "NONE"
+                },
+                {
+                  "date": "2025-11-14",
+                  "contributionCount": 1,
+                  "contributionLevel": "FIRST_QUARTILE"
+                },
+                {
+                  "date": "2025-11-15",
+                  "contributionCount": 1,
+                  "contributionLevel": "FIRST_QUARTILE"
+                }
+              ]
+            },
+            {
+              "contributionDays": [
+                {
+                  "date": "2025-11-16",
+                  "contributionCount": 1,
+                  "contributionLevel": "FIRST_QUARTILE"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

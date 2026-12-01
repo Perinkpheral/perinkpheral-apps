@@ -1,0 +1,1 @@
+{"description":"Непрерывная активность","settings":{"token":{"title":"Токен","help":"Токен со страницы github.com/settings/tokens"},"refresh":{"title":"Обновление","options":{"1 h":"1 ч","6 h":"6 ч","12 h":"12 ч","24 h":"Ежедневно"}}}}

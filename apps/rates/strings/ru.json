@@ -1,0 +1,37 @@
+{
+  "no_data": "Нет данных",
+  "currency_name": "{0}",
+  "manifest": {
+    "title": "Курсы валют",
+    "description": "Курсы валют ЦБ РФ",
+    "settings": {
+      "codes": {
+        "title": "Валюты",
+        "help": "До 8."
+      },
+      "every": {
+        "title": "Обновление",
+        "options": {
+          "1 h": "1 ч",
+          "6 h": "6 ч",
+          "1 d": "1 д"
+        }
+      },
+      "rotate": {
+        "title": "Перелистывание",
+        "options": {
+          "1 min": "1 мин",
+          "2 min": "2 мин",
+          "5 min": "5 мин",
+          "10 min": "10 мин"
+        }
+      }
+    }
+  },
+  "auto": "Авто",
+  "period": "30 дней",
+  "no_history": "Истории пока нет",
+  "decimal_point": ",",
+  "yen": "Иена",
+  "save_failed": "Ошибка хранилища."
+}

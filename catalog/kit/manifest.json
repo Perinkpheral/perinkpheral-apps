@@ -1,0 +1,23 @@
+{
+  "name": "kit",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "title": "UI Kit",
+  "author": "Perinkpheral",
+  "description": "Interface elements for app developers",
+  "abi": 3,
+  "format": "raw",
+  "icon": [
+    "###########",
+    "#.........#",
+    "#.#######.#",
+    "#.........#",
+    "#.###.....#",
+    "#.........#",
+    "#.#####...#",
+    "#.........#",
+    "#......##.#",
+    "#.........#",
+    "###########"
+  ]
+}

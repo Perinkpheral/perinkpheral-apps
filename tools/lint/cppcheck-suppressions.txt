@@ -1,0 +1,7 @@
+# cppcheck findings judged false, one per line: <id>:<file pattern>[:<line>]. Each with its reason.
+# Host tests build with assertions on: the asserted calls are the test.
+assertWithSideEffect:apps/*/test/*
+# assert(fclose(...)) closes the file; cppcheck does not count a call inside assert.
+resourceLeak:apps/*/test/*
+# The loop stops at the header's terminator first; a test's 16-byte header is shorter than 255.
+arrayIndexOutOfBoundsCond:apps/keenetic/auth.c

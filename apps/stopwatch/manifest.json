@@ -1,0 +1,24 @@
+{
+  "name": "stopwatch",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "title": "Stopwatch",
+  "author": "Perinkpheral",
+  "description": "Stopwatch",
+  "abi": 3,
+  "format": "raw",
+  "intents": ["started", "time_changed"],
+  "icon": [
+    "....###....",
+    ".....#.....",
+    "...#####...",
+    "..#.....#..",
+    ".#...#...#.",
+    ".#...#...#.",
+    ".#...###.#.",
+    ".#.......#.",
+    ".#.......#.",
+    "..#.....#..",
+    "...#####..."
+  ]
+}

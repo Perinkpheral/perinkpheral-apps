@@ -1,0 +1,1 @@
+../../../../apps/downloads/adapters.h

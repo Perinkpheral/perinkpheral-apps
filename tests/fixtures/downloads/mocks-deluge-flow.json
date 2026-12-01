@@ -1,0 +1,83 @@
+{
+  "http://torrent.test:8080/api/v2/app/version?fixture=probe": {
+    "method": "GET",
+    "request_body": "",
+    "status": 404,
+    "body": ""
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "status": 404,
+    "body": ""
+  },
+  "http://torrent.test:8080/rpc?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "status": 404,
+    "body": ""
+  },
+  "http://torrent.test:8080/json?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"auth.check_session\",\"params\":[]}",
+    "body": "{\"id\":1,\"result\":false,\"error\":null}"
+  },
+  "http://torrent.test:8080/json?fixture=login": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"auth.login\",\"params\":[\"pass\"]}",
+    "body": "{\"id\":1,\"result\":true,\"error\":null}",
+    "headers": {
+      "Set-Cookie": "_session_id=fixture; path=/; HttpOnly"
+    }
+  },
+  "http://torrent.test:8080/json?fixture=connected": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.connected\",\"params\":[]}",
+    "body": "{\"id\":1,\"result\":true,\"error\":null}"
+  },
+  "http://torrent.test:8080/json?fixture=list-disconnected": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.update_ui\",\"params\":[[\"name\",\"total_remaining\",\"total_wanted\",\"download_payload_rate\",\"upload_payload_rate\",\"eta\",\"state\",\"message\",\"is_finished\"],{}]}",
+    "body": "{\"id\":1,\"error\":null,\"result\":{\"connected\":false,\"torrents\":null,\"filters\":null,\"stats\":{}}}"
+  },
+  "http://torrent.test:8080/json?fixture=hosts": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.get_hosts\",\"params\":[]}",
+    "body": "{\"id\":1,\"error\":null,\"result\":[[\"5e86ebbe1f8e4803860a9cb55847b143\",\"127.0.0.1\",58846,\"localclient\"]]}"
+  },
+  "http://torrent.test:8080/json?fixture=connect": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.connect\",\"params\":[\"5e86ebbe1f8e4803860a9cb55847b143\"]}",
+    "body": "{\"id\":1,\"error\":null,\"result\":[\"core.get_torrents_status\",\"core.pause_torrent\",\"core.resume_torrent\"]}"
+  },
+  "http://torrent.test:8080/json?fixture=list-0": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.update_ui\",\"params\":[[\"name\",\"total_remaining\",\"total_wanted\",\"download_payload_rate\",\"upload_payload_rate\",\"eta\",\"state\",\"message\",\"is_finished\"],{}]}",
+    "file": "deluge.json"
+  },
+  "http://torrent.test:8080/json?fixture=pause": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"core.pause_torrent\",\"params\":[[\"0000000000000000000000000000000000000002\"]]}",
+    "body": "{\"id\":1,\"result\":null,\"error\":null}"
+  },
+  "http://torrent.test:8080/json?fixture=list-1": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.update_ui\",\"params\":[[\"name\",\"total_remaining\",\"total_wanted\",\"download_payload_rate\",\"upload_payload_rate\",\"eta\",\"state\",\"message\",\"is_finished\"],{}]}",
+    "file": "deluge-paused.json"
+  },
+  "http://torrent.test:8080/json?fixture=resume": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"core.resume_torrent\",\"params\":[[\"0000000000000000000000000000000000000002\"]]}",
+    "body": "{\"id\":1,\"result\":null,\"error\":null}"
+  },
+  "http://torrent.test:8080/json?fixture=list-2": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.update_ui\",\"params\":[[\"name\",\"total_remaining\",\"total_wanted\",\"download_payload_rate\",\"upload_payload_rate\",\"eta\",\"state\",\"message\",\"is_finished\"],{}]}",
+    "file": "deluge-resumed.json"
+  },
+  "http://torrent.test:8080/json?fixture=list-3": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.update_ui\",\"params\":[[\"name\",\"total_remaining\",\"total_wanted\",\"download_payload_rate\",\"upload_payload_rate\",\"eta\",\"state\",\"message\",\"is_finished\"],{}]}",
+    "file": "deluge-changed.json"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "https://api.energy-charts.info/price?bzn=DE-LU&start=2026-10-25&end=2026-10-26": {
+    "status": 200,
+    "file": "../fixtures/power/autumn.json"
+  }
+}

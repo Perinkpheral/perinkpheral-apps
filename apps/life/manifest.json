@@ -1,0 +1,53 @@
+{
+  "name": "life",
+  "title": "Life",
+  "author": "Perinkpheral",
+  "description": "Conway's Game of Life",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "raw",
+  "fullscreen": true,
+  "settings": [
+    {
+      "key": "speed",
+      "type": "choice",
+      "title": "Speed",
+      "options": [
+        "Slow",
+        "Fast"
+      ],
+      "default": "Slow"
+    },
+    {
+      "key": "cell",
+      "type": "choice",
+      "title": "Cell",
+      "options": [
+        "4 px",
+        "5 px",
+        "8 px"
+      ],
+      "default": "5 px"
+    },
+    {
+      "key": "seed",
+      "type": "number",
+      "title": "Seed",
+      "hidden": true
+    }
+  ],
+  "icon": [
+    "...........",
+    "....##.....",
+    "....##.....",
+    "...........",
+    "......##...",
+    "......##...",
+    "..######...",
+    "..######...",
+    "...........",
+    "...........",
+    "..........."
+  ]
+}

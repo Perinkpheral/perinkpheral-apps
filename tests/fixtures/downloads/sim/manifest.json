@@ -1,0 +1,74 @@
+{
+  "name": "sim",
+  "title": "Download Manager",
+  "author": "Perinkpheral",
+  "description": "Control your torrents",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "raw",
+  "writes_files": true,
+  "hosts": [
+    "{{address}}"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "type": "link",
+      "title": "Address",
+      "help": "http://192.168.1.10:8080",
+      "required": true
+    },
+    {
+      "key": "login",
+      "type": "text",
+      "title": "Login"
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "title": "Password"
+    },
+    {
+      "key": "every",
+      "type": "choice",
+      "title": "Refresh",
+      "options": [
+        "1 min",
+        "5 min",
+        "15 min"
+      ],
+      "default": "5 min"
+    },
+    {
+      "key": "notify_done",
+      "type": "toggle",
+      "title": "Show download notification",
+      "default": "1"
+    },
+    {
+      "key": "notify_errors",
+      "type": "toggle",
+      "title": "Show error notification",
+      "default": "1"
+    }
+  ],
+  "icon": [
+    ".....#.....",
+    ".....#.....",
+    ".....#.....",
+    "..#..#..#..",
+    "...#.#.#...",
+    "....###....",
+    ".....#.....",
+    "...........",
+    ".#.......#.",
+    ".#.......#.",
+    ".#########."
+  ],
+  "polls": [
+    {
+      "every": "{{every}}"
+    }
+  ]
+}

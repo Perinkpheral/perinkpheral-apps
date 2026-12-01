@@ -1,0 +1,12 @@
+{
+  "app": "apps/github",
+  "at": 1794832200,
+  "tz": "Europe/Moscow",
+  "language": "ru",
+  "font": "jersey",
+  "glyphs": "glyphs",
+  "steps": [
+    "wait 2",
+    "shot unset"
+  ]
+}

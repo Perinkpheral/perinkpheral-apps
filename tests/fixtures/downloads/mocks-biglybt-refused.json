@@ -1,0 +1,9 @@
+{
+  "http://torrent.test:8080*": {
+    "status": 401,
+    "headers": {
+      "WWW-Authenticate": "Basic realm=\"BiglyBT - BiglyBT Web Remote\""
+    },
+    "body": "Access Denied\r\n"
+  }
+}

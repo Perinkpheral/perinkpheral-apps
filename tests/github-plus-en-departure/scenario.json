@@ -1,0 +1,46 @@
+{
+  "app": "apps/github",
+  "at": 1794832200,
+  "tz": "Europe/Moscow",
+  "language": "en",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "store": {
+    "token": "offline-test-token",
+    "refresh": "6 h"
+  },
+  "mocks": {
+    "https://api.github.com/graphql": {
+      "status": 200,
+      "file": "../fixtures/github/long-streak.json",
+      "method": "POST",
+      "request_body": "{\"query\":\"query{viewer{login contributionsCollection(from:\\\"2025-11-17T00:00:00Z\\\"){contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}\"}"
+    },
+    "https://api.github.com/graphql*": {
+      "status": 200,
+      "method": "POST",
+      "request_body": "{\"query\":\"query{viewer{login contributionsCollection(from:\\\"2024-11-17T00:00:00Z\\\",to:\\\"2025-11-16T23:59:59Z\\\"){contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}\"}",
+      "file": "../fixtures/github/long-number-previous.json"
+    },
+    "https://api.github.com/graphq*": {
+      "status": 200,
+      "method": "POST",
+      "request_body": "{\"query\":\"query{viewer{login contributionsCollection(from:\\\"2023-11-17T00:00:00Z\\\",to:\\\"2024-11-16T23:59:59Z\\\"){contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}\"}",
+      "file": "../fixtures/github/plus-previous.json"
+    },
+    "https://api.github.com/graph*": {
+      "status": 503,
+      "method": "POST",
+      "request_body": "{\"query\":\"query{viewer{login contributionsCollection(from:\\\"2022-11-17T00:00:00Z\\\",to:\\\"2023-11-16T23:59:59Z\\\"){contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}\"}",
+      "body": ""
+    }
+  },
+  "steps": [
+    "wait 2",
+    "shot plus",
+    "brownout",
+    "press 2",
+    "wait 2",
+    "shot restarted"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "metals",
+  "title": "Bank of Russia metals",
+  "author": "Perinkpheral",
+  "description": "Bank of Russia prices of precious metals",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "xml",
+  "icon": [
+    "...........",
+    "...........",
+    "...#####...",
+    "..#.....#..",
+    "..#.....#..",
+    ".#.......#.",
+    ".#########.",
+    ".#.......#.",
+    "..#######..",
+    "...........",
+    "..........."
+  ],
+  "hosts": [
+    "www.cbr.ru"
+  ],
+  "certificates": [
+    "russian-root-ca.pem"
+  ],
+  "intents": [
+    "time_changed"
+  ],
+  "polls": [
+    {
+      "every": 21600
+    }
+  ],
+  "settings": [
+    {
+      "key": "metal",
+      "type": "choice",
+      "title": "Metal",
+      "options": [
+        "Gold",
+        "Silver",
+        "Platinum",
+        "Palladium"
+      ],
+      "default": "Gold"
+    }
+  ]
+}

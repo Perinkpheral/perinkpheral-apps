@@ -1,0 +1,1173 @@
+{
+  "catalog": 1,
+  "apps": [
+    {
+      "name": "air",
+      "title": "Air quality",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 7241,
+          "sha256": "06917a8277550ef7b95f6691c0e45d0f2d640876c8f19124b948eb4fbfe35583"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 507,
+          "sha256": "0f8ed8e9af89459b8c6436a3e34974556875727c823ea9f026aa2965a273171e"
+        },
+        {
+          "name": "strings.ru",
+          "size": 429,
+          "sha256": "e3a623610f59cbc27f9ddfaac3efd84e208b204481417b81c3f8c6acdc304a5a"
+        },
+        {
+          "name": "manifest.json",
+          "size": 2221,
+          "sha256": "c0e2ab934e5ed528061f6b58b2f514c2595c29a8ea9eb0667facb0fcae3ef9d4"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        "...........",
+        "......##...",
+        ".......##..",
+        "########...",
+        "...........",
+        "###########",
+        "...........",
+        "######.....",
+        ".....##....",
+        "....##.....",
+        "..........."
+      ],
+      "description": "Harmful particles, UV and the strongest irritants",
+      "translations": {
+        "ru": {
+          "title": "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e \u0432\u043e\u0437\u0434\u0443\u0445\u0430",
+          "description": "\u0412\u0440\u0435\u0434\u043d\u044b\u0435 \u0447\u0430\u0441\u0442\u0438\u0446\u044b, \u0423\u0424 \u0438 \u0433\u043b\u0430\u0432\u043d\u044b\u0435 \u0440\u0430\u0437\u0434\u0440\u0430\u0436\u0438\u0442\u0435\u043b\u0438"
+        }
+      }
+    },
+    {
+      "name": "calendar",
+      "title": "Calendar",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 17720,
+          "sha256": "a4a844cdfed1c802eaa18aa979308788599d5fd3f52bf943de164caeec43e411"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 897,
+          "sha256": "4a3f44f3b57c0212c1038e0eb9f42e5efd7ca388fda7dbeb40b0242727a09070"
+        },
+        {
+          "name": "strings.ru",
+          "size": 331,
+          "sha256": "54469f46a39caa9437c73f7bab2797f074a25de2da4c3bea1dde479088b0665f"
+        },
+        {
+          "name": "manifest.json",
+          "size": 1905,
+          "sha256": "4e302f1354ccf08a523e2a33e95784df26741a456c607895daac94db8d12f2b8"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "writes_files": true,
+      "icon": [
+        "..#.....#..",
+        ".#########.",
+        ".#########.",
+        ".#.......#.",
+        ".#.#.#.#.#.",
+        ".#.......#.",
+        ".#.#.#.#.#.",
+        ".#.......#.",
+        ".#.#.#...#.",
+        ".#.......#.",
+        ".#########."
+      ],
+      "description": "Calendar events",
+      "translations": {
+        "ru": {
+          "title": "\u041a\u0430\u043b\u0435\u043d\u0434\u0430\u0440\u044c",
+          "description": "\u0421\u043e\u0431\u044b\u0442\u0438\u044f \u0438\u0437 \u043a\u0430\u043b\u0435\u043d\u0434\u0430\u0440\u044f"
+        }
+      }
+    },
+    {
+      "name": "clock",
+      "title": "Clock",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 1009,
+          "sha256": "d068d4ef9d61db099cb88890dafda7183dcba7de3102d6f17fbfba67af713884"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 74,
+          "sha256": "4b6edc48c64227695513a27123536f65e9676630a718d0178f41f83d883e78c1"
+        },
+        {
+          "name": "strings.ru",
+          "size": 4,
+          "sha256": "fb5e512425fc9449316ec95969ebe71e2d576dbab833d61e2a5b9330fd70ee02"
+        },
+        {
+          "name": "manifest.json",
+          "size": 478,
+          "sha256": "b7b5afb15e30f1cab168ddfdc2955cd596efad4f842b82b1cde9f74491c7dea8"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        "...#####...",
+        "..#.....#..",
+        ".#...#...#.",
+        "#....#....#",
+        "#....#....#",
+        "#....###..#",
+        "#.........#",
+        "#.........#",
+        ".#.......#.",
+        "..#.....#..",
+        "...#####..."
+      ],
+      "description": "Large clock with the date",
+      "translations": {
+        "ru": {
+          "title": "\u0427\u0430\u0441\u044b",
+          "description": "\u041a\u0440\u0443\u043f\u043d\u044b\u0435 \u0447\u0430\u0441\u044b \u0441 \u0434\u0430\u0442\u043e\u0439"
+        }
+      }
+    },
+    {
+      "name": "donut",
+      "title": "donut.c",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 6248,
+          "sha256": "4d259479c9642072ff44f3693cf5550b0db68c7a44c57a5330f9f57834d6c591"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 215,
+          "sha256": "542102ec31940a367df6496a46912d01acd3169e2f2db5695474774f03ff1624"
+        },
+        {
+          "name": "strings.ru",
+          "size": 148,
+          "sha256": "2aca92e4b9edaaa23687bd6056c4f8c1fc7db97c5ee4cd2e5e62782e15bdb891"
+        },
+        {
+          "name": "manifest.json",
+          "size": 702,
+          "sha256": "5c8815613a7ee794f3b8f18bae31eb3bb95f00b1048d41b2cb24666b25eabbed"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        "...........",
+        "...#####...",
+        "..#######..",
+        ".#########.",
+        ".###...###.",
+        ".###...###.",
+        ".###...###.",
+        ".#########.",
+        "..#######..",
+        "...#####...",
+        "..........."
+      ],
+      "description": "The famous spinning torus",
+      "translations": {
+        "ru": {
+          "title": "donut.c",
+          "description": "\u0422\u043e\u0442 \u0441\u0430\u043c\u044b\u0439 \u0432\u0440\u0430\u0449\u0430\u044e\u0449\u0438\u0439\u0441\u044f \u0442\u043e\u0440"
+        }
+      }
+    },
+    {
+      "name": "downloads",
+      "title": "Download Manager",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 25854,
+          "sha256": "5563b192faf602eafc5a430f2e47e23c0c42c9f33ca921bed64546ed0efe6361"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 422,
+          "sha256": "62e31532eac14e47013f138db633f970b45a7f78f1761f84c5ce65b4d64b4c59"
+        },
+        {
+          "name": "strings.ru",
+          "size": 572,
+          "sha256": "243b96db4c6802e023eb79d61b242744614c9166b6a4033ad8835ae891c4f4d2"
+        },
+        {
+          "name": "manifest.json",
+          "size": 1333,
+          "sha256": "2b68842d06c3cae64463abcd717333f4b7b49d9d8787fb2d4e14c2f3fc2b02e9"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "writes_files": true,
+      "icon": [
+        ".....#.....",
+        ".....#.....",
+        ".....#.....",
+        "..#..#..#..",
+        "...#.#.#...",
+        "....###....",
+        ".....#.....",
+        "...........",
+        ".#.......#.",
+        ".#.......#.",
+        ".#########."
+      ],
+      "description": "Control your torrents",
+      "translations": {
+        "ru": {
+          "description": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u0442\u043e\u0440\u0440\u0435\u043d\u0442\u0430\u043c\u0438"
+        }
+      }
+    },
+    {
+      "name": "earthquakes",
+      "title": "Earthquakes",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 19469,
+          "sha256": "356d58dbaa7153f0f47d98d5edcc2783b36e850dd39ffccc8bef7ae7843c83d8"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 585,
+          "sha256": "c0a57f7644d8287746d54872d9806521be8c3f6bb60a8dd11029634cb04086f2"
+        },
+        {
+          "name": "strings.ru",
+          "size": 404,
+          "sha256": "9aee191e13e09939113de427796160335b4133f83e05b1b9057de674abfa5c3b"
+        },
+        {
+          "name": "manifest.json",
+          "size": 3165,
+          "sha256": "1ab1eae8ba38e2e801608c7a8e592da6f302e72b42e488e4e8ece6c8e50f82ca"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "writes_files": true,
+      "icon": [
+        "...........",
+        ".....#.....",
+        ".....#.....",
+        "....#.#....",
+        "....#.#....",
+        "###.#.#.###",
+        "...#...#...",
+        "...#...#...",
+        ".......#...",
+        "...........",
+        "..........."
+      ],
+      "description": "Recent earthquakes worldwide, with optional nearby notices",
+      "translations": {
+        "ru": {
+          "title": "\u0417\u0435\u043c\u043b\u0435\u0442\u0440\u044f\u0441\u0435\u043d\u0438\u044f",
+          "description": "\u0417\u0435\u043c\u043b\u0435\u0442\u0440\u044f\u0441\u0435\u043d\u0438\u044f \u0432 \u043c\u0438\u0440\u0435 \u0438 \u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u044f \u043e \u0441\u043e\u0431\u044b\u0442\u0438\u044f\u0445 \u0440\u044f\u0434\u043e\u043c"
+        }
+      }
+    },
+    {
+      "name": "github",
+      "title": "GitHub Stats",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 17817,
+          "sha256": "0c5de50f6cc0a71031567b57e7bcca561d2bb85060dc97e68c1bd25a7b959c33"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 298,
+          "sha256": "66655e4d16606e27139113eb09e1e0510934e887fb835be7e53295aaa22a2ed9"
+        },
+        {
+          "name": "strings.ru",
+          "size": 184,
+          "sha256": "02631bab6a0bdb013320b7926e0d6a67b2875e821840e4f7595a8cda93ade08d"
+        },
+        {
+          "name": "manifest.json",
+          "size": 988,
+          "sha256": "39588f0e4995b2a2e112c356ed4bda808f7f9d55c4f592a96d14c314e3b902d8"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "writes_files": true,
+      "icon": [
+        ".....#.....",
+        ".....##....",
+        "....####...",
+        "...#####...",
+        "..#######..",
+        "..###.###..",
+        ".###...###.",
+        ".##.....##.",
+        ".##.....##.",
+        "..##...##..",
+        "...#####..."
+      ],
+      "description": "Your contribution streak",
+      "translations": {
+        "ru": {
+          "description": "\u041d\u0435\u043f\u0440\u0435\u0440\u044b\u0432\u043d\u0430\u044f \u0430\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u044c"
+        }
+      }
+    },
+    {
+      "name": "ha",
+      "title": "HA Companion",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 10472,
+          "sha256": "d5408a50bad190a36cd2149a7e6cd2000322868e19d6251539e75671aa117e41"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 299,
+          "sha256": "2cf919eb9943143368bc930635f111b375ff45d28307928e056dcea2d70700cb"
+        },
+        {
+          "name": "strings.ru",
+          "size": 90,
+          "sha256": "be8eb0761faa9b866dbf8d544e7f9c5d0ed7bd44baedfa47df0ea537dd71ce13"
+        },
+        {
+          "name": "manifest.json",
+          "size": 1245,
+          "sha256": "71c1341b9ad3fcd2bdeb6c1b7ab3310d402ff1d37a622e02908d250cd1930c69"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        ".....#.....",
+        "....###....",
+        "...#####...",
+        "..#######..",
+        ".#########.",
+        "###########",
+        ".##.....##.",
+        ".##.###.##.",
+        ".##.###.##.",
+        ".##.###.##.",
+        ".#########."
+      ],
+      "description": "Home Assistant dashboard",
+      "translations": {
+        "ru": {
+          "description": "\u041f\u0430\u043d\u0435\u043b\u044c Home Assistant"
+        }
+      }
+    },
+    {
+      "name": "iss",
+      "title": "ISS",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 7098,
+          "sha256": "3825fcbc22213aa853a32deaa1fe50c465cd0c07e78a5050204b686849dd62a8"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 72,
+          "sha256": "f7d2fa6a40a02d11b562876ce61ed099c103f9fb753271854d51f6a1e8d4fbd0"
+        },
+        {
+          "name": "strings.ru",
+          "size": 154,
+          "sha256": "c02a50fe7f4d8e17f0dfe87fa5f0f27fd49383ab86ca8fa645b2d33e23d8081e"
+        },
+        {
+          "name": "manifest.json",
+          "size": 736,
+          "sha256": "0169077bc82ba3b2c193a2511946c3d40373f12174c3340321dda9196a531b4c"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        "...........",
+        "##.......##",
+        "###.....###",
+        ".###...###.",
+        "..###.###..",
+        "....###....",
+        "..###.###..",
+        ".###...###.",
+        "###.....###",
+        "##.......##",
+        "..........."
+      ],
+      "description": "International Space Station over a world map",
+      "translations": {
+        "ru": {
+          "title": "\u041c\u041a\u0421",
+          "description": "\u041c\u041a\u0421 \u043d\u0430 \u043c\u0438\u0440\u043e\u0432\u043e\u0439 \u043a\u0430\u0440\u0442\u0435"
+        }
+      }
+    },
+    {
+      "name": "keenetic",
+      "title": "Keenetic",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 19995,
+          "sha256": "c63fac44a5b6154e3ddf271b8b24ea32be4d120a7e7a432ed8a33fdf5ddfa698"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 470,
+          "sha256": "81210e78a7c15a89030c6397d035d6cbd461c6e4686235289a47555eaccb2226"
+        },
+        {
+          "name": "strings.ru",
+          "size": 527,
+          "sha256": "6979617320cf49bbd0faf5f2e1fd82aac172401c7cfbce8852defc321a5ed345"
+        },
+        {
+          "name": "manifest.json",
+          "size": 3095,
+          "sha256": "188bc8278d942a0dc7d914e8a00134de859560a4adf74af0c33581f9f59325b3"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        ".#.......#.",
+        ".#.......#.",
+        ".#.......#.",
+        ".#.......#.",
+        ".#########.",
+        ".#.......#.",
+        ".#.#.#...#.",
+        ".#.......#.",
+        ".#########.",
+        "...........",
+        "..........."
+      ],
+      "description": "Router traffic, system, network and devices",
+      "translations": {
+        "ru": {
+          "title": "Keenetic",
+          "description": "\u0422\u0440\u0430\u0444\u0438\u043a, \u0441\u0438\u0441\u0442\u0435\u043c\u0430, \u0441\u0435\u0442\u044c \u0438 \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u0430 \u0440\u043e\u0443\u0442\u0435\u0440\u0430"
+        }
+      }
+    },
+    {
+      "name": "kit",
+      "title": "UI Kit",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 8365,
+          "sha256": "94d5d012a8158cc4a94b5660db61ea10db9030c3c8df33849258d087609d4c3b"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 109,
+          "sha256": "754ce2325914c1d67d7b6e9cc91f6608321578b6d78192e1bc660453d249774f"
+        },
+        {
+          "name": "strings.ru",
+          "size": 1056,
+          "sha256": "e1f21e691201d29c473f1b572fad9d7d269c02af5c3def153180205fa450004e"
+        },
+        {
+          "name": "manifest.json",
+          "size": 428,
+          "sha256": "d3f8f947e5631b2d2da0abb0259f55ed583e401cb0c4001d0d8939c13f9278a9"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        "###########",
+        "#.........#",
+        "#.#######.#",
+        "#.........#",
+        "#.###.....#",
+        "#.........#",
+        "#.#####...#",
+        "#.........#",
+        "#......##.#",
+        "#.........#",
+        "###########"
+      ],
+      "description": "Interface elements for app developers",
+      "translations": {
+        "ru": {
+          "title": "\u041a\u0438\u0442 UI",
+          "description": "\u042d\u043b\u0435\u043c\u0435\u043d\u0442\u044b \u0438\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430 \u0434\u043b\u044f \u0440\u0430\u0437\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a\u043e\u0432"
+        }
+      }
+    },
+    {
+      "name": "life",
+      "title": "Life",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 6084,
+          "sha256": "fd952bb5b36c6452753979599a476713b470c58f20f310865bfd6f0c1a3dcf0b"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 313,
+          "sha256": "b35b9195949868a95b148fa2144cb2e90ee239eb78b078ab979c4facbafb4635"
+        },
+        {
+          "name": "strings.ru",
+          "size": 101,
+          "sha256": "e722a724666f912e985741f2f93260fc24a7fb21afe5227c3c765f36261c0ccb"
+        },
+        {
+          "name": "manifest.json",
+          "size": 901,
+          "sha256": "3791cd89084d00459c94c3914b8644bd4cd3a2bc3438b77ed8fc2aaabec20b69"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        "...........",
+        "....##.....",
+        "....##.....",
+        "...........",
+        "......##...",
+        "......##...",
+        "..######...",
+        "..######...",
+        "...........",
+        "...........",
+        "..........."
+      ],
+      "description": "Conway's Game of Life",
+      "translations": {
+        "ru": {
+          "title": "\u0416\u0438\u0437\u043d\u044c",
+          "description": "\u0418\u0433\u0440\u0430 \"\u0416\u0438\u0437\u043d\u044c\" \u041a\u043e\u043d\u0432\u0435\u044f"
+        }
+      }
+    },
+    {
+      "name": "metals",
+      "title": "Bank of Russia metals",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 10327,
+          "sha256": "65bf62e8c01414c2ffaf896d7e9effdfb74008c3c7059337ff7eed9c79bf69a4"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 307,
+          "sha256": "9b8a5af2c40770a34f1dab392b14575c1254dd81baead153bfeadc90b90d50ae"
+        },
+        {
+          "name": "russian-root-ca.pem",
+          "size": 2057,
+          "sha256": "aa800ef345422d6158c6fafe1c06c429dbda21c3df4bb1ccb45a920ec1111399"
+        },
+        {
+          "name": "strings.ru",
+          "size": 112,
+          "sha256": "8aef3b88206b395f6b07e7211d46d9d1c5c31e6fd67d865b40a7b6fcd403d480"
+        },
+        {
+          "name": "manifest.json",
+          "size": 854,
+          "sha256": "3e2231a978d374793fa43450444dcba4d94bfd6f4ff603da469fcd74bd73e2e9"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "trusts": [
+        "Russian Trusted Root CA"
+      ],
+      "icon": [
+        "...........",
+        "...........",
+        "...#####...",
+        "..#.....#..",
+        "..#.....#..",
+        ".#.......#.",
+        ".#########.",
+        ".#.......#.",
+        "..#######..",
+        "...........",
+        "..........."
+      ],
+      "description": "Bank of Russia prices of precious metals",
+      "translations": {
+        "ru": {
+          "title": "\u041c\u0435\u0442\u0430\u043b\u043b\u044b \u0411\u0430\u043d\u043a\u0430 \u0420\u043e\u0441\u0441\u0438\u0438",
+          "description": "\u0426\u0435\u043d\u044b \u0411\u0430\u043d\u043a\u0430 \u0420\u043e\u0441\u0441\u0438\u0438 \u043d\u0430 \u0434\u0440\u0430\u0433\u043e\u0446\u0435\u043d\u043d\u044b\u0435 \u043c\u0435\u0442\u0430\u043b\u043b\u044b"
+        }
+      }
+    },
+    {
+      "name": "pomodoro",
+      "title": "Pomodoro",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 7543,
+          "sha256": "860be2d9d851f6b855e99426239829c9c4418ec21fc128a32b79334db7f59478"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 547,
+          "sha256": "ed75d01db7e927fed1f1ee0fdeec01390501178c74ac9b13c2cc2163cda8f5a1"
+        },
+        {
+          "name": "strings.ru",
+          "size": 193,
+          "sha256": "a27106ab258cf39b52aec9ef7831432047fda7fc0c0ff78f95ee3873810baee9"
+        },
+        {
+          "name": "manifest.json",
+          "size": 1217,
+          "sha256": "12dac2ca505d7a8a68f7690072c7ca4664c40c29cc10a3242d1858315fb25f8d"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        ".....#.....",
+        "..#..#..#..",
+        "...#####...",
+        "..#######..",
+        ".##.....##.",
+        "##.......##",
+        "##.......##",
+        "##.......##",
+        ".##.....##.",
+        "..#######..",
+        "....###...."
+      ],
+      "description": "Work and breaks in turns",
+      "translations": {
+        "ru": {
+          "title": "\u041f\u043e\u043c\u043e\u0434\u043e\u0440\u043e",
+          "description": "\u0420\u0430\u0431\u043e\u0442\u0430 \u0438 \u043f\u0435\u0440\u0435\u0440\u044b\u0432\u044b \u043f\u043e \u043e\u0447\u0435\u0440\u0435\u0434\u0438"
+        }
+      }
+    },
+    {
+      "name": "power",
+      "title": "EU Power Price",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 13424,
+          "sha256": "1bcb0d383bbae0b0b89d4c5e95d54474065f75b0c5ba2b01aa7312eab3410421"
+        },
+        {
+          "name": "manifest.json",
+          "size": 971,
+          "sha256": "7277676e83a57c79440bfc0c40dead60957769dfbc387f411d5f6c20a7e85e89"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        ".......###.",
+        "......#..#.",
+        "####..#.#..",
+        "#....#.#...",
+        "#..........",
+        "#...#.....#",
+        "#.#.#.....#",
+        "#.#.#.#...#",
+        "#.#.#.#...#",
+        "#.........#",
+        "###########"
+      ],
+      "description": "Hourly electricity price in the EU"
+    },
+    {
+      "name": "rates",
+      "title": "Exchange rates",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 18004,
+          "sha256": "7883ff577af646793b7056bdc304e1954afbf88630539bd0616a2f2d4e83edd5"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 376,
+          "sha256": "a3ee2e372a51db57cf6ea0e56d59dd6224c8e51fded079cc7f7f8ba83a4bfb98"
+        },
+        {
+          "name": "russian-root-ca.pem",
+          "size": 2057,
+          "sha256": "aa800ef345422d6158c6fafe1c06c429dbda21c3df4bb1ccb45a920ec1111399"
+        },
+        {
+          "name": "strings.ru",
+          "size": 140,
+          "sha256": "aa8842833b4c58320cbf50c2fa1878ef338123207489635e6833bb9a5546452a"
+        },
+        {
+          "name": "manifest.json",
+          "size": 1381,
+          "sha256": "7cc3621d1f7049b794fda518a65e8f78506174f7d3268fd7212681f4a9b5474a"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "writes_files": true,
+      "trusts": [
+        "Russian Trusted Root CA"
+      ],
+      "icon": [
+        "...........",
+        ".....#.....",
+        "..#######..",
+        ".#...#.....",
+        ".#...#.....",
+        "..#######..",
+        ".....#...#.",
+        ".....#...#.",
+        "..#######..",
+        ".....#.....",
+        "..........."
+      ],
+      "description": "Exchange rates of the Bank of Russia",
+      "translations": {
+        "ru": {
+          "title": "\u041a\u0443\u0440\u0441\u044b \u0432\u0430\u043b\u044e\u0442",
+          "description": "\u041a\u0443\u0440\u0441\u044b \u0432\u0430\u043b\u044e\u0442 \u0426\u0411 \u0420\u0424"
+        }
+      }
+    },
+    {
+      "name": "space-launch",
+      "title": "Space Launch",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 18594,
+          "sha256": "d592f046669729964bf4e1507fe6aac6d623f67d4913284943b412d256393aea"
+        },
+        {
+          "name": "history.bin",
+          "size": 1798,
+          "sha256": "602c9cbdc462d28309177be2324b38bda0deedb089d402443fdc3b48cd546a90"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 257,
+          "sha256": "ef7659c681f27c3ddbe6feb47a9725344a14722aeeec6e0ae12a5a3210478d5a"
+        },
+        {
+          "name": "strings.ru",
+          "size": 921,
+          "sha256": "91b13d6fe57d11cd06479c8e1b1ac70186e81a23f21069a2f737e8001c88c041"
+        },
+        {
+          "name": "manifest.json",
+          "size": 2578,
+          "sha256": "dc52784b7b9b002fe814afe749d3287ac3734da865976b875b05a552219016fb"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "writes_files": true,
+      "icon": [
+        ".....#.....",
+        "....###....",
+        "...##.##...",
+        "...#...#...",
+        "...#####...",
+        "...#...#...",
+        "..##...##..",
+        ".###...###.",
+        "...#####...",
+        "....#.#....",
+        ".....#....."
+      ],
+      "description": "Space launches, upcoming and past",
+      "translations": {
+        "ru": {
+          "title": "\u041a\u043e\u0441\u043c\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u043f\u0443\u0441\u043a\u0438",
+          "description": "\u041a\u043e\u0441\u043c\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u043f\u0443\u0441\u043a\u0438: \u0431\u043b\u0438\u0436\u0430\u0439\u0448\u0438\u0435 \u0438 \u043f\u0440\u043e\u0448\u0435\u0434\u0448\u0438\u0435"
+        }
+      }
+    },
+    {
+      "name": "stocks",
+      "title": "Stocks",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 11296,
+          "sha256": "41ef2718a0a1d326c43cc5efff1417dc9d2bcaf6f141fcd9e4e4012636e97f4f"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 448,
+          "sha256": "accbf2a61ca167343227fe41a6aeafa1178acea4592cf7d9cf5f9d548bebf5ba"
+        },
+        {
+          "name": "russian-root-ca.pem",
+          "size": 2057,
+          "sha256": "aa800ef345422d6158c6fafe1c06c429dbda21c3df4bb1ccb45a920ec1111399"
+        },
+        {
+          "name": "strings.ru",
+          "size": 100,
+          "sha256": "1e456b22593cd5f83b397f03ffe9afb54348740055fafc6dd8f4ab3196fb865e"
+        },
+        {
+          "name": "manifest.json",
+          "size": 2868,
+          "sha256": "ea5511ae4566960f6ab4a24206fedb5733cc901cf9803c4a344278457f4c5e16"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "writes_files": true,
+      "trusts": [
+        "Russian Trusted Root CA"
+      ],
+      "icon": [
+        "...........",
+        ".........#.",
+        "........##.",
+        ".......#.#.",
+        "..#...#..#.",
+        ".#.#.#...#.",
+        "#...#....#.",
+        "#........#.",
+        "#........#.",
+        "##########.",
+        "..........."
+      ],
+      "description": "Stock prices",
+      "translations": {
+        "ru": {
+          "title": "\u0410\u043a\u0446\u0438\u0438",
+          "description": "\u041a\u043e\u0442\u0438\u0440\u043e\u0432\u043a\u0438 \u0430\u043a\u0446\u0438\u0439"
+        }
+      }
+    },
+    {
+      "name": "stopwatch",
+      "title": "Stopwatch",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 4087,
+          "sha256": "60b22038e22ac693756d07f6b10d1de2342c2046c2fad13c984a3c3a56ee5281"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 69,
+          "sha256": "3560978c59e3e38aba41e6eafea689d49b452450c4204818d1d9665d807a3d3b"
+        },
+        {
+          "name": "strings.ru",
+          "size": 112,
+          "sha256": "96b69f96888a2db2f1308e264958baa1d6ee28a37244d60173fdb2347f9ef06b"
+        },
+        {
+          "name": "manifest.json",
+          "size": 463,
+          "sha256": "fd564a9c01ca8e6e5e703f336e6e4d00db2e6e17d6efc51ecfbac1b2850efaf6"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        "....###....",
+        ".....#.....",
+        "...#####...",
+        "..#.....#..",
+        ".#...#...#.",
+        ".#...#...#.",
+        ".#...###.#.",
+        ".#.......#.",
+        ".#.......#.",
+        "..#.....#..",
+        "...#####..."
+      ],
+      "description": "Stopwatch",
+      "translations": {
+        "ru": {
+          "title": "\u0421\u0435\u043a\u0443\u043d\u0434\u043e\u043c\u0435\u0440",
+          "description": "\u0421\u0435\u043a\u0443\u043d\u0434\u043e\u043c\u0435\u0440"
+        }
+      }
+    },
+    {
+      "name": "sun",
+      "title": "Sun and Moon",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 7855,
+          "sha256": "140435dd6016bd7a231e4e444333933c2be561fd3552152e00d39319034e405f"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 695,
+          "sha256": "21071497c3316c19791483e9d08dec660ee50d8c118cde437e924730798f703e"
+        },
+        {
+          "name": "strings.ru",
+          "size": 300,
+          "sha256": "788de6d6bd5cac98ccea1846b2c3e21d2228627b5d07191f3b723576d533ea0e"
+        },
+        {
+          "name": "manifest.json",
+          "size": 1465,
+          "sha256": "ce293fab483471e0af76d231f08c9c4f5e110921814f418b7002b5c1f9b328c8"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "writes_files": true,
+      "icon": [
+        "...........",
+        ".....#.....",
+        ".#.......#.",
+        "...........",
+        "....###....",
+        "...#...#...",
+        "##.#...#.##",
+        "...#...#...",
+        "###########",
+        "...........",
+        "..........."
+      ],
+      "description": "Sunrise, sunset and the moon's phase",
+      "translations": {
+        "ru": {
+          "title": "\u0421\u043e\u043b\u043d\u0446\u0435 \u0438 \u041b\u0443\u043d\u0430",
+          "description": "\u0412\u043e\u0441\u0445\u043e\u0434, \u0437\u0430\u043a\u0430\u0442 \u0438 \u0444\u0430\u0437\u0430 \u041b\u0443\u043d\u044b"
+        }
+      }
+    },
+    {
+      "name": "timer",
+      "title": "Timer",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 5201,
+          "sha256": "3fab00ff8a302597f13cd599dd7128dc35b41eb048124fccf3be96714eaa84c2"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 70,
+          "sha256": "99e4aea9e6f13c263ec5290a556aa59726c2eeea7658f8b92a527ac60a6a37c6"
+        },
+        {
+          "name": "strings.ru",
+          "size": 102,
+          "sha256": "a7aca4ae59aa298e6ce3d819cfede7e0e8d161c267e2206c0a6534eb46d691ca"
+        },
+        {
+          "name": "manifest.json",
+          "size": 401,
+          "sha256": "e7b95b554e412e452b3923f148113f11e1e198e6d7ca3451a86f3b252eb79c52"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        ".#########.",
+        ".#########.",
+        "..#.....#..",
+        "...#...#...",
+        "....#.#....",
+        ".....#.....",
+        "....#.#....",
+        "...#...#...",
+        "..#..#..#..",
+        ".#########.",
+        ".#########."
+      ],
+      "description": "Countdown",
+      "translations": {
+        "ru": {
+          "title": "\u0422\u0430\u0439\u043c\u0435\u0440",
+          "description": "\u041e\u0431\u0440\u0430\u0442\u043d\u044b\u0439 \u043e\u0442\u0441\u0447\u0451\u0442"
+        }
+      }
+    },
+    {
+      "name": "weather",
+      "title": "Weather",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 7017,
+          "sha256": "a9f63fa317829d0e6ac18b97eb110010dd53764b57a5377462caf28dabd691b6"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 522,
+          "sha256": "303f3b1e00c0694b91f4fc538d8826287cf293039c18f9784bba22981f1356ee"
+        },
+        {
+          "name": "strings.ru",
+          "size": 104,
+          "sha256": "1d00a359198eedea62956b82dabe4bcb628064324cac93e5f786168d594d1c56"
+        },
+        {
+          "name": "manifest.json",
+          "size": 2082,
+          "sha256": "c9d44883898e54ec415d0812f4355a4c43d233a47b0c5d1940a22e73c6bf165f"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        "...#.......",
+        ".#...#.....",
+        "...##......",
+        "#.####.....",
+        "..####.###.",
+        "...#.######",
+        ".....######",
+        "...########",
+        "..#########",
+        "..#########",
+        "...#######."
+      ],
+      "description": "Weather now and for three days",
+      "translations": {
+        "ru": {
+          "title": "\u041f\u043e\u0433\u043e\u0434\u0430",
+          "description": "\u041f\u043e\u0433\u043e\u0434\u0430 \u0441\u0435\u0439\u0447\u0430\u0441 \u0438 \u043d\u0430 \u0442\u0440\u0438 \u0434\u043d\u044f"
+        }
+      }
+    },
+    {
+      "name": "worldclock",
+      "title": "World clock",
+      "version": "0.2.2",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 6788,
+          "sha256": "cea4e9cbd8d54b9854a2a3eb11ae424735f3a059e732a4e1aae675fc86282021"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 148,
+          "sha256": "a21f016158334d4689a5ae78330d0212a9c44e77745e58429cbf71fdbdb3117d"
+        },
+        {
+          "name": "strings.ru",
+          "size": 135,
+          "sha256": "5c0cf3a7c9ffe111f558bda06f6ec4d3c42db66d2c3903bd4e3103e534a677b0"
+        },
+        {
+          "name": "manifest.json",
+          "size": 671,
+          "sha256": "0ec100e56ef766cf862d2893d07d7d387ef682e5a0049585be516628de2ae338"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "icon": [
+        "...#####...",
+        "..#..#..#..",
+        ".#.#...#.#.",
+        "#..#...#..#",
+        "#..#...#..#",
+        "###########",
+        "#..#...#..#",
+        "#..#...#..#",
+        ".#.#...#.#.",
+        "..#..#..#..",
+        "...#####..."
+      ],
+      "description": "Time in several cities",
+      "translations": {
+        "ru": {
+          "title": "\u041c\u0438\u0440\u043e\u0432\u044b\u0435 \u0447\u0430\u0441\u044b",
+          "description": "\u0412\u0440\u0435\u043c\u044f \u0432 \u043d\u0435\u0441\u043a\u043e\u043b\u044c\u043a\u0438\u0445 \u0433\u043e\u0440\u043e\u0434\u0430\u0445"
+        }
+      }
+    }
+  ]
+}

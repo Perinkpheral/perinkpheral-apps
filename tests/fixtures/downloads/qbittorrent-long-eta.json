@@ -1,0 +1,22 @@
+[
+  {
+    "hash": "0000000000000000000000000000000000000001",
+    "name": "Long download",
+    "amount_left": 50000000000,
+    "size": 100000000000,
+    "dlspeed": 10,
+    "upspeed": 0,
+    "eta": 360600,
+    "state": "downloading"
+  },
+  {
+    "hash": "0000000000000000000000000000000000000002",
+    "name": "Longest download",
+    "amount_left": 4503599627370496,
+    "size": 9007199254740991,
+    "dlspeed": 10,
+    "upspeed": 0,
+    "eta": 8639940,
+    "state": "downloading"
+  }
+]

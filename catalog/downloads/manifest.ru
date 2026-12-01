@@ -1,0 +1,1 @@
+{"description":"Управление торрентами","settings":{"address":{"title":"Адрес"},"login":{"title":"Логин"},"password":{"title":"Пароль"},"every":{"title":"Обновление","options":{"1 min":"1 мин","5 min":"5 мин","15 min":"15 мин"}},"notify_done":{"title":"Уведомление о загрузке"},"notify_errors":{"title":"Уведомление об ошибке"}}}

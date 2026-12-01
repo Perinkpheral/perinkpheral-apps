@@ -1,0 +1,9 @@
+{
+  "at": 1794832200,
+  "tz": "Europe/Moscow",
+  "store": {
+    "token": "offline-test-token",
+    "refresh": "6 h"
+  },
+  "mocks": "../../../tests/fixtures/github/mocks.json"
+}

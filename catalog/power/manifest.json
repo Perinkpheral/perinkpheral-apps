@@ -1,0 +1,53 @@
+{
+  "name": "power",
+  "title": "EU Power Price",
+  "author": "Perinkpheral",
+  "description": "Hourly electricity price in the EU",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "raw",
+  "fullscreen": false,
+  "hosts": [
+    "api.energy-charts.info"
+  ],
+  "settings": [
+    {
+      "key": "zone",
+      "type": "choice",
+      "title": "Zone",
+      "default": "Germany (DE-LU)",
+      "options": [
+        "Germany (DE-LU)",
+        "Austria (AT)",
+        "Netherlands (NL)",
+        "Belgium (BE)",
+        "France (FR)",
+        "Denmark West (DK1)",
+        "Sweden Stockholm (SE3)",
+        "Finland (FI)"
+      ]
+    }
+  ],
+  "intents": [
+    "time_changed"
+  ],
+  "polls": [
+    {
+      "every": 3600
+    }
+  ],
+  "icon": [
+    ".......###.",
+    "......#..#.",
+    "####..#.#..",
+    "#....#.#...",
+    "#..........",
+    "#...#.....#",
+    "#.#.#.....#",
+    "#.#.#.#...#",
+    "#.#.#.#...#",
+    "#.........#",
+    "###########"
+  ]
+}

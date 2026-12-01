@@ -1,0 +1,18 @@
+{
+  "http://torrent.test:8080/api/v2/app/version?fixture=probe": {
+    "body": "v5.0.3"
+  },
+  "http://torrent.test:8080/api/v2/auth/login?fixture=login": {
+    "method": "POST",
+    "request_body": "username=owner&password=wrong",
+    "body": "Fails."
+  },
+  "http://torrent.test:8080/api/v2/torrents/info?fixture=list-*": {
+    "status": 403,
+    "body": "Forbidden"
+  },
+  "http://torrent.test:8080*": {
+    "status": 404,
+    "body": ""
+  }
+}

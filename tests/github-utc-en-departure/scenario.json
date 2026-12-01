@@ -1,0 +1,25 @@
+{
+  "app": "apps/github",
+  "at": 1794700790,
+  "tz": "Europe/Moscow",
+  "language": "en",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "store": {
+    "token": "offline-test-token",
+    "refresh": "6 h"
+  },
+  "mocks": {
+    "https://api.github.com/graphql": {
+      "status": 200,
+      "file": "../fixtures/github/calendar.json"
+    }
+  },
+  "steps": [
+    "wait 2",
+    "shot utc-saturday",
+    "forward 10",
+    "wait 2",
+    "shot utc-sunday"
+  ]
+}

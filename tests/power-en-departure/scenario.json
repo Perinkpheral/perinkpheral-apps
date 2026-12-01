@@ -1,0 +1,20 @@
+{
+  "app": "apps/power",
+  "at": 1795968000,
+  "tz": "Europe/Berlin",
+  "language": "en",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "mocks": "mocks.json",
+  "steps": [
+    "wait 2",
+    "shot prices",
+    "forward 3600",
+    "wait 2",
+    "shot next-hour",
+    "brownout",
+    "press 2",
+    "wait 2",
+    "shot restarted"
+  ]
+}

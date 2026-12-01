@@ -1,0 +1,57 @@
+{
+  "name": "github",
+  "title": "GitHub Stats",
+  "author": "Perinkpheral",
+  "description": "Your contribution streak",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "raw",
+  "fullscreen": false,
+  "writes_files": true,
+  "hosts": [
+    "api.github.com"
+  ],
+  "intents": [
+    "time_changed"
+  ],
+  "polls": [
+    {
+      "every": "{{refresh}}"
+    }
+  ],
+  "settings": [
+    {
+      "key": "token",
+      "type": "secret",
+      "title": "Token",
+      "help": "Token from github.com/settings/tokens",
+      "required": true
+    },
+    {
+      "key": "refresh",
+      "type": "choice",
+      "title": "Refresh",
+      "options": [
+        "1 h",
+        "6 h",
+        "12 h",
+        "24 h"
+      ],
+      "default": "6 h"
+    }
+  ],
+  "icon": [
+    ".....#.....",
+    ".....##....",
+    "....####...",
+    "...#####...",
+    "..#######..",
+    "..###.###..",
+    ".###...###.",
+    ".##.....##.",
+    ".##.....##.",
+    "..##...##..",
+    "...#####..."
+  ]
+}

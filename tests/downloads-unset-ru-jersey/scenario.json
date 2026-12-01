@@ -1,0 +1,14 @@
+{
+  "app": "apps/downloads",
+  "at": 1794832200,
+  "tz": "UTC",
+  "font": "jersey",
+  "language": "ru",
+  "glyphs": "glyphs",
+  "store": {},
+  "mocks": "../fixtures/downloads/mocks-unset.json",
+  "steps": [
+    "wait 2",
+    "shot unset"
+  ]
+}

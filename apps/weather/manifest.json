@@ -1,0 +1,92 @@
+{
+  "name": "weather",
+  "title": "Weather",
+  "author": "Perinkpheral",
+  "description": "Weather now and for three days",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "json",
+  "icon": [
+    "...#.......",
+    ".#...#.....",
+    "...##......",
+    "#.####.....",
+    "..####.###.",
+    "...#.######",
+    ".....######",
+    "...########",
+    "..#########",
+    "..#########",
+    "...#######."
+  ],
+  "settings": [
+    {
+      "key": "city",
+      "type": "place",
+      "title": "City",
+      "latitude": "lat",
+      "longitude": "lon",
+      "required": true
+    },
+    {
+      "key": "lat",
+      "type": "number",
+      "title": "Latitude"
+    },
+    {
+      "key": "lon",
+      "type": "number",
+      "title": "Longitude"
+    },
+    {
+      "key": "units",
+      "type": "choice",
+      "title": "Units",
+      "options": [
+        "celsius",
+        "fahrenheit"
+      ]
+    },
+    {
+      "key": "every",
+      "type": "choice",
+      "title": "Refresh",
+      "options": [
+        "15 min",
+        "30 min",
+        "1 hour",
+        "3 hours"
+      ]
+    },
+    {
+      "key": "header_city",
+      "type": "toggle",
+      "title": "City in header",
+      "default": "1"
+    }
+  ],
+  "polls": [
+    {
+      "url": "https://api.open-meteo.com/v1/forecast?latitude={{lat}}&longitude={{lon}}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto",
+      "every": "{{every}}",
+      "pick": [
+        "current.temperature_2m",
+        "current.weather_code",
+        "current.wind_speed_10m",
+        "daily.weather_code[0]",
+        "daily.weather_code[1]",
+        "daily.weather_code[2]",
+        "daily.temperature_2m_max[0]",
+        "daily.temperature_2m_max[1]",
+        "daily.temperature_2m_max[2]",
+        "daily.temperature_2m_min[0]",
+        "daily.temperature_2m_min[1]",
+        "daily.temperature_2m_min[2]",
+        "daily.precipitation_probability_max[0]",
+        "daily.time[0]",
+        "utc_offset_seconds"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "donut",
+  "title": "donut.c",
+  "author": "Perinkpheral",
+  "description": "The famous spinning torus",
+  "version": "0.2.2",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "raw",
+  "fullscreen": true,
+  "settings": [
+    {
+      "key": "interval",
+      "type": "number",
+      "title": "Frame interval, ms",
+      "hidden": true
+    },
+    {
+      "key": "tick",
+      "type": "number",
+      "title": "Scenario clock step, ms",
+      "hidden": true
+    }
+  ],
+  "icon": [
+    "...........",
+    "...#####...",
+    "..#######..",
+    ".#########.",
+    ".###...###.",
+    ".###...###.",
+    ".###...###.",
+    ".#########.",
+    "..#######..",
+    "...#####...",
+    "..........."
+  ]
+}

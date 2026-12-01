@@ -1,0 +1,21 @@
+{
+  "app": "tests/fixtures/downloads/sim",
+  "at": 1794832200,
+  "tz": "UTC",
+  "font": "jersey",
+  "language": "ru",
+  "glyphs": "glyphs",
+  "store": {
+    "address": "http://torrent.test:8080",
+    "login": "owner",
+    "password": "pass"
+  },
+  "mocks": "../fixtures/downloads/mocks-qbittorrent-long-eta.json",
+  "steps": [
+    "wait 2",
+    "press 2",
+    "shot long-eta",
+    "press 3",
+    "shot longest-eta"
+  ]
+}

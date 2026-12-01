@@ -1,0 +1,22 @@
+{
+  "app": "apps/github",
+  "at": 1794832200,
+  "tz": "Europe/Moscow",
+  "language": "en",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "store": {
+    "token": "offline-test-token",
+    "refresh": "6 h"
+  },
+  "mocks": {
+    "https://api.github.com/graphql": {
+      "status": -1,
+      "body": ""
+    }
+  },
+  "steps": [
+    "wait 2",
+    "shot no-network"
+  ]
+}

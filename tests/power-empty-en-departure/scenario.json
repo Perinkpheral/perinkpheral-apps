@@ -1,0 +1,16 @@
+{
+  "app": "apps/power",
+  "at": 1795968000,
+  "tz": "Europe/Berlin",
+  "language": "en",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "mocks": "mocks.json",
+  "steps": [
+    "wait 2",
+    "shot not-ready"
+  ],
+  "store": {
+    "zone": ""
+  }
+}

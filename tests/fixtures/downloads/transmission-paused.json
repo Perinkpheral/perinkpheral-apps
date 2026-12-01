@@ -1,0 +1,91 @@
+{
+  "arguments": {
+    "torrents": [
+      {
+        "id": 1,
+        "name": "Ubuntu Desktop 24.04.1 LTS amd64",
+        "percentDone": 0.67,
+        "sizeWhenDone": 6000000000,
+        "rateDownload": 4200000,
+        "rateUpload": 200000,
+        "eta": 240,
+        "status": 4,
+        "error": 0,
+        "errorString": "",
+        "hashString": "0000000000000000000000000000000000000001",
+        "leftUntilDone": 1980000000
+      },
+      {
+        "id": 2,
+        "name": "Blender Open Movies Collection 4K, director's cuts",
+        "percentDone": 0.32,
+        "sizeWhenDone": 43600000000,
+        "rateDownload": 0,
+        "rateUpload": 0,
+        "eta": -1,
+        "status": 0,
+        "error": 0,
+        "errorString": "",
+        "hashString": "0000000000000000000000000000000000000002",
+        "leftUntilDone": 29648000000
+      },
+      {
+        "id": 3,
+        "name": "OpenStreetMap Planet 2026-11-23",
+        "percentDone": 0.08,
+        "sizeWhenDone": 90000000000,
+        "rateDownload": 0,
+        "rateUpload": 0,
+        "eta": -1,
+        "status": 4,
+        "error": 0,
+        "errorString": "",
+        "hashString": "0000000000000000000000000000000000000003",
+        "leftUntilDone": 82800000000
+      },
+      {
+        "id": 4,
+        "name": "Debian 13.2 netinst arm64",
+        "percentDone": 0,
+        "sizeWhenDone": 700000000,
+        "rateDownload": 0,
+        "rateUpload": 0,
+        "eta": -1,
+        "status": 3,
+        "error": 0,
+        "errorString": "",
+        "hashString": "0000000000000000000000000000000000000004",
+        "leftUntilDone": 700000000
+      },
+      {
+        "id": 5,
+        "name": "Sintel",
+        "percentDone": 1,
+        "sizeWhenDone": 1200000000,
+        "rateDownload": 0,
+        "rateUpload": 100000,
+        "eta": -1,
+        "status": 6,
+        "error": 0,
+        "errorString": "",
+        "hashString": "0000000000000000000000000000000000000005",
+        "leftUntilDone": 0
+      },
+      {
+        "id": 6,
+        "name": "Big Buck Bunny",
+        "percentDone": 1,
+        "sizeWhenDone": 850000000,
+        "rateDownload": 0,
+        "rateUpload": 0,
+        "eta": -1,
+        "status": 0,
+        "error": 3,
+        "errorString": "Permission denied",
+        "hashString": "0000000000000000000000000000000000000006",
+        "leftUntilDone": 0
+      }
+    ]
+  },
+  "result": "success"
+}

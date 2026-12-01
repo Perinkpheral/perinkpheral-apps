@@ -1,0 +1,48 @@
+{
+  "http://torrent.test:8080/api/v2/app/version?fixture=probe": {
+    "method": "GET",
+    "request_body": "",
+    "status": 404,
+    "body": ""
+  },
+  "http://torrent.test:8080/transmission/rpc?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "status": 404,
+    "body": ""
+  },
+  "http://torrent.test:8080/rpc?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "status": 404,
+    "body": ""
+  },
+  "http://torrent.test:8080/json?fixture=probe": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"auth.check_session\",\"params\":[]}",
+    "body": "{\"id\":1,\"result\":false,\"error\":null}"
+  },
+  "http://torrent.test:8080/json?fixture=login": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"auth.login\",\"params\":[\"pass\"]}",
+    "body": "{\"id\":1,\"result\":true,\"error\":null}",
+    "headers": {
+      "Set-Cookie": "_session_id=fixture; path=/; HttpOnly"
+    }
+  },
+  "http://torrent.test:8080/json?fixture=connected": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.connected\",\"params\":[]}",
+    "body": "{\"id\":1,\"result\":true,\"error\":null}"
+  },
+  "http://torrent.test:8080/json?fixture=list-disconnected": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.update_ui\",\"params\":[[\"name\",\"total_remaining\",\"total_wanted\",\"download_payload_rate\",\"upload_payload_rate\",\"eta\",\"state\",\"message\",\"is_finished\"],{}]}",
+    "body": "{\"id\":1,\"error\":null,\"result\":{\"connected\":false,\"torrents\":null,\"filters\":null,\"stats\":{}}}"
+  },
+  "http://torrent.test:8080/json?fixture=hosts": {
+    "method": "POST",
+    "request_body": "{\"id\":1,\"method\":\"web.get_hosts\",\"params\":[]}",
+    "body": "{\"id\":1,\"error\":null,\"result\":[]}"
+  }
+}

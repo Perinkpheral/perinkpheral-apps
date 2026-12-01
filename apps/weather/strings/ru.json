@@ -1,0 +1,42 @@
+{
+  "today": "Сегодня",
+  "no_data": "Нет данных",
+  "km_per_hour": "км/ч",
+  "miles_per_hour": "миль/ч",
+  "manifest": {
+    "title": "Погода",
+    "description": "Погода сейчас и на три дня",
+    "settings": {
+      "city": {
+        "title": "Город"
+      },
+      "lat": {
+        "title": "Широта"
+      },
+      "lon": {
+        "title": "Долгота"
+      },
+      "units": {
+        "title": "Единицы",
+        "options": {
+          "celsius": "Град. Цельсия",
+          "fahrenheit": "Град. Фаренгейта"
+        }
+      },
+      "every": {
+        "title": "Обновление",
+        "options": {
+          "15 min": "15 мин",
+          "30 min": "30 мин",
+          "1 hour": "1 час",
+          "3 hours": "3 часа"
+        }
+      },
+      "header_city": {
+        "title": "Город в заголовке"
+      }
+    }
+  },
+  "storage_error": "Ошибка",
+  "storage_error_second": "хранилища."
+}

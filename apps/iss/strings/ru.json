@@ -1,0 +1,17 @@
+{
+  "north": "С.Ш",
+  "south": "Ю.Ш",
+  "east": "В.Д",
+  "west": "З.Д",
+  "kmh": "км/ч",
+  "altitude": "Высота",
+  "velocity": "Скорость",
+  "manifest": {
+    "title": "МКС",
+    "description": "МКС на мировой карте"
+  },
+  "meters": "м",
+  "update_failed": "Не удалось обновить",
+  "last_update": "Обновлено: {0}",
+  "decimal_point": ","
+}

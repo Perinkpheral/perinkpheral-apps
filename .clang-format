@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+---
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 110
+BreakBeforeBraces: Linux
+IndentCaseLabels: false
+PointerAlignment: Right
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: true
+AlignConsecutiveMacros: AcrossComments
+AlignConsecutiveDeclarations: Consecutive
+AlignConsecutiveAssignments: None
+AlignTrailingComments: true
+AlignEscapedNewlines: Right
+AlignAfterOpenBracket: Align
+BinPackParameters: true
+BinPackArguments: true
+SortIncludes: Never
+IncludeBlocks: Preserve
+SpaceAfterCStyleCast: false
+ReflowComments: false
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+InsertBraces: true
+Cpp11BracedListStyle: false
+AlignConsecutiveBitFields: Consecutive
+PenaltyBreakAssignment: 200
+PenaltyReturnTypeOnItsOwnLine: 1000
+...

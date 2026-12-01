@@ -1,0 +1,10 @@
+{
+  "http://torrent.test:8080*": {
+    "status": 401,
+    "headers": {
+      "Server": "nginx",
+      "WWW-Authenticate": "Basic realm=\"Transmission\""
+    },
+    "body": ""
+  }
+}

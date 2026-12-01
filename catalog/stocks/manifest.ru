@@ -1,0 +1,1 @@
+{"title":"Акции","description":"Котировки акций","settings":{"tickers":{"title":"Тикеры","help":"AAPL, IBM, 7203.T (Токио), MOEX:SBER (Москва)"},"refresh":{"title":"Обновление","options":{"5 min":"5 мин","15 min":"15 мин","30 min":"30 мин","1 h":"1 ч"}},"rotate":{"title":"Смена тикеров","options":{"1 min":"1 мин","2 min":"2 мин","5 min":"5 мин","10 min":"10 мин"}}}}

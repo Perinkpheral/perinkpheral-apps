@@ -1,0 +1,87 @@
+{
+  "id": 1,
+  "error": null,
+  "result": {
+    "connected": true,
+    "torrents": {
+      "0000000000000000000000000000000000000001": {
+        "name": "Ubuntu Desktop 24.04.1 LTS amd64",
+        "progress": 100,
+        "total_size": 6000000000,
+        "download_payload_rate": 0,
+        "upload_payload_rate": 200000,
+        "eta": 240,
+        "state": "Seeding",
+        "message": "",
+        "total_wanted": 6000000000,
+        "total_remaining": 0,
+        "is_finished": true
+      },
+      "0000000000000000000000000000000000000002": {
+        "name": "Blender Open Movies Collection 4K, director's cuts",
+        "progress": 100,
+        "total_size": 43600000000,
+        "download_payload_rate": 0,
+        "upload_payload_rate": 400000,
+        "eta": 7800,
+        "state": "Error",
+        "message": "Disk full",
+        "total_wanted": 43600000000,
+        "total_remaining": 29648000000,
+        "is_finished": false
+      },
+      "0000000000000000000000000000000000000003": {
+        "name": "OpenStreetMap Planet 2026-11-23",
+        "progress": 8.0,
+        "total_size": 90000000000,
+        "download_payload_rate": 0,
+        "upload_payload_rate": 0,
+        "eta": 0,
+        "state": "Downloading",
+        "message": "",
+        "total_wanted": 90000000000,
+        "total_remaining": 82800000000,
+        "is_finished": false
+      },
+      "0000000000000000000000000000000000000004": {
+        "name": "Debian 13.2 netinst arm64",
+        "progress": 0,
+        "total_size": 700000000,
+        "download_payload_rate": 0,
+        "upload_payload_rate": 0,
+        "eta": 0,
+        "state": "Queued",
+        "message": "",
+        "total_wanted": 700000000,
+        "total_remaining": 700000000,
+        "is_finished": false
+      },
+      "0000000000000000000000000000000000000005": {
+        "name": "Sintel",
+        "progress": 100,
+        "total_size": 1200000000,
+        "download_payload_rate": 0,
+        "upload_payload_rate": 100000,
+        "eta": 0,
+        "state": "Seeding",
+        "message": "",
+        "total_wanted": 1200000000,
+        "total_remaining": 0,
+        "is_finished": true
+      },
+      "0000000000000000000000000000000000000006": {
+        "name": "Big Buck Bunny",
+        "progress": 100,
+        "total_size": 850000000,
+        "download_payload_rate": 0,
+        "upload_payload_rate": 0,
+        "eta": 0,
+        "state": "Error",
+        "message": "Permission denied",
+        "total_wanted": 850000000,
+        "total_remaining": 0,
+        "is_finished": true
+      }
+    }
+  }
+}

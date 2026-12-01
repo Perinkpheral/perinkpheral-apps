@@ -1,0 +1,19 @@
+{
+  "app": "tests/fixtures/downloads/sim",
+  "at": 1794832200,
+  "tz": "UTC",
+  "font": "departure",
+  "language": "ru",
+  "glyphs": "glyphs",
+  "store": {
+    "address": "http://torrent.test:8080",
+    "login": "owner",
+    "password": "pass",
+    "fixture_modern": "1"
+  },
+  "mocks": "../fixtures/downloads/mocks-transmission-modern-empty.json",
+  "steps": [
+    "wait 2",
+    "shot empty"
+  ]
+}

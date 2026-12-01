@@ -1,0 +1,14 @@
+{
+  "app": "apps/worldclock",
+  "at": 1795968030,
+  "tz": "Pacific/Kiritimati",
+  "language": "ru",
+  "font": "jersey",
+  "glyphs": "glyphs",
+  "store": {
+    "cities": "Honolulu\nTokyo\nNew York\nSydney"
+  },
+  "steps": [
+    "shot places"
+  ]
+}

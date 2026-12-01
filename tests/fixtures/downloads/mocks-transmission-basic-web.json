@@ -1,0 +1,111 @@
+{
+  "http://127.0.0.1:19091/transmission/web/api/v2/app/version?fixture=probe-no-auth": {
+    "status": 401,
+    "body": "",
+    "headers": {
+      "Server": "Transmission",
+      "WWW-Authenticate": "Basic realm=\"Transmission\""
+    }
+  },
+  "http://127.0.0.1:19091/transmission/web/api/v2/app/version?fixture=probe-auth": {
+    "status": 405,
+    "body": ""
+  },
+  "http://127.0.0.1:19091/api/v2/app/version?fixture=probe-no-auth": {
+    "status": 401,
+    "body": "",
+    "headers": {
+      "Server": "Transmission",
+      "WWW-Authenticate": "Basic realm=\"Transmission\""
+    }
+  },
+  "http://127.0.0.1:19091/api/v2/app/version?fixture=probe-auth": {
+    "status": 301,
+    "body": ""
+  },
+  "http://127.0.0.1:19091/transmission/web/transmission/rpc?fixture=probe-no-auth": {
+    "status": 401,
+    "body": "",
+    "method": "POST",
+    "headers": {
+      "Server": "Transmission",
+      "WWW-Authenticate": "Basic realm=\"Transmission\""
+    }
+  },
+  "http://127.0.0.1:19091/transmission/web/transmission/rpc?fixture=probe-auth": {
+    "status": 405,
+    "body": "",
+    "method": "POST"
+  },
+  "http://127.0.0.1:19091/transmission/rpc?fixture=probe-no-auth": {
+    "status": 401,
+    "body": "",
+    "method": "POST",
+    "headers": {
+      "Server": "Transmission",
+      "WWW-Authenticate": "Basic realm=\"Transmission\""
+    }
+  },
+  "http://127.0.0.1:19091/transmission/rpc?fixture=probe-auth": {
+    "status": 409,
+    "body": "",
+    "method": "POST",
+    "headers": {
+      "X-Transmission-Session-Id": "live-4.1.4"
+    }
+  },
+  "http://127.0.0.1:19091/transmission/rpc?fixture=probe-session-auth": {
+    "method": "POST",
+    "request_body": "{\"method\":\"session-get\",\"arguments\":{}}",
+    "body": "{\"result\":\"success\",\"arguments\":{\"rpc-version\":18}}"
+  },
+  "http://127.0.0.1:19091/transmission/web/rpc?fixture=probe-no-auth": {
+    "status": 401,
+    "body": "",
+    "method": "POST",
+    "headers": {
+      "Server": "Transmission",
+      "WWW-Authenticate": "Basic realm=\"Transmission\""
+    }
+  },
+  "http://127.0.0.1:19091/transmission/web/rpc?fixture=probe-auth": {
+    "status": 405,
+    "body": "",
+    "method": "POST"
+  },
+  "http://127.0.0.1:19091/transmission/rpc?fixture=pause": {
+    "method": "POST",
+    "request_body": "{\"method\":\"torrent-stop\",\"arguments\":{\"ids\":[\"0000000000000000000000000000000000000002\"]}}",
+    "body": "{\"result\":\"success\"}"
+  },
+  "http://127.0.0.1:19091/transmission/rpc?fixture=resume": {
+    "method": "POST",
+    "request_body": "{\"method\":\"torrent-start\",\"arguments\":{\"ids\":[\"0000000000000000000000000000000000000002\"]}}",
+    "body": "{\"result\":\"success\"}"
+  },
+  "http://127.0.0.1:19091/transmission/rpc?fixture=list-0": {
+    "file": "transmission.json"
+  },
+  "http://127.0.0.1:19091/transmission/rpc?fixture=list-1": {
+    "file": "transmission-paused.json"
+  },
+  "http://127.0.0.1:19091/transmission/rpc?fixture=list-2": {
+    "file": "transmission-resumed.json"
+  },
+  "http://127.0.0.1:19091/transmission/rpc?fixture=list-3": {
+    "file": "transmission-changed.json"
+  },
+  "http://127.0.0.1:19091/transmission/transmission/rpc?fixture=probe-auth": {
+    "method": "POST",
+    "status": 405,
+    "body": ""
+  },
+  "http://127.0.0.1:19091*": {
+    "status": 401,
+    "body": "",
+    "headers": {
+      "Server": "Transmission",
+      "WWW-Authenticate": "Basic realm=\"Transmission\""
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "app": "apps/github",
+  "at": 1794832200,
+  "tz": "Europe/Moscow",
+  "language": "ru",
+  "font": "jersey",
+  "glyphs": "glyphs",
+  "store": {
+    "token": "offline-test-token",
+    "refresh": "6 h"
+  },
+  "mocks": {
+    "https://api.github.com/graphql": {
+      "status": 401,
+      "body": "{\"message\":\"Bad credentials\"}"
+    }
+  },
+  "steps": [
+    "wait 2",
+    "shot bad-token"
+  ]
+}

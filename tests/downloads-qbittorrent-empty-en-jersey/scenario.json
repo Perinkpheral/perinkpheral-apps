@@ -1,0 +1,18 @@
+{
+  "app": "tests/fixtures/downloads/sim",
+  "at": 1794832200,
+  "tz": "UTC",
+  "font": "jersey",
+  "language": "en",
+  "glyphs": "glyphs",
+  "store": {
+    "address": "http://torrent.test:8080",
+    "login": "owner",
+    "password": "pass"
+  },
+  "mocks": "../fixtures/downloads/mocks-qbittorrent-empty.json",
+  "steps": [
+    "wait 2",
+    "shot empty"
+  ]
+}

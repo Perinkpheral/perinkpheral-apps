@@ -1,0 +1,63 @@
+{
+  "downloaded": "Загружено",
+  "error": "Ошибка",
+  "paused": "Пауза",
+  "queued": "В очереди",
+  "stalled": "Простаивает",
+  "seeding": "Раздача",
+  "checking": "Проверка",
+  "downloading": "Загрузка",
+  "pause": "Пауза",
+  "resume": "Продолжить",
+  "close": "Закрыть",
+  "unreachable": "Нет связи",
+  "login_refused": "Неверный логин",
+  "not_found": "Нет клиента",
+  "at_address": "по этому адресу",
+  "empty": "Нет загрузок",
+  "storage_error": "Сбой хранилища",
+  "credentials_long": "Длинный логин",
+  "client_error": "Ошибка клиента",
+  "min_left": " мин",
+  "hour": " ч ",
+  "unknown": "Неизвестно",
+  "left_prefix": "осталось ",
+  "decimal_point": ",",
+  "size_unit_0": "Б",
+  "size_unit_1": "КБ",
+  "size_unit_2": "МБ",
+  "size_unit_3": "ГБ",
+  "size_unit_4": "ТБ",
+  "rate_unit_0": "Б/с",
+  "rate_unit_1": "КБ/с",
+  "rate_unit_2": "МБ/с",
+  "missing_files": "Нет файлов",
+  "manifest": {
+    "description": "Управление торрентами",
+    "settings": {
+      "address": {
+        "title": "Адрес"
+      },
+      "login": {
+        "title": "Логин"
+      },
+      "password": {
+        "title": "Пароль"
+      },
+      "every": {
+        "title": "Обновление",
+        "options": {
+          "1 min": "1 мин",
+          "5 min": "5 мин",
+          "15 min": "15 мин"
+        }
+      },
+      "notify_done": {
+        "title": "Уведомление о загрузке"
+      },
+      "notify_errors": {
+        "title": "Уведомление об ошибке"
+      }
+    }
+  }
+}

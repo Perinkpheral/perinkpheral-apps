@@ -1,0 +1,6 @@
+{
+  "https://api.energy-charts.info/price?bzn=DE-LU&start=2026-11-29&end=2026-11-30": {
+    "status": 200,
+    "file": "../fixtures/power/today-only.json"
+  }
+}
