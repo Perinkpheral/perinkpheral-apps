@@ -9,6 +9,7 @@
 #include "zones.h"
 
 #define CITIES_MAX         4
+#define CITY_NAME_MAX      64
 #define MINUTE_TIMER       0
 #define SECONDS_PER_MINUTE 60
 #define MS_PER_SECOND      1000
@@ -19,6 +20,10 @@
 /* One place is laid out as Clock: the time, then the name and the weekday under it. */
 #define SINGLE_TIME_GAP    50
 #define SINGLE_LINE_GAP    16
+
+/* The four places the user chose on the device page, each with the two numbers the page
+ * fills and never shows. The application reads the names; the numbers are for the page. */
+static const char *const CITY_KEYS[CITIES_MAX] = {"city1", "city2", "city3", "city4"};
 
 static void schedule_next_frame(void)
 {
@@ -67,17 +72,36 @@ static void draw_centered(int32_t center, int32_t top, int32_t font, const char 
     app_draw_centered(center, top - gfx_font_ascent(font) + gfx_font_cap_height(font), font, fitted);
 }
 
-static int32_t place_count(void)
+/* The chosen places, in the order of their settings; a place left unset takes no row, so
+ * the rows are the chosen places and not the settings. */
+static int32_t chosen_places(void)
 {
-    int32_t count = app_setting_count("cities");
-    return count > CITIES_MAX ? CITIES_MAX : count;
+    int32_t count = 0;
+    for (int32_t slot = 0; slot < CITIES_MAX; slot++) {
+        char name[CITY_NAME_MAX];
+        if (app_setting_place(CITY_KEYS[slot], name, sizeof name) > 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
+/* The name of the chosen place number `index`, the same walk chosen_places() counted. */
+static void chosen_name(int32_t index, char *name, int32_t size)
+{
+    for (int32_t slot = 0; slot < CITIES_MAX; slot++) {
+        if (app_setting_place(CITY_KEYS[slot], name, size) > 0 && index-- == 0) {
+            return;
+        }
+    }
+    name[0] = '\0';
 }
 
 static void draw_place(int32_t index, int32_t x, int32_t y, int32_t width, int32_t height, int32_t time_font,
                        int64_t now, int32_t device_day)
 {
-    char name[64], clock[8], weekday[64];
-    app_setting_item("cities", index, name, sizeof name);
+    char clock[8], weekday[64], name[CITY_NAME_MAX];
+    chosen_name(index, name, sizeof name);
     const city_t *city = city_find(name);
     int32_t       label_font = HOST_FONT_TEXT;
     int32_t       weekday_font = time_font == (HOST_FONT_HUGE | HOST_FONT_TABULAR) ? HOST_FONT_MEDIUM
@@ -131,7 +155,7 @@ static void draw_place(int32_t index, int32_t x, int32_t y, int32_t width, int32
 
 void app_on_draw(void)
 {
-    int32_t count = place_count();
+    int32_t count = chosen_places();
     if (count == 0) {
         ui_draw_reason(HOST_FAILED_NOT_READY);
         return;

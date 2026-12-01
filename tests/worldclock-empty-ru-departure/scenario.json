@@ -5,9 +5,7 @@
   "language": "ru",
   "font": "departure",
   "glyphs": "glyphs",
-  "store": {
-    "cities": ""
-  },
+  "store": {},
   "steps": [
     "shot places"
   ]

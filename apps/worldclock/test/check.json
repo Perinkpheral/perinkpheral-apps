@@ -2,6 +2,8 @@
   "at": 1795910400,
   "tz": "Europe/Moscow",
   "store": {
-    "cities": "London\nNew York\nTokyo"
+    "city1": "London",
+    "city2": "New York",
+    "city3": "Tokyo"
   }
 }

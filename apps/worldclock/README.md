@@ -1,8 +1,9 @@
 # World clock
 
-The application displays the first four items of Cities, in the configured order.
-Names are English and match without regard to case. Unknown names retain their
-row and show `?`. An empty list uses the standard not-configured notice.
+The application displays the four places chosen on the device page, in the order of
+their settings. A place left unset takes no row. Names are English and match without
+regard to case. Unknown names retain their row and show `?`. With nothing chosen the
+standard not-configured notice is drawn.
 
 ## Zone data
 

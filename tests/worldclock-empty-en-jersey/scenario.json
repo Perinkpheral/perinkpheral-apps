@@ -5,9 +5,7 @@
   "language": "en",
   "font": "jersey",
   "glyphs": "glyphs",
-  "store": {
-    "cities": ""
-  },
+  "store": {},
   "steps": [
     "shot places"
   ]

@@ -6,7 +6,7 @@
   "font": "jersey",
   "glyphs": "glyphs",
   "store": {
-    "cities": "London"
+    "city1": "London"
   },
   "steps": [
     "shot places",

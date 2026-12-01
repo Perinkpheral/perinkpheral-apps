@@ -6,7 +6,10 @@
   "font": "jersey",
   "glyphs": "glyphs",
   "store": {
-    "cities": "London\nAtlantis\nKathmandu\nSydney"
+    "city1": "London",
+    "city2": "Atlantis",
+    "city3": "Kathmandu",
+    "city4": "Sydney"
   },
   "steps": [
     "shot places"

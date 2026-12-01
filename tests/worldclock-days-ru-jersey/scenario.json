@@ -6,7 +6,10 @@
   "font": "jersey",
   "glyphs": "glyphs",
   "store": {
-    "cities": "Honolulu\nTokyo\nNew York\nSydney"
+    "city1": "Honolulu",
+    "city2": "Tokyo",
+    "city3": "New York",
+    "city4": "Sydney"
   },
   "steps": [
     "shot places"

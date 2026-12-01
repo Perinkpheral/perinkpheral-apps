@@ -6,7 +6,8 @@
   "font": "departure",
   "glyphs": "glyphs",
   "store": {
-    "cities": "New York\nTokyo"
+    "city1": "New York",
+    "city2": "Tokyo"
   },
   "steps": [
     "shot places"
