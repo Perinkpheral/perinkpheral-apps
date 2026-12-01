@@ -3,20 +3,124 @@
   "title": "World clock",
   "author": "Perinkpheral",
   "description": "Time in several cities",
-  "version": "0.2.2",
-  "firmware": "0.2.2",
+  "version": "0.2.3",
+  "firmware": "0.2.3",
   "abi": 3,
-  "format": "raw",
   "fullscreen": false,
+  "writes_files": true,
   "settings": [
     {
-      "key": "cities",
-      "type": "list",
-      "title": "Cities",
-      "default": [
-        "London",
-        "New York",
-        "Tokyo"
+      "key": "city1",
+      "type": "place",
+      "title": "City 1",
+      "latitude": "lat1",
+      "longitude": "lon1"
+    },
+    {
+      "key": "lat1",
+      "type": "number",
+      "title": "Latitude 1"
+    },
+    {
+      "key": "lon1",
+      "type": "number",
+      "title": "Longitude 1"
+    },
+    {
+      "key": "city2",
+      "type": "place",
+      "title": "City 2",
+      "latitude": "lat2",
+      "longitude": "lon2"
+    },
+    {
+      "key": "lat2",
+      "type": "number",
+      "title": "Latitude 2"
+    },
+    {
+      "key": "lon2",
+      "type": "number",
+      "title": "Longitude 2"
+    },
+    {
+      "key": "city3",
+      "type": "place",
+      "title": "City 3",
+      "latitude": "lat3",
+      "longitude": "lon3"
+    },
+    {
+      "key": "lat3",
+      "type": "number",
+      "title": "Latitude 3"
+    },
+    {
+      "key": "lon3",
+      "type": "number",
+      "title": "Longitude 3"
+    },
+    {
+      "key": "city4",
+      "type": "place",
+      "title": "City 4",
+      "latitude": "lat4",
+      "longitude": "lon4"
+    },
+    {
+      "key": "lat4",
+      "type": "number",
+      "title": "Latitude 4"
+    },
+    {
+      "key": "lon4",
+      "type": "number",
+      "title": "Longitude 4"
+    }
+  ],
+  "polls": [
+    {
+      "url": "https://timeapi.io/api/TimeZone/coordinate?latitude={{lat1}}&longitude={{lon1}}",
+      "manual": true,
+      "pick": [
+        "standardUtcOffset.seconds",
+        "hasDayLightSaving",
+        "dstInterval.dstOffsetToUtc.seconds",
+        "dstInterval.dstStart",
+        "dstInterval.dstEnd"
+      ]
+    },
+    {
+      "url": "https://timeapi.io/api/TimeZone/coordinate?latitude={{lat2}}&longitude={{lon2}}",
+      "manual": true,
+      "pick": [
+        "standardUtcOffset.seconds",
+        "hasDayLightSaving",
+        "dstInterval.dstOffsetToUtc.seconds",
+        "dstInterval.dstStart",
+        "dstInterval.dstEnd"
+      ]
+    },
+    {
+      "url": "https://timeapi.io/api/TimeZone/coordinate?latitude={{lat3}}&longitude={{lon3}}",
+      "manual": true,
+      "pick": [
+        "standardUtcOffset.seconds",
+        "hasDayLightSaving",
+        "dstInterval.dstOffsetToUtc.seconds",
+        "dstInterval.dstStart",
+        "dstInterval.dstEnd"
+      ]
+    },
+    {
+      "url": "https://timeapi.io/api/TimeZone/coordinate?latitude={{lat4}}&longitude={{lon4}}",
+      "manual": true,
+      "pick": [
+        "standardUtcOffset.seconds",
+        "hasDayLightSaving",
+        "dstInterval.dstOffsetToUtc.seconds",
+        "dstInterval.dstStart",
+        "dstInterval.dstEnd"
       ]
     }
   ],

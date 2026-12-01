@@ -1122,32 +1122,33 @@
     {
       "name": "worldclock",
       "title": "World clock",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 6788,
-          "sha256": "cea4e9cbd8d54b9854a2a3eb11ae424735f3a059e732a4e1aae675fc86282021"
+          "size": 8060,
+          "sha256": "74b2c5d65f86171d77c99139237029dc2375841c012db81a1965bc175cdac27b"
         },
         {
           "name": "manifest.ru",
-          "size": 148,
-          "sha256": "a21f016158334d4689a5ae78330d0212a9c44e77745e58429cbf71fdbdb3117d"
+          "size": 526,
+          "sha256": "2904aeedf0abdcdf2a3e5e01c5bc12126975c4cd89a1124f4bab79e8e0b788b7"
         },
         {
           "name": "strings.ru",
-          "size": 135,
-          "sha256": "5c0cf3a7c9ffe111f558bda06f6ec4d3c42db66d2c3903bd4e3103e534a677b0"
+          "size": 172,
+          "sha256": "66728d6f68d28c77d12bc105d54d31ea745aed5a7d76c56556d27d24c00a35f2"
         },
         {
           "name": "manifest.json",
-          "size": 671,
-          "sha256": "0ec100e56ef766cf862d2893d07d7d387ef682e5a0049585be516628de2ae338"
+          "size": 3073,
+          "sha256": "fb6b1c14432e48b7948a769b98d999f7997096ed2576bbab022050faf2a8f2cb"
         }
       ],
       "author": "Perinkpheral",
-      "firmware": "0.2.2",
+      "firmware": "0.2.3",
+      "writes_files": true,
       "icon": [
         "...#####...",
         "..#..#..#..",

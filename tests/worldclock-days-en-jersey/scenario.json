@@ -6,9 +6,22 @@
   "font": "jersey",
   "glyphs": "glyphs",
   "store": {
-    "cities": "Honolulu\nTokyo\nNew York\nSydney"
+    "city1": "Honolulu",
+    "lat1": "21.3069",
+    "lon1": "-157.8583",
+    "city2": "Tokyo",
+    "lat2": "35.6762",
+    "lon2": "139.6503",
+    "city3": "New York",
+    "lat3": "40.7128",
+    "lon3": "-74.0060",
+    "city4": "Sydney",
+    "lat4": "-33.8688",
+    "lon4": "151.2093"
   },
   "steps": [
+    "wait 2",
     "shot places"
-  ]
+  ],
+  "mocks": "../fixtures/worldclock/mocks.json"
 }

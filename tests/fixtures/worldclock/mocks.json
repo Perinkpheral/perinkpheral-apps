@@ -1,0 +1,38 @@
+{
+  "https://timeapi.io/api/TimeZone/coordinate?latitude=51.5074&longitude=-0.1278": {
+    "status": 200,
+    "file": "london.json"
+  },
+  "https://timeapi.io/api/TimeZone/coordinate?latitude=40.7128&longitude=-74.0060": {
+    "status": 200,
+    "file": "new-york.json"
+  },
+  "https://timeapi.io/api/TimeZone/coordinate?latitude=35.6762&longitude=139.6503": {
+    "status": 200,
+    "file": "tokyo.json"
+  },
+  "https://timeapi.io/api/TimeZone/coordinate?latitude=27.7172&longitude=85.3240": {
+    "status": 200,
+    "file": "kathmandu.json"
+  },
+  "https://timeapi.io/api/TimeZone/coordinate?latitude=21.3069&longitude=-157.8583": {
+    "status": 200,
+    "file": "honolulu.json"
+  },
+  "https://timeapi.io/api/TimeZone/coordinate?latitude=-33.8688&longitude=151.2093": {
+    "status": 200,
+    "file": "sydney.json"
+  },
+  "https://timeapi.io/api/TimeZone/coordinate?latitude=55.7558&longitude=37.6173": {
+    "status": 200,
+    "file": "moscow.json"
+  },
+  "https://timeapi.io/api/TimeZone/coordinate?latitude=59.9311&longitude=30.3609": {
+    "status": 200,
+    "file": "saint-petersburg.json"
+  },
+  "https://timeapi.io/*": {
+    "status": 200,
+    "file": "london.json"
+  }
+}

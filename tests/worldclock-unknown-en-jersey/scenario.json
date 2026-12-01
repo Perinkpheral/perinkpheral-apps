@@ -6,9 +6,20 @@
   "font": "jersey",
   "glyphs": "glyphs",
   "store": {
-    "cities": "London\nAtlantis\nKathmandu\nSydney"
+    "city1": "London",
+    "lat1": "51.5074",
+    "lon1": "-0.1278",
+    "city2": "Atlantis",
+    "city3": "Kathmandu",
+    "lat3": "27.7172",
+    "lon3": "85.3240",
+    "city4": "Sydney",
+    "lat4": "-33.8688",
+    "lon4": "151.2093"
   },
   "steps": [
+    "wait 2",
     "shot places"
-  ]
+  ],
+  "mocks": "../fixtures/worldclock/mocks.json"
 }

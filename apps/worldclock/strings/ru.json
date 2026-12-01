@@ -10,9 +10,44 @@
     "title": "Мировые часы",
     "description": "Время в нескольких городах",
     "settings": {
-      "cities": {
-        "title": "Города"
+      "city1": {
+        "title": "Город 1"
+      },
+      "lat1": {
+        "title": "Широта 1"
+      },
+      "lon1": {
+        "title": "Долгота 1"
+      },
+      "city2": {
+        "title": "Город 2"
+      },
+      "lat2": {
+        "title": "Широта 2"
+      },
+      "lon2": {
+        "title": "Долгота 2"
+      },
+      "city3": {
+        "title": "Город 3"
+      },
+      "lat3": {
+        "title": "Широта 3"
+      },
+      "lon3": {
+        "title": "Долгота 3"
+      },
+      "city4": {
+        "title": "Город 4"
+      },
+      "lat4": {
+        "title": "Широта 4"
+      },
+      "lon4": {
+        "title": "Долгота 4"
       }
     }
-  }
+  },
+  "storage_error": "Ошибка",
+  "storage_error_second": "хранилища."
 }

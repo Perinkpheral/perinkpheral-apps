@@ -5,10 +5,9 @@
   "language": "ru",
   "font": "jersey",
   "glyphs": "glyphs",
-  "store": {
-    "cities": ""
-  },
+  "store": {},
   "steps": [
+    "wait 2",
     "shot places"
   ]
 }

@@ -6,9 +6,16 @@
   "font": "jersey",
   "glyphs": "glyphs",
   "store": {
-    "cities": "New York\nTokyo"
+    "city1": "New York",
+    "lat1": "40.7128",
+    "lon1": "-74.0060",
+    "city2": "Tokyo",
+    "lat2": "35.6762",
+    "lon2": "139.6503"
   },
   "steps": [
+    "wait 2",
     "shot places"
-  ]
+  ],
+  "mocks": "../fixtures/worldclock/mocks.json"
 }

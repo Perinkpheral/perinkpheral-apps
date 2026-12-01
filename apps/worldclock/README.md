@@ -1,21 +1,24 @@
 # World clock
 
-The application displays the first four items of Cities, in the configured order.
-Names are English and match without regard to case. Unknown names retain their
-row and show `?`. An empty list uses the standard not-configured notice.
+The application displays the four places chosen on the device page, in the order of
+their settings. A place left unset takes no row. With nothing chosen the standard
+not-configured notice is drawn.
 
-## Zone data
+## Time zones
 
-The 117-city table and rule computation are pure C. The source is
-[IANA tzdata 2026f](https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz),
-published October 27, 2026: `europe`, `northamerica`, `southamerica`, `africa`,
-`asia` and `australasia`. City spellings are maintained in `zones.c`.
-`test/zones.c` transcribes transition dates, UTC instants and offsets from those
-published Rule and Zone lines, including the 2026 Canadian and Moroccan changes.
+A place is a name and the two numbers the page fills when it is chosen from the search.
+For each chosen place the application asks
+[timeapi.io](https://timeapi.io/api/TimeZone/coordinate?latitude=51.5074&longitude=-0.1278)
+for the zone at those numbers: the standard offset, whether it saves daylight, the saving
+offset and the next two changes. The changes become a recurring rule, read in the local
+time before each change as tzdata writes them: a weekday of a month (first to fourth, or
+the month's last) at a minute of the day. The rule is kept under `zone1` to `zone4`
+together with the numbers it was asked for, so a place moved elsewhere asks again.
 
-These are current rules from 2026 onward, not a historical time-zone database.
-Future zone rule changes require an application update. The device's own zone
-and date still come from Perinkpheral OS.
+The polls are manual and run only for a place without a rule for where it is: when the
+settings are saved, when the application is installed or updated, and when it takes the
+screen. Afterwards no request is made; the time comes from the kept rule. A row whose
+place has no rule yet shows `?`.
 
 ## Layout and timing
 
@@ -27,11 +30,9 @@ weekdays are Medium for one place and Small otherwise. Each group is centered by
 its measured capital height. Names fit to the available width.
 
 The time uses 24-hour `HH:MM`, as Clock does. One-shot timers align to UTC minute
-boundaries and are restored on focus and the `time_changed` intent. No network
-polls or persistent application writes are required.
+boundaries and are restored on focus and the `time_changed` intent.
 
 ## Settings
 
-Cities is a list setting: items are printable ASCII, so names are typed in English.
-The list has no item-count constraint; the application takes at most four items and
-handles an empty list.
+Four `place` settings, `city1` to `city4`, each naming the hidden numbers `lat1`/`lon1`
+to `lat4`/`lon4`. Twelve settings need firmware 0.2.3.
