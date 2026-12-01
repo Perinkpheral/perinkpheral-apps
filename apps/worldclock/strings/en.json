@@ -5,5 +5,7 @@
   "wednesday": "Wednesday",
   "thursday": "Thursday",
   "friday": "Friday",
-  "saturday": "Saturday"
+  "saturday": "Saturday",
+  "storage_error": "Storage error.",
+  "storage_error_second": ""
 }

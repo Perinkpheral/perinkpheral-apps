@@ -7,10 +7,18 @@
   "glyphs": "glyphs",
   "store": {
     "city1": "London",
+    "lat1": "51.5074",
+    "lon1": "-0.1278",
     "city2": "New York",
-    "city3": "Tokyo"
+    "lat2": "40.7128",
+    "lon2": "-74.0060",
+    "city3": "Tokyo",
+    "lat3": "35.6762",
+    "lon3": "139.6503"
   },
   "steps": [
+    "wait 2",
     "shot places"
-  ]
+  ],
+  "mocks": "../fixtures/worldclock/mocks.json"
 }

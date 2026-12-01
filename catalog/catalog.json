@@ -1127,8 +1127,8 @@
       "files": [
         {
           "name": "app.wasm",
-          "size": 6816,
-          "sha256": "1390da5d94562670096200ddc043fa8ba2f88ff5bf9077b116363894f6264291"
+          "size": 8060,
+          "sha256": "74b2c5d65f86171d77c99139237029dc2375841c012db81a1965bc175cdac27b"
         },
         {
           "name": "manifest.ru",
@@ -1137,17 +1137,18 @@
         },
         {
           "name": "strings.ru",
-          "size": 135,
-          "sha256": "5c0cf3a7c9ffe111f558bda06f6ec4d3c42db66d2c3903bd4e3103e534a677b0"
+          "size": 172,
+          "sha256": "66728d6f68d28c77d12bc105d54d31ea745aed5a7d76c56556d27d24c00a35f2"
         },
         {
           "name": "manifest.json",
-          "size": 1739,
-          "sha256": "4aadaff06b142a829dbd03b6544559b6f0cf56b5b51e760a460fbc90eeef3479"
+          "size": 3073,
+          "sha256": "fb6b1c14432e48b7948a769b98d999f7997096ed2576bbab022050faf2a8f2cb"
         }
       ],
       "author": "Perinkpheral",
       "firmware": "0.2.3",
+      "writes_files": true,
       "icon": [
         "...#####...",
         "..#..#..#..",

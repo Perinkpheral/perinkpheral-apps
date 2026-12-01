@@ -6,8 +6,8 @@
   "version": "0.2.3",
   "firmware": "0.2.3",
   "abi": 3,
-  "format": "raw",
   "fullscreen": false,
+  "writes_files": true,
   "settings": [
     {
       "key": "city1",
@@ -76,6 +76,52 @@
       "key": "lon4",
       "type": "number",
       "title": "Longitude 4"
+    }
+  ],
+  "polls": [
+    {
+      "url": "https://timeapi.io/api/TimeZone/coordinate?latitude={{lat1}}&longitude={{lon1}}",
+      "manual": true,
+      "pick": [
+        "standardUtcOffset.seconds",
+        "hasDayLightSaving",
+        "dstInterval.dstOffsetToUtc.seconds",
+        "dstInterval.dstStart",
+        "dstInterval.dstEnd"
+      ]
+    },
+    {
+      "url": "https://timeapi.io/api/TimeZone/coordinate?latitude={{lat2}}&longitude={{lon2}}",
+      "manual": true,
+      "pick": [
+        "standardUtcOffset.seconds",
+        "hasDayLightSaving",
+        "dstInterval.dstOffsetToUtc.seconds",
+        "dstInterval.dstStart",
+        "dstInterval.dstEnd"
+      ]
+    },
+    {
+      "url": "https://timeapi.io/api/TimeZone/coordinate?latitude={{lat3}}&longitude={{lon3}}",
+      "manual": true,
+      "pick": [
+        "standardUtcOffset.seconds",
+        "hasDayLightSaving",
+        "dstInterval.dstOffsetToUtc.seconds",
+        "dstInterval.dstStart",
+        "dstInterval.dstEnd"
+      ]
+    },
+    {
+      "url": "https://timeapi.io/api/TimeZone/coordinate?latitude={{lat4}}&longitude={{lon4}}",
+      "manual": true,
+      "pick": [
+        "standardUtcOffset.seconds",
+        "hasDayLightSaving",
+        "dstInterval.dstOffsetToUtc.seconds",
+        "dstInterval.dstStart",
+        "dstInterval.dstEnd"
+      ]
     }
   ],
   "intents": [

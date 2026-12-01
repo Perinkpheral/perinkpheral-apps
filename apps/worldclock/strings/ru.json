@@ -47,5 +47,7 @@
         "title": "Долгота 4"
       }
     }
-  }
+  },
+  "storage_error": "Ошибка",
+  "storage_error_second": "хранилища."
 }
