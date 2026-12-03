@@ -4,6 +4,13 @@ Each screen shows the selected pair as `BASE / QUOTE`, including while rates
 load or are unavailable. Below it are the price of one unit of the base
 currency, the 30-day chart and the date of the latest published observation.
 
+## Update from 0.2.2
+
+On the device web page, open the app catalog and select **Update** on
+**Exchange rates**. The switch to `api.frankfurter.dev` requires one manual
+update because the firmware asks users to approve a new network destination.
+Your saved currency list and refresh and rotation settings carry over.
+
 ## Set up currency pairs
 
 Open the device web page, select the gear on **Exchange rates**, and enter one
