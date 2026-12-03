@@ -32,7 +32,7 @@ the slash are accepted, so `eur / usd` and `EUR/USD` share one screen.
 The app shows up to eight entries. A malformed entry
 shows the expected format on its screen.
 
-The default list is `EUR/USD`, `GBP/USD` and `RUB/USD`, in that order.
+The default list is `EUR/USD`, `GBP/USD` and `USD/RUB`, in that order.
 Replace any saved single code with a full pair. Saving the list schedules a refresh.
 
 ## Controls and refresh
