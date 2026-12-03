@@ -5,11 +5,5 @@
   "decimal_point": ".",
   "save_failed": "Storage error.",
   "invalid_pair": "Enter a pair like USD/EUR",
-  "unavailable": "No rate for this pair",
-  "usd": "",
-  "eur": "",
-  "cny": "",
-  "jpy": "",
-  "gbp": "",
-  "chf": ""
+  "unavailable": "No rate for this pair"
 }

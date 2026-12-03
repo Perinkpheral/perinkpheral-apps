@@ -360,21 +360,6 @@ void app_on_updated(void)
     app_state_forget("status");
 }
 
-static const char *base_name(const char *base)
-{
-    static const struct {
-        char code[4];
-        int  name;
-    } names[] = { { "USD", STR_USD }, { "EUR", STR_EUR }, { "CNY", STR_CNY },
-                  { "JPY", STR_JPY }, { "GBP", STR_GBP }, { "CHF", STR_CHF } };
-    for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++) {
-        if (app_text_equal(base, names[i].code)) {
-            return app_string(names[i].name);
-        }
-    }
-    return "";
-}
-
 void app_on_focus(void)
 {
     if (!app_session_load(&navigation, sizeof navigation)) {
@@ -450,19 +435,33 @@ static void draw_centered(int32_t center, int32_t y, int32_t font, const char *t
     gfx_draw_text(center - gfx_text_width(font, text, length) / 2, y, font, text, length);
 }
 
+static void draw_pair_title(const pair_t *pair)
+{
+    char       title[sizeof "USD / EUR"];
+    app_text_t text;
+    app_text_start(&text, title, sizeof title);
+    app_text_add(&text, pair->base);
+    app_text_add(&text, " / ");
+    app_text_add(&text, pair->quote);
+    gfx_draw_text(HOST_UI_MARGIN, HOST_UI_MARGIN, HOST_FONT_TEXT, title, app_text_length(title));
+}
+
 void app_on_draw(void)
 {
-    int32_t width = gfx_width(), height = gfx_height();
+    int32_t                  width = gfx_width(), height = gfx_height();
+    const configured_pair_t *selected = pair_count ? &pairs[navigation.index] : NULL;
+    if (selected && selected->id) {
+        draw_pair_title(&selected->pair);
+    }
     if (!cache_ready || !cooldown_ready || !rotating_ready || dirty[0] || dirty[1] || cooldown_dirty ||
         rotating != saved_rotating) {
         draw_centered(width / 2, height / 2, HOST_FONT_TEXT, app_string(STR_SAVE_FAILED));
         return;
     }
-    if (!pair_count) {
+    if (!selected) {
         ui_draw_reason(HOST_FAILED_NOT_READY);
         return;
     }
-    const configured_pair_t *selected = &pairs[navigation.index];
     if (!selected->id) {
         draw_centered(width / 2, height / 2, HOST_FONT_TEXT, app_string(STR_INVALID_PAIR));
         return;
@@ -477,26 +476,12 @@ void app_on_draw(void)
         }
         return;
     }
-    const pair_t    *pair = &selected->pair;
     const history_t *history = &quote->history;
-    char             title[96], price[32];
-    app_text_t       text;
-    app_text_start(&text, title, sizeof title);
-    const char *name = app_text_equal(pair->quote, "RUB") ? base_name(pair->base) : "";
-    if (*name) {
-        app_text_add(&text, name);
-        app_text_add(&text, " (");
-        app_text_add(&text, pair->base);
-        app_text_add(&text, ")");
-    } else {
-        app_text_add(&text, pair->base);
-        app_text_add(&text, " / ");
-        app_text_add(&text, pair->quote);
-    }
-    gfx_draw_text(HOST_UI_MARGIN, HOST_UI_MARGIN, HOST_FONT_TEXT, title, app_text_length(title));
+    char             price[32];
     format_rate(price, sizeof price, history->values[history->count - 1], history->decimals);
     int32_t row = HOST_UI_MARGIN + gfx_font_height(HOST_FONT_TEXT) + 4;
-    ui_draw_value(HOST_UI_MARGIN, row, HOST_FONT_MEDIUM, price, app_text_length(price), pair->quote, 3);
+    ui_draw_value(HOST_UI_MARGIN, row, HOST_FONT_MEDIUM, price, app_text_length(price), selected->pair.quote,
+                  3);
     int32_t chart_top = row + gfx_font_height(HOST_FONT_MEDIUM) + 8;
     int32_t caption_height = gfx_font_height(HOST_FONT_SMALL);
     if (history->count > 1) {
@@ -515,6 +500,7 @@ void app_on_draw(void)
     char    caption[64];
     int32_t year, month, day;
     app_date_from_days(history->day, &year, &month, &day);
+    app_text_t text;
     app_text_start(&text, caption, sizeof caption);
     app_text_add(&text, app_string(STR_PERIOD));
     app_text_add(&text, " · ");

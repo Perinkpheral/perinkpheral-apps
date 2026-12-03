@@ -1,7 +1,8 @@
 # Exchange rates
 
-Each screen shows the price of one unit of the base currency, its 30-day chart
-and the date of the latest published observation.
+Each screen shows the selected pair as `BASE / QUOTE`, including while rates
+load or are unavailable. Below it are the price of one unit of the base
+currency, the 30-day chart and the date of the latest published observation.
 
 ## Set up currency pairs
 
