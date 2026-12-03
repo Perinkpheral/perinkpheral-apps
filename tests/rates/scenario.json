@@ -5,10 +5,10 @@
   "mocks": "../../apps/rates/test/mocks.json",
   "steps": [
     "wait 3",
-    "shot rates",
+    "shot eur-usd",
     "press 3",
-    "shot eur",
+    "shot gbp-usd",
     "press 3",
-    "shot cny"
+    "shot usd-rub"
   ]
 }

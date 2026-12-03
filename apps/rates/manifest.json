@@ -3,7 +3,7 @@
   "title": "Exchange rates",
   "author": "Perinkpheral",
   "description": "Exchange rates from the ECB and MNB via Frankfurter",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "raw",
@@ -23,9 +23,9 @@
       "title": "Currency pairs",
       "help": "Example: EUR/USD",
       "default": [
-        "USD/RUB",
-        "EUR/RUB",
-        "CNY/RUB"
+        "EUR/USD",
+        "GBP/USD",
+        "USD/RUB"
       ]
     },
     {

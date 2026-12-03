@@ -9,9 +9,9 @@ int main(void)
     assert(pair_count == 4);
     int id = pairs[0].id;
     refresh(0);
-    assert(standin()->request_count == 3);
-    assert(strstr(standin()->requests[1].url, "base=EUR&quotes=RUB&from="));
-    assert(strstr(standin()->requests[2].url, "base=JPY&quotes=CNY&from="));
+    assert(!pairs[1].id && standin()->request_count == 2);
+    assert(strstr(standin()->requests[0].url, "base=USD&quotes=EUR&from="));
+    assert(strstr(standin()->requests[1].url, "base=JPY&quotes=CNY&from="));
 
     app_on_data(id, (const uint8_t *)usd, 5, HOST_DATA_FIRST, 200);
     app_on_load();

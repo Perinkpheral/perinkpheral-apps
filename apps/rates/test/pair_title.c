@@ -11,7 +11,7 @@ int main(void)
 {
     standin_reset();
     standin_handlers.on_draw = app_on_draw;
-    standin_set("codes", "EUR\nRUB/EUR\nUSD/EUR");
+    standin_set("codes", "EUR/RUB\nRUB/EUR\nUSD/EUR");
     app_on_load();
     app_on_focus();
     expect_title("EUR / RUB");

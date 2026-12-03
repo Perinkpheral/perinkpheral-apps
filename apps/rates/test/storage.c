@@ -16,7 +16,11 @@ static void upgrade_legacy_store(void)
     app_on_updated();
     assert(cache_ready && rotating && pair_count == 2);
     assert(!standin_value("requests", NULL) && !standin_value("status", NULL));
-    assert(!strcmp(pairs[0].pair.base, "JPY") && !strcmp(pairs[0].pair.quote, "RUB"));
+    assert(!pairs[0].id && !pairs[1].id);
+    refresh(0);
+    assert(standin()->request_count == 0);
+    standin_set("codes", "JPY/RUB");
+    app_on_settings();
     assert(!find_quote(pairs[0].id));
     deliver(pairs[0].id, CSV_HEADER "2026-12-02,JPY,RUB,0.51", 200);
     app_on_load();

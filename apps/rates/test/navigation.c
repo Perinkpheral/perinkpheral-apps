@@ -7,7 +7,7 @@
 static void headers_and_wrap(void)
 {
     standin_reset();
-    standin_set("codes", "USD\nEUR\nJPY");
+    standin_set("codes", "EUR/USD\nGBP/USD\nRUB/USD");
     app_on_load();
     app_on_focus();
     assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], "1/3"));
@@ -23,10 +23,10 @@ static void headers_and_wrap(void)
         assert(navigation.index == 0 && !strcmp(standin()->header_text[HOST_HEADER_LEFT], "1/3"));
     }
     app_on_button(BTN_DOWN_PRESSED);
-    standin_set("codes", "USD\nEUR");
+    standin_set("codes", "EUR/USD\nGBP/USD");
     app_on_settings();
     assert(navigation.index == 1 && !strcmp(standin()->header_text[HOST_HEADER_LEFT], "2/2"));
-    standin_set("codes", "USD");
+    standin_set("codes", "EUR/USD");
     app_on_settings();
     assert(navigation.index == 0 && !strcmp(standin()->header_text[HOST_HEADER_LEFT], " "));
     for (int held = 0; held < 2; held++) {
