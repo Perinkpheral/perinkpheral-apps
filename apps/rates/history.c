@@ -21,14 +21,30 @@ static bool currency(const char *text, char code[4])
     return true;
 }
 
+static const char *skip_spaces(const char *text)
+{
+    while (*text == ' ' || *text == '\t') {
+        text++;
+    }
+    return text;
+}
+
 bool pair_parse(const char *item, pair_t *pair)
 {
-    int32_t length = app_text_length(item);
-    if (length != 3 && (length != 7 || item[3] != '/')) {
+    item = skip_spaces(item);
+    if (!currency(item, pair->base)) {
         return false;
     }
+    item = skip_spaces(item + 3);
     /* Settings saved before 0.2.3 contain only the base currency. */
-    return currency(item, pair->base) && currency(length == 3 ? "RUB" : item + 4, pair->quote) &&
+    if (*item == '/') {
+        item = skip_spaces(item + 1);
+    } else if (*item == '\0') {
+        item = "RUB";
+    } else {
+        return false;
+    }
+    return currency(item, pair->quote) && *skip_spaces(item + 3) == '\0' &&
            !app_text_equal(pair->base, pair->quote);
 }
 

@@ -20,5 +20,10 @@ response bodies are in [mocks.json](mocks.json). Additional scenarios cover
 both languages and both fonts. The PNGs beside each scenario are the expected
 400 × 300 simulator frames.
 
+The repository's CI also runs the `tests/rates*` scenarios. They cover a fresh
+installation with default settings, old single-code settings, all eight screens,
+an unsupported pair, a failed request and full storage. The storage frames
+show the warning alongside the received quote in both languages and fonts.
+
 For an intentional rendering change, add `--update` to the simulator command,
 inspect the PNGs, then repeat the command without that flag to compare frames.

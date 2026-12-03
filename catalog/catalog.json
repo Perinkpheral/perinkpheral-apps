@@ -747,41 +747,32 @@
     {
       "name": "rates",
       "title": "Exchange rates",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 18004,
-          "sha256": "7883ff577af646793b7056bdc304e1954afbf88630539bd0616a2f2d4e83edd5"
+          "size": 11389,
+          "sha256": "251218a39398cac68b428edbd873a440bb7850eed9dd495b894567d3d10cdd46"
         },
         {
           "name": "manifest.ru",
-          "size": 376,
-          "sha256": "a3ee2e372a51db57cf6ea0e56d59dd6224c8e51fded079cc7f7f8ba83a4bfb98"
-        },
-        {
-          "name": "russian-root-ca.pem",
-          "size": 2057,
-          "sha256": "aa800ef345422d6158c6fafe1c06c429dbda21c3df4bb1ccb45a920ec1111399"
+          "size": 447,
+          "sha256": "ac1ea98e538cd38d7153c33404597a2b5d2ce934c1328ba1bc80cfefc4a38704"
         },
         {
           "name": "strings.ru",
-          "size": 140,
-          "sha256": "aa8842833b4c58320cbf50c2fa1878ef338123207489635e6833bb9a5546452a"
+          "size": 189,
+          "sha256": "5b1f268bbf5f4e55998ac66c377cde902c67860f76bddacc14f0b339168c9336"
         },
         {
           "name": "manifest.json",
-          "size": 1381,
-          "sha256": "7cc3621d1f7049b794fda518a65e8f78506174f7d3268fd7212681f4a9b5474a"
+          "size": 1191,
+          "sha256": "c62877322e26f56b67b6b557b68025168bd7fd61274fdd51b72286a7a9693191"
         }
       ],
       "author": "Perinkpheral",
       "firmware": "0.2.2",
-      "writes_files": true,
-      "trusts": [
-        "Russian Trusted Root CA"
-      ],
       "icon": [
         "...........",
         ".....#.....",
@@ -795,11 +786,11 @@
         ".....#.....",
         "..........."
       ],
-      "description": "Exchange rates of the Bank of Russia",
+      "description": "Exchange rates from the ECB and MNB via Frankfurter",
       "translations": {
         "ru": {
           "title": "\u041a\u0443\u0440\u0441\u044b \u0432\u0430\u043b\u044e\u0442",
-          "description": "\u041a\u0443\u0440\u0441\u044b \u0432\u0430\u043b\u044e\u0442 \u0426\u0411 \u0420\u0424"
+          "description": "\u041a\u0443\u0440\u0441\u044b \u0415\u0426\u0411 \u0438 \u041d\u0430\u0446\u0431\u0430\u043d\u043a\u0430 \u0412\u0435\u043d\u0433\u0440\u0438\u0438 \u0447\u0435\u0440\u0435\u0437 Frankfurter"
         }
       }
     },

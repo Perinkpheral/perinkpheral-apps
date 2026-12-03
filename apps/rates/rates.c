@@ -453,10 +453,14 @@ void app_on_draw(void)
     if (selected && selected->id) {
         draw_pair_title(&selected->pair);
     }
+    const quote_t *quote = selected && selected->id ? find_quote(selected->id) : NULL;
     if (!cache_ready || !cooldown_ready || !rotating_ready || dirty[0] || dirty[1] || cooldown_dirty ||
         rotating != saved_rotating) {
-        draw_centered(width / 2, height / 2, HOST_FONT_TEXT, app_string(STR_SAVE_FAILED));
-        return;
+        if (!quote || !quote->history.count) {
+            draw_centered(width / 2, height / 2, HOST_FONT_TEXT, app_string(STR_SAVE_FAILED));
+            return;
+        }
+        app_draw_right(width - HOST_UI_MARGIN, HOST_UI_MARGIN, HOST_FONT_SMALL, app_string(STR_SAVE_FAILED));
     }
     if (!selected) {
         ui_draw_reason(HOST_FAILED_NOT_READY);
@@ -466,7 +470,6 @@ void app_on_draw(void)
         draw_centered(width / 2, height / 2, HOST_FONT_TEXT, app_string(STR_INVALID_PAIR));
         return;
     }
-    const quote_t *quote = find_quote(selected->id);
     if (!quote || !quote->history.day) {
         int32_t status = quote ? quote->status : 0;
         if ((status >= 200 && status < 300) || status == 404 || status == 422) {

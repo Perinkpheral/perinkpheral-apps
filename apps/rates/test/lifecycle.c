@@ -4,7 +4,7 @@
 int main(void)
 {
     standin_reset();
-    standin_set("codes", "USD/EUR\nEUR\nusd/eur\nJPY/CNY\nBAD/123");
+    standin_set("codes", "USD / EUR\nEUR\nusd/eur\nJPY / CNY\nBAD/123");
     app_on_load();
     assert(pair_count == 4);
     int id = pairs[0].id;

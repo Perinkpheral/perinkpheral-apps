@@ -20,8 +20,9 @@ GBP/CHF
 ```
 
 `JPY/CNY` shows yuan per yen. Reverse the codes to see yen per yuan. Use two
-different three-letter currency codes. The app accepts lowercase letters and
-combines duplicate pairs. It shows up to eight entries. A malformed entry
+different three-letter currency codes. Lowercase letters and spaces around
+the slash are accepted, so `eur / usd` and `EUR/USD` share one screen.
+The app shows up to eight entries. A malformed entry
 shows the expected format on its screen.
 
 The default list is USD/RUB, EUR/RUB and CNY/RUB. An existing setting such as
@@ -36,6 +37,8 @@ The default list is USD/RUB, EUR/RUB and CNY/RUB. An existing setting such as
   the last 30 calendar days. Weekends and holidays can have no observation.
 - A network failure leaves the last successful quote and its date on screen.
   A pair without a published rate has its own unavailable-data message.
+- When storage is full, the current screen can still show a received rate,
+  its chart and its date. A storage warning indicates that saving failed.
 
 ## Data source
 

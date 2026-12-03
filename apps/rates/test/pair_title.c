@@ -26,4 +26,15 @@ int main(void)
     standin()->refuse_writes = HOST_ERR_FAILED;
     deliver(pairs[2].id, usd, 200);
     expect_title("USD / EUR");
+    assert(strstr(standin()->draw_text, "0.9212"));
+    assert(strstr(standin()->draw_text, app_string(STR_SAVE_FAILED)));
+    assert(strstr(standin()->draw_text, "2/12/2026"));
+    app_on_button(BTN_UP_PRESSED);
+    app_on_button(BTN_UP_PRESSED);
+    expect_title("EUR / RUB");
+    assert(strstr(standin()->draw_text, "90.1600"));
+    standin()->refuse_writes = HOST_OK;
+    deliver(pairs[2].id, usd, 200);
+    expect_title("EUR / RUB");
+    assert(!strstr(standin()->draw_text, app_string(STR_SAVE_FAILED)));
 }

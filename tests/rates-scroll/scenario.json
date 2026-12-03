@@ -1,11 +1,11 @@
 {
   "app": "apps/rates",
-  "at": 1794913200,
+  "at": 1796227200,
   "tz": "Europe/Moscow",
   "store": {
-    "codes": "USD\nEUR\nCNY\nJPY\nINR\nCHF\nGBP\nXXX"
+    "codes": "USD\nEUR\nCNY\nJPY / CNY\nUSD/EUR\nGBP/CHF\nRUB/EUR\nXXX/RUB"
   },
-  "mocks": "mocks.json",
+  "mocks": "../../apps/rates/test/mocks.json",
   "steps": [
     "wait 3",
     "shot rates",
@@ -19,6 +19,12 @@
     "shot rotation",
     "forward 61",
     "wait 0.2",
-    "shot rotated"
+    "shot rotated",
+    "press 3 3 3",
+    "shot rub-eur",
+    "press 3",
+    "shot unavailable",
+    "press 3",
+    "shot wrapped"
   ]
 }
