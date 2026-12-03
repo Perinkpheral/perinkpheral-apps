@@ -19,7 +19,9 @@ int main(void)
     pair_t pair;
     assert(pair_parse("jPy/cNy", &pair) && !strcmp(pair.base, "JPY") && !strcmp(pair.quote, "CNY"));
     assert(pair_parse("  jPy / cNy\t", &pair) && !strcmp(pair.base, "JPY") && !strcmp(pair.quote, "CNY"));
-    assert(pair_parse("jpy", &pair) && !strcmp(pair.quote, "RUB"));
+    assert(!pair_parse("jpy", &pair));
+    assert(!pair_parse("USD", &pair));
+    assert(!pair_parse("RUB", &pair));
     const char *bad[] = { "",        "EU",       "EURO",     "1SD/EUR", "USD/R", "USD/EUR/JPY", "EUR/EUR",
                           "usd-GBP", "US D/EUR", "USD/E UR", "USD /",   "/ EUR", " EUR / eur " };
     for (unsigned i = 0; i < sizeof bad / sizeof bad[0]; i++) {

@@ -3,7 +3,7 @@
   "at": 1796227200,
   "tz": "Europe/Moscow",
   "store": {
-    "codes": "USD\nEUR\nCNY\nJPY / CNY"
+    "codes": "USD/RUB\nEUR/RUB\nCNY/RUB\nJPY / CNY"
   },
   "mocks": "../../apps/rates/test/mocks.json",
   "steps": [

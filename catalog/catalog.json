@@ -747,13 +747,13 @@
     {
       "name": "rates",
       "title": "Exchange rates",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 11389,
-          "sha256": "251218a39398cac68b428edbd873a440bb7850eed9dd495b894567d3d10cdd46"
+          "size": 11365,
+          "sha256": "7d155a8adee1a36f7ed1ffe59551bff5d9d663cc4d07647072605721c713f285"
         },
         {
           "name": "manifest.ru",
@@ -768,7 +768,7 @@
         {
           "name": "manifest.json",
           "size": 1191,
-          "sha256": "c62877322e26f56b67b6b557b68025168bd7fd61274fdd51b72286a7a9693191"
+          "sha256": "4b8a6248122a7a3fcb349c0bb8b6e335d5698b7a5482eab5a00bd290d7066af8"
         }
       ],
       "author": "Perinkpheral",

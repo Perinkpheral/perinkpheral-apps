@@ -22,7 +22,7 @@ int main(void)
     standin_handlers = (standin_handlers_t){ .on_load = app_on_load, .on_focus = app_on_focus };
     standin_load();
     standin_focus();
-    standin_set("codes", "USD\nEUR\nJPY");
+    standin_set("codes", "EUR/USD\nGBP/USD\nRUB/USD");
     navigation_t orphan = { .index = 2 };
     assert(kv_set("navigation", 10, &orphan, sizeof orphan) == HOST_OK);
     app_on_updated();

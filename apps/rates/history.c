@@ -36,14 +36,10 @@ bool pair_parse(const char *item, pair_t *pair)
         return false;
     }
     item = skip_spaces(item + 3);
-    /* Settings saved before 0.2.3 contain only the base currency. */
-    if (*item == '/') {
-        item = skip_spaces(item + 1);
-    } else if (*item == '\0') {
-        item = "RUB";
-    } else {
+    if (*item != '/') {
         return false;
     }
+    item = skip_spaces(item + 1);
     return currency(item, pair->quote) && *skip_spaces(item + 3) == '\0' &&
            !app_text_equal(pair->base, pair->quote);
 }
