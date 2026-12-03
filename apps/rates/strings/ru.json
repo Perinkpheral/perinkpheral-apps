@@ -5,7 +5,7 @@
     "settings": {
       "codes": {
         "title": "Валютные пары",
-        "help": "Example: EUR/USD"
+        "help": "Пример: EUR/USD"
       },
       "every": {
         "title": "Обновление",
