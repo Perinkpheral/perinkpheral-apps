@@ -1,10 +1,15 @@
 {
-  "no_data": "No data",
-  "currency_name": "",
   "auto": "Auto",
   "period": "30 days",
   "no_history": "No history yet",
   "decimal_point": ".",
-  "yen": "Yen",
-  "save_failed": "Storage error."
+  "save_failed": "Storage error.",
+  "invalid_pair": "Enter a pair like USD/EUR",
+  "unavailable": "No rate for this pair",
+  "usd": "",
+  "eur": "",
+  "cny": "",
+  "jpy": "",
+  "gbp": "",
+  "chf": ""
 }
