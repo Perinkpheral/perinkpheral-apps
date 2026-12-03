@@ -5,7 +5,7 @@
     "settings": {
       "codes": {
         "title": "Валютные пары",
-        "help": "До 8 пар, по одной в строке. USD/EUR = евро за доллар США."
+        "help": "Example: EUR/USD"
       },
       "every": {
         "title": "Обновление",

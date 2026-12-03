@@ -21,7 +21,7 @@
       "key": "codes",
       "type": "list",
       "title": "Currency pairs",
-      "help": "One pair per line, up to 8. USD/EUR means euros per US dollar.",
+      "help": "Example: EUR/USD",
       "default": [
         "USD/RUB",
         "EUR/RUB",
