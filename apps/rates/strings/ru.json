@@ -1,13 +1,11 @@
 {
-  "no_data": "Нет данных",
-  "currency_name": "{0}",
   "manifest": {
     "title": "Курсы валют",
-    "description": "Курсы валют ЦБ РФ",
+    "description": "Курсы ЕЦБ и Нацбанка Венгрии через Frankfurter",
     "settings": {
       "codes": {
-        "title": "Валюты",
-        "help": "До 8."
+        "title": "Валютные пары",
+        "help": "Пример: EUR/USD"
       },
       "every": {
         "title": "Обновление",
@@ -32,6 +30,7 @@
   "period": "30 дней",
   "no_history": "Истории пока нет",
   "decimal_point": ",",
-  "yen": "Иена",
-  "save_failed": "Ошибка хранилища."
+  "save_failed": "Ошибка хранилища.",
+  "invalid_pair": "Введите пару вида USD/EUR",
+  "unavailable": "Нет курса для этой пары"
 }

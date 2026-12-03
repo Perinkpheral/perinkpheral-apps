@@ -1,23 +1,61 @@
 # Exchange rates
 
-Bank of Russia exchange rates and history for up to eight currencies.
+Each screen shows the selected pair as `BASE / QUOTE`, including while rates
+load or are unavailable. Below it are the price of one unit of the base
+currency, the 30-day chart and the date of the latest published observation.
 
-## Controls
+## Update from 0.2.2
 
-- UP and DOWN switch currencies.
-- OK turns rotation on or off.
+On the device web page, open the app catalog and select **Update** on
+**Exchange rates**. The switch to `api.frankfurter.dev` requires one manual
+update because the firmware asks users to approve a new network destination.
+Your saved currency list and refresh and rotation settings carry over.
 
-## Settings
+## Set up currency pairs
 
-- Refresh: the update interval.
-- Rotation: the interval between currencies.
+Open the device web page, select the gear on **Exchange rates**, and enter one
+pair per line in **Currency pairs**. For example, this list shows six screens
+in the order entered.
 
-## Behaviour
+```text
+USD/RUB
+EUR/RUB
+CNY/RUB
+JPY/CNY
+USD/EUR
+GBP/CHF
+```
 
-- On HTTP 429 the application keeps the Retry-After cooldown of the history request,
-  HTTP dates included (normalized by Perinkpheral OS). Without a usable value, and
-  after any other completion, the retry delay per currency is 60 seconds.
-- A failed state restore keeps the saved quotes, preferences and request deadlines
-  until a later load reads them.
-- A failed history read skips the update; only an absent file starts empty.
-- A failed size query never permits overwriting or extending the history file.
+`JPY/CNY` shows yuan per yen. Reverse the codes to see yen per yuan. Use two
+different three-letter currency codes. Lowercase letters and spaces around
+the slash are accepted, so `eur / usd` and `EUR/USD` share one screen.
+The app shows up to eight entries. A malformed entry
+shows the expected format on its screen.
+
+The default list is USD/RUB, EUR/RUB and CNY/RUB. An existing setting such as
+`JPY` still means `JPY/RUB`. Saving the list schedules a refresh.
+
+## Controls and refresh
+
+- UP and DOWN switch pairs. OK toggles automatic rotation.
+- **Rotation** sets the time spent on each screen to 1, 2, 5 or 10 minutes.
+- **Refresh** checks for new publications every hour, every six hours or once a day. The
+  default is six hours. The chart contains the observations published within
+  the last 30 calendar days. Weekends and holidays can have no observation.
+- A network failure leaves the last successful quote and its date on screen.
+  A pair without a published rate has its own unavailable-data message.
+- When storage is full, the current screen can still show a received rate,
+  its chart and its date. A storage warning indicates that saving failed.
+
+## Data source
+
+The app uses Frankfurter v2, a free public API that requires no account or API
+key. Each request selects the configured base and quote and restricts providers
+to the European Central Bank (ECB) and Magyar Nemzeti Bank (MNB). Frankfurter
+calculates cross rates and blends available reference rates. MNB supplies
+current ruble coverage. These are daily reference prices.
+[Frankfurter API](https://frankfurter.dev/) · [Methodology](https://frankfurter.dev/methodology/) ·
+[ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) ·
+[MNB daily rates](https://www.mnb.hu/en/arfolyam-lekerdezes)
+
+[Simulator screenshots](test/simulator/six-pairs/) · [Running the tests](test/README.md)

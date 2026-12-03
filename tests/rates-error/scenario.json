@@ -1,11 +1,16 @@
 {
   "app": "apps/rates",
-  "at": 1794913200,
+  "at": 1796227200,
   "tz": "Europe/Moscow",
   "store": {
-    "codes": "USD\nEUR\nCNY\nJPY"
+    "codes": "USD/RUB"
   },
-  "mocks": "mocks.json",
+  "mocks": {
+    "https://api.frankfurter.dev/v2/rates.csv?providers=ECB,MNB&base=USD&quotes=RUB&from=2026-11-03&to=2026-12-02": {
+      "status": 503,
+      "body": ""
+    }
+  },
   "steps": [
     "wait 3",
     "shot rates"

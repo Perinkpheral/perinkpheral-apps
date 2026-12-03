@@ -1,64 +1,59 @@
 // SPDX-License-Identifier: MIT
 #include <assert.h>
-#include <stdio.h>
 #include <string.h>
 #include "../history.c"
 
-static const char example[] =
-    "<?xml version=\"1.0\" encoding=\"windows-1251\"?><ValCurs ID=\"R01820\" DateRange1=\"01.10.2026\" "
-    "DateRange2=\"03.10.2026\" name=\"Foreign Currency Market Dynamic\">"
-    "<Record Date=\"01.10.2026\" "
-    "Id=\"R01820\"><Nominal>100</Nominal><Value>51,8246</Value><VunitRate>0,518246</VunitRate></Record>"
-    "<Record Date=\"03.10.2026\" "
-    "Id=\"R01820\"><Nominal>100</Nominal><Value>51,6198</Value><VunitRate>0,516198</VunitRate></Record></"
-    "ValCurs>";
+static const pair_t yen_yuan = { "JPY", "CNY" };
+static const char   header[] = "date,base,quote,rate\r\n";
+
+static bool parse(const char *rows, history_t *history)
+{
+    char body[2048];
+    strcpy(body, header);
+    strcat(body, rows);
+    return history_parse(body, &yen_yuan, history);
+}
 
 int main(void)
 {
-    history_parser_t parser;
-    for (size_t split = 0; split <= strlen(example); ++split) {
-        history_start(&parser);
-        assert(history_feed(&parser, (const uint8_t *)example, split));
-        assert(history_feed(&parser, (const uint8_t *)example + split, strlen(example) - split));
-        assert(history_finish(&parser));
-        assert(parser.result.count == 2 && !strcmp(parser.result.id, "R01820"));
-        assert(parser.result.values[0] == 5182 && parser.result.values[1] == 5161);
-        assert(parser.result.as_of == history_day("2026-10-03", true));
+    pair_t pair;
+    assert(pair_parse("jPy/cNy", &pair) && !strcmp(pair.base, "JPY") && !strcmp(pair.quote, "CNY"));
+    assert(pair_parse("  jPy / cNy\t", &pair) && !strcmp(pair.base, "JPY") && !strcmp(pair.quote, "CNY"));
+    assert(pair_parse("jpy", &pair) && !strcmp(pair.quote, "RUB"));
+    const char *bad[] = { "",        "EU",       "EURO",     "1SD/EUR", "USD/R", "USD/EUR/JPY", "EUR/EUR",
+                          "usd-GBP", "US D/EUR", "USD/E UR", "USD /",   "/ EUR", " EUR / eur " };
+    for (unsigned i = 0; i < sizeof bad / sizeof bad[0]; i++) {
+        assert(!pair_parse(bad[i], &pair));
     }
-    for (size_t cut = 0; cut < strlen(example); ++cut) {
-        history_start(&parser);
-        history_feed(&parser, (const uint8_t *)example, cut);
-        assert(!history_finish(&parser));
+
+    history_t history;
+    assert(parse("2024-02-29,JPY,CNY,0.04263\r\n2024-03-01,JPY,CNY,0.041678", &history));
+    assert(history.count == 2 && history.day == app_days_from_date(2024, 3, 1));
+    assert(history.decimals == 4 && history.values[0] == 426 && history.values[1] == 417);
+    assert(parse("2026-12-02,JPY,CNY,0.000041293", &history));
+    assert(history.decimals == 8 && history.values[0] == 4129);
+    assert(parse("2026-12-02,JPY,CNY,5e-3", &history) && history.values[0] == 5000);
+    assert(parse("", &history) && !history.count);
+    char wrong_header[] = "rate,base,quote,date\n";
+    assert(!history_parse(wrong_header, &yen_yuan, &history));
+    const char *invalid[] = { "2025-02-29,JPY,CNY,1",
+                              "2024-13-01,JPY,CNY,1",
+                              "2024-01-01,CNY,JPY,1",
+                              "2024-01-01,JPY,USD,1",
+                              "2024-01-01,JPY,CNY,0",
+                              "2024-01-01,JPY,CNY,-1",
+                              "2024-01-01,JPY,CNY,",
+                              "2024-01-01,JPY,CNY,null",
+                              "2024-01-01,JPY,CNY,1e32",
+                              "2024-01-01,JPY,CNY,1,2",
+                              "2024-01-01,JPY,CNY,1\n2024-01-01,JPY,CNY,2",
+                              "2024-02-01,JPY,CNY,1\n2024-01-31,JPY,CNY,2",
+                              "2024-01-01,JPY,CNY,1\n2024-01-31,JPY,CNY,2" };
+    for (unsigned i = 0; i < sizeof invalid / sizeof invalid[0]; i++) {
+        assert(!parse(invalid[i], &history));
     }
-    const char *bad[] = {
-        "",
-        "<ValCurs ID=\"R0\"></ValCurs>",
-        "<!DOCTYPE x><ValCurs/>",
-        "<ValCurs ID=\"R0\" DateRange2=\"31.02.2026\"></ValCurs>",
-        "<ValCurs ID=\"R0\" DateRange2=\"01.10.2026\"><Record Date=\"01.10.2026\" "
-        "Id=\"R1\"></Record></ValCurs>",
-        "<ValCurs ID=\"R0\" DateRange2=\"01.10.2026\"><Record Date=\"01.10.2026\" "
-        "Id=\"R0\"><Nominal>0</Nominal><Value>1</Value></Record></ValCurs>",
-        "<ValCurs ID=\"R0\" DateRange2=\"01.10.2026\"><Record Date=\"01.10.2026\" "
-        "Id=\"R0\"><Nominal>1,5</Nominal><Value>1</Value></Record></ValCurs>",
-        "<ValCurs ID=\"R0\" DateRange2=\"01.10.2026\"><Record Date=\"01.10.2026\" "
-        "Id=\"R0\"><Nominal>1</Nominal><Value>999999999999</Value></Record></ValCurs>",
-    };
-    for (size_t index = 0; index < sizeof bad / sizeof bad[0]; ++index) {
-        history_start(&parser);
-        history_feed(&parser, (const uint8_t *)bad[index], strlen(bad[index]));
-        assert(!history_finish(&parser));
-    }
-    history_start(&parser);
-    for (size_t index = 0; index < strlen(example); ++index) {
-        assert(history_feed(&parser, (const uint8_t *)example + index, 1));
-    }
-    assert(history_finish(&parser));
-    assert(!history_feed(&parser, (const uint8_t *)"x", 1));
-    assert(!history_finish(&parser));
-    assert(!history_day("2026-02-29", true));
-    assert(history_day("2028-02-29", true));
-    puts(
-        "Rates history: chunk boundaries, truncation, nominal normalization, dates and malformed XML passed");
-    return 0;
+    char url[128];
+    history_url(url, sizeof url, &yen_yuan, app_days_from_date(2024, 3, 1));
+    assert(!strcmp(url, "https://api.frankfurter.dev/v2/"
+                        "rates.csv?providers=ECB,MNB&base=JPY&quotes=CNY&from=2024-02-01&to=2024-03-01"));
 }

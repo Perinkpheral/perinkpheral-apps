@@ -1,11 +1,11 @@
 {
   "app": "apps/rates",
-  "at": 1794913200,
+  "at": 1796227200,
   "tz": "Europe/Moscow",
   "store": {
-    "codes": "USD\nEUR\nCNY\nJPY"
+    "codes": "USD\nEUR\nCNY\nJPY / CNY"
   },
-  "mocks": "mocks.json",
+  "mocks": "../../apps/rates/test/mocks.json",
   "steps": [
     "wait 3",
     "shot rates",
