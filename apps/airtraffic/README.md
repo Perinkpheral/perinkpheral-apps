@@ -12,7 +12,7 @@ Airborne aircraft around a chosen place, from map.flights. Requires Perinkpheral
 ## Behaviour
 
 - Map: a house marks the place; every aircraft in view has a marker and the nearest
-  have a callsign. Widths of 200 and 400 km show relief, rivers and lakes.
+  have a callsign. The map shows relief, rivers and lakes.
 - OK, UP or DOWN opens the list, ordered by distance. A tilde marks an estimated
   position.
 - OK on a row opens the flight: registration, route, altitude, ground speed, track,
