@@ -1388,7 +1388,7 @@ static void event_map(host_map_t *map, const event_t *e, bool home)
     map->m_per_px = scale;
     map->land = 4;
     map->sea = HOST_PAPER;
-    map->flags = HOST_MAP_COASTLINE;
+    map->flags = HOST_MAP_COASTLINE | HOST_MAP_RELIEF | HOST_MAP_RIVERS | HOST_MAP_LAKES;
     gfx_draw_map(map);
     if (ring) {
         dashed_radius(map, ring);

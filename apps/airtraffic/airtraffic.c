@@ -14,6 +14,7 @@ enum {
     FLIGHTS_PER_PAGE = 5,
     CROSSHAIR_RADIUS = 9,
     LAND_SHADE = 1,
+    DETAILED_MAP_MAX_KM = 400,
     SMALL = HOST_FONT_SMALL
 };
 typedef struct {
@@ -156,15 +157,18 @@ static void settings(void)
         width = 600;
         query_radius = "358";
     }
-    map = (host_map_t){ .w = MAP_W,
-                        .h = MAP_H,
-                        .lat_e6 = latitude,
-                        .lon_e6 = longitude,
-                        .m_per_px = width * 1000 / MAP_W,
-                        .projection = HOST_MAP_AEQD,
-                        .land = LAND_SHADE,
-                        .sea = HOST_PAPER,
-                        .flags = HOST_MAP_COASTLINE };
+    map = (host_map_t){
+        .w = MAP_W,
+        .h = MAP_H,
+        .lat_e6 = latitude,
+        .lon_e6 = longitude,
+        .m_per_px = width * 1000 / MAP_W,
+        .projection = HOST_MAP_AEQD,
+        .land = LAND_SHADE,
+        .sea = HOST_PAPER,
+        .flags = HOST_MAP_COASTLINE |
+                 (width <= DETAILED_MAP_MAX_KM ? HOST_MAP_RELIEF | HOST_MAP_RIVERS | HOST_MAP_LAKES : 0)
+    };
     reach_ready = sync_radius();
     interval = app_setting_seconds("every", 60);
     if (!placed || cache.header.lat != latitude || cache.header.lon != longitude ||

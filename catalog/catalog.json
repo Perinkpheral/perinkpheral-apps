@@ -59,8 +59,8 @@
       "files": [
         {
           "name": "app.wasm",
-          "size": 23770,
-          "sha256": "293b885a5599fb1ccb938b5984c479b8724c138c0348e004fb26a406dc28e031"
+          "size": 23786,
+          "sha256": "b6edea90df06e3d011e5f73327efe4a8b0e528de089f67dbf73d2b8879a8a9f1"
         },
         {
           "name": "manifest.ru",
@@ -306,13 +306,13 @@
     {
       "name": "earthquakes",
       "title": "Earthquakes",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
           "size": 19469,
-          "sha256": "356d58dbaa7153f0f47d98d5edcc2783b36e850dd39ffccc8bef7ae7843c83d8"
+          "sha256": "03b71a5b35cba5f9c009accaba560f448581dd64505af626c5895811f4b984aa"
         },
         {
           "name": "manifest.ru",
@@ -327,11 +327,11 @@
         {
           "name": "manifest.json",
           "size": 3165,
-          "sha256": "1ab1eae8ba38e2e801608c7a8e592da6f302e72b42e488e4e8ece6c8e50f82ca"
+          "sha256": "9154463a057f3eefe3f0f06a4eb8958561c0ca9e0eeb8ae6ae0c4409888cf7aa"
         }
       ],
       "author": "Perinkpheral",
-      "firmware": "0.2.2",
+      "firmware": "0.3.0",
       "writes_files": true,
       "icon": [
         "...........",

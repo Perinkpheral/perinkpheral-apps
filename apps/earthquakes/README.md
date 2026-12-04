@@ -1,9 +1,9 @@
 # Earthquakes
 
-Recent U.S. Geological Survey reports, a regional coastline map, Worldwide history
-and optional post-event nearby notices. Requires Perinkpheral OS 0.2.0 or later.
+Recent U.S. Geological Survey reports, a regional terrain map, Worldwide history
+and optional post-event nearby notices. Requires Perinkpheral OS 0.3.0 or later.
 English/Russian and Departure/Jersey use the SDK's fonts and UI kit. Maps contain
-land, sea and coastlines; report place names remain as supplied by USGS.
+land, sea, coastlines, relief, rivers and lakes. Report place names come from USGS.
 
 **Not a safety system. Reports may be delayed, missing or revised. No earthquake
 prediction, dependable early warning, tsunami alerts or all-clear. Use official

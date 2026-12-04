@@ -207,6 +207,8 @@ int main(void)
         snprintf(expected, sizeof expected, "https://map.flights/api/v1/near/0/0/%d?limit=500", radii[i]);
         assert(standin_poll_url(0, -1, url, sizeof url) && !strcmp(url, expected));
         assert(map.m_per_px == 500 * (i + 1));
+        int details = HOST_MAP_RELIEF | HOST_MAP_RIVERS | HOST_MAP_LAKES;
+        assert(map.flags == (HOST_MAP_COASTLINE | (i < 2 ? details : 0)));
         int r = radii[i] * 1000;
         assert((int64_t)r * r >= (int64_t)map.m_per_px * map.m_per_px * (200 * 200 + 130 * 130));
     }

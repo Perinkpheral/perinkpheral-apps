@@ -71,6 +71,7 @@ static int32_t spy_text(int32_t x, int32_t y, int32_t style, const char *s, int3
 }
 static int32_t map_draw(const host_map_t *m)
 {
+    assert(m->flags == (HOST_MAP_COASTLINE | HOST_MAP_RELIEF | HOST_MAP_RIVERS | HOST_MAP_LAKES));
     map_top = m->y;
     return gfx_draw_map(m);
 }

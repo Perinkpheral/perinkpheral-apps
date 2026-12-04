@@ -1,7 +1,8 @@
 # AirTraffic
 
 AirTraffic shows airborne aircraft around a city you choose. Perinkpheral OS
-0.3.0 or later supplies the whole map, including lakes and rivers. In settings, pick
+0.3.0 or later draws the map. At widths of 200 and 400 km it shows relief, rivers
+and lakes. At 600 and 800 km it shows land, sea and coastlines. In settings, pick
 the city, a map width (200, 400, 600 or 800 km) and a refresh interval
 (30 seconds, 1, 5 or 15 minutes). The defaults are 800 km and one minute.
 
