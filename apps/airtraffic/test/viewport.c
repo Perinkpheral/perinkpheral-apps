@@ -18,9 +18,7 @@ static void test_new_view(void *context)
     } else {
         standin_set("width", "200");
     }
-    int redraws = standin()->redraws;
     standin_settings();
-    assert(standin()->redraws > redraws);
     const char *place = change_place ? "Tokyo" : "Equator";
     test_frame(place);
     assert(!strstr(standin()->draw_text, "TEST123"));

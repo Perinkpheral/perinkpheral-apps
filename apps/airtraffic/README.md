@@ -11,15 +11,10 @@ Airborne aircraft around a chosen place, from map.flights. Requires Perinkpheral
 
 ## Behaviour
 
-- Map: a house marks the place; every aircraft in view has a marker and the nearest
-  have a callsign. The map shows relief, rivers and lakes.
-- OK, UP or DOWN opens the list, ordered by distance. A tilde marks an estimated
-  position.
-- OK on a row opens the flight: registration, route, altitude, ground speed, track,
-  airline and aircraft model. A missing value is a dash.
-- Every screen shows the last received state. A failed update changes nothing.
-- The device sends the place's coordinates and a radius to map.flights, and airport
-  and aircraft type codes for names. No GPS, identifier or API key.
+- Map: aircraft around the place, the nearest with callsigns.
+- OK, UP or DOWN opens the list, ordered by distance.
+- OK on a row opens the flight.
+- The device sends the place's coordinates to map.flights.
 
 ## Credits
 

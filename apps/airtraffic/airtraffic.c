@@ -563,11 +563,6 @@ typedef struct {
     int16_t x, y, count, names[2];
 } marker_t;
 
-static int name_rank(int index)
-{
-    return index < 0 ? FLIGHTS_MAX : index;
-}
-
 static void group_flight(marker_t *markers, int *count, int x, int y, int index)
 {
     int nearest = -1, best = (2 * CROSSHAIR_RADIUS) * (2 * CROSSHAIR_RADIUS) + 1;
@@ -585,11 +580,8 @@ static void group_flight(marker_t *markers, int *count, int x, int y, int index)
     }
     marker_t *m = &markers[nearest];
     m->count++;
-    int rank = name_rank(index);
-    if (rank < name_rank(m->names[0])) {
-        m->names[1] = m->names[0];
-        m->names[0] = index;
-    } else if (rank < name_rank(m->names[1])) {
+    /* Flights arrive nearest first: the group's first two are its nearest. */
+    if (m->names[1] < 0) {
         m->names[1] = index;
     }
 }
