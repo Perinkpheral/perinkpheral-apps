@@ -3,11 +3,12 @@
   "title": "Sun and Moon",
   "author": "Perinkpheral",
   "description": "Sunrise, sunset and the moon's phase",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "raw",
   "writes_files": true,
+  "notification_timeout": 300,
   "icon": [
     "...........",
     ".....#.....",

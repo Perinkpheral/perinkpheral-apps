@@ -1013,7 +1013,7 @@
     {
       "name": "sun",
       "title": "Sun and Moon",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
@@ -1033,8 +1033,8 @@
         },
         {
           "name": "manifest.json",
-          "size": 1465,
-          "sha256": "ce293fab483471e0af76d231f08c9c4f5e110921814f418b7002b5c1f9b328c8"
+          "size": 1496,
+          "sha256": "702d9fc4387e31d405926456f326b12645fd15d9514e194d9ac27c3a2d5ae411"
         }
       ],
       "author": "Perinkpheral",
