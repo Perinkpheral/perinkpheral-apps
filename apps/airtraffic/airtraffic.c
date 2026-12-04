@@ -877,18 +877,9 @@ static void draw_list(void)
 void app_on_draw(void)
 {
     gfx_set_color(HOST_INK);
-    char       header[HOST_HEADER_TEXT_MAX + 1];
-    app_text_t title;
-    app_text_start(&title, header, sizeof header);
-    if (scene.view == MAP_VIEW && page_count() > 1) {
-        app_text_add_number(&title, scene.page + 1);
-        app_text_add(&title, "/");
-        app_text_add_number(&title, page_count());
-        app_text_add(&title, " ");
-    }
+    /* The header names the place only: the groups of labelled aircraft are not screens. */
+    header_set_text(HOST_HEADER_LEFT, city, app_text_length(city));
     bool gone = scene.view == CARD_VIEW && scene.card.missing;
-    app_text_add(&title, city);
-    header_set_text(HOST_HEADER_LEFT, header, app_text_length(header));
     if (scene.view == CARD_VIEW) {
         card_draw(&scene.card, gone ? STR_GONE : STR_LOADING);
         return;
