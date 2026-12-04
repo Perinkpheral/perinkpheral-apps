@@ -265,8 +265,9 @@ static void snr_text(int32_t snr_x4, char *buf, int32_t size)
  * bar. */
 static void draw_chats(void)
 {
-    int32_t width = gfx_width(), height = gfx_height();
-    int32_t top = app_nav_draw_title(&nav, app_string(STR_TITLE), false);
+    int32_t     width = gfx_width(), height = gfx_height();
+    const char *title = app_string(STR_TITLE);
+    header_set_text(HOST_HEADER_LEFT, title, app_text_length(title));
     int32_t shown = shown_count();
     if (shown == 0) {
         app_draw_centered(width / 2, height / 2, HOST_FONT_MEDIUM, app_string(STR_NO_MESSAGES));
@@ -274,7 +275,7 @@ static void draw_chats(void)
     }
     int32_t line_h = gfx_font_height(HOST_FONT_SMALL);
     int32_t row_h = 2 * line_h + 3 + 7;
-    int32_t content_top = top + 8;
+    int32_t content_top = 4; /* a little air below the OS header */
     int32_t visible = (height - content_top) / row_h;
     if (visible < 1) {
         visible = 1;
@@ -362,21 +363,16 @@ static int32_t fit_prefix(const char *text, int32_t start, int32_t len, int32_t 
     return lo;
 }
 
-/* The message in full, in the style of the MeshCore chat: the channel and
- * its sender as the heading, then the facts, then the sender with a colon a
- * little below, then the text centred on the surface between them and the
- * buttons. */
+/* The message in full, in the style of the MeshCore chat: the channel alone
+ * as the header, then the facts, then the sender with a colon a little below
+ * in line with the left edge of the text, then the text centred on the
+ * surface between them and the buttons. */
 static void draw_detail(void)
 {
     const message_t *m = &MESSAGES[detail];
     int32_t          width = gfx_width();
-    char             heading[96];
     app_text_t       built;
-    app_text_start(&built, heading, sizeof heading);
-    app_text_add(&built, m->channel);
-    app_text_add(&built, SLASH);
-    app_text_add(&built, m->author);
-    int32_t top = app_nav_draw_title(&nav, heading, false);
+    header_set_text(HOST_HEADER_LEFT, m->channel, app_text_length(m->channel));
 
     char meta[160], part[32];
     app_text_start(&built, meta, sizeof meta);
@@ -402,17 +398,11 @@ static void draw_detail(void)
         app_text_add(&built, app_string(STR_DECIBEL));
     }
     int32_t meta_h = ui_text_height(HOST_UI_CAPTION);
+    int32_t top = 4; /* a little air below the OS header */
     ui_draw_text(MARGIN, top, HOST_UI_CAPTION, meta, app_text_length(meta), width - 2 * MARGIN);
 
-    /* The sender, a little below the facts; then the text, centred. */
-    int32_t sender_top = top + meta_h + SENDER_GAP;
-    char    sender[80];
-    app_text_start(&built, sender, sizeof sender);
-    app_text_add(&built, m->author);
-    app_text_add(&built, ":");
-    app_draw_text(MARGIN, sender_top, HOST_FONT_TEXT, sender);
-
     int32_t line_h = ui_text_height(HOST_UI_TEXT);
+    int32_t sender_top = top + meta_h + SENDER_GAP;
     int32_t body_top = sender_top + line_h + BODY_GAP;
     int32_t body_bottom = gfx_height() - HOST_UI_ACTIONS_HEIGHT - 8;
     int32_t max_lines = (body_bottom - body_top) / line_h;
@@ -469,6 +459,21 @@ static void draw_detail(void)
             at = len;
         }
     }
+    /* The sender starts where the text block starts, so that the sender and
+     * the message are read as one block. */
+    int32_t widest = 0;
+    for (int32_t i = 0; i < count; i++) {
+        int32_t w = ui_text_width(HOST_FONT_TEXT, lines[i], app_text_length(lines[i]));
+        if (w > widest) {
+            widest = w;
+        }
+    }
+    char sender[80];
+    app_text_start(&built, sender, sizeof sender);
+    app_text_add(&built, m->author);
+    app_text_add(&built, ":");
+    app_draw_text((width - widest) / 2, sender_top, HOST_FONT_TEXT, sender);
+
     int32_t block = count * line_h;
     int32_t y = body_top + (body_bottom - body_top - block) / 2;
     for (int32_t i = 0; i < count; i++) {
@@ -481,6 +486,8 @@ static void draw_detail(void)
 /* The node: what it is, how it hears, and what is left of it. */
 static void draw_node(void)
 {
+    const char *title = app_string(STR_TITLE);
+    header_set_text(HOST_HEADER_LEFT, title, app_text_length(title));
     int32_t top = app_nav_draw_title(&nav, NODE_NAME, false);
     facts.top = top;
     facts.height = 0; /* to the bottom */

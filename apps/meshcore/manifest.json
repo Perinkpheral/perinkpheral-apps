@@ -7,7 +7,6 @@
   "firmware": "0.2.2",
   "abi": 3,
   "format": "raw",
-  "fullscreen": true,
   "settings": [
     {
       "key": "included",
