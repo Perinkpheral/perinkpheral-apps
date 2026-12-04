@@ -4,11 +4,6 @@
   "clear": "Рядом нет самолётов",
   "loading": "Загрузка",
   "location": "Выберите место в настройках",
-  "offline": "Нет сети",
-  "failed": "Сбой обновления",
-  "source_limit": "Неполный список",
-  "limited": "Лимит запросов",
-  "stale": "Обновлено",
   "no_route": "Маршрут неизвестен",
   "flight_credit": "(c) map.flights, adsb.fi",
   "manifest": {

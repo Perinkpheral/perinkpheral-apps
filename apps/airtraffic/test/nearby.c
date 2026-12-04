@@ -78,7 +78,6 @@ int main(void)
     assert(cache.header.status == HOST_FAILED_NO_ANSWER && cache.header.at == last_update);
     assert(cache.header.count == 3 && flight_decode(cache.flights[0], map.m_per_px).distance_km == 32);
     standin_draw();
-    assert(strstr(standin()->draw_text, app_string(STR_FAILED)));
     assert(strstr(standin()->draw_text, "ABC12"));
     standin_leave();
     standin_load();

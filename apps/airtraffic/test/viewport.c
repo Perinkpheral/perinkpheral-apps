@@ -65,10 +65,11 @@ static void test_card_refresh(void)
 
     standin()->now += 300;
     standin_draw();
-    assert(strstr(standin()->header_text[HOST_HEADER_LEFT], app_string(STR_STALE)));
+    /* Neither age nor a failed update is reported: the header keeps the place. */
+    assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], "Equator"));
     app_on_data(0, NULL, 0, HOST_DATA_FAILED, HOST_FAILED_NO_NETWORK);
     standin_draw();
-    assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], app_string(STR_OFFLINE)));
+    assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], "Equator"));
     sample(now + 4, 0, "");
     standin_draw();
     assert(scene.card.ready && scene.card.missing);
@@ -157,7 +158,6 @@ static void test_write_recovery(void)
         snprintf(callsign, sizeof callsign, "T%d", 10 * i);
         standin_draw();
         assert(strstr(standin()->draw_text, callsign));
-        assert(!strstr(standin()->draw_text, app_string(STR_STALE)));
         assert(bank == saved && dirty && cache.header.at == now + i);
         assert(standin()->file_writes == 1 && standin()->refused_writes == 0);
     }
@@ -274,15 +274,10 @@ static void test_focus_refresh(void)
             standin_load();
             standin_focus();
             assert(standin()->polls_run[0] == polls + extra);
-            assert(!snapshot_is_stale());
             standin_leave();
             assert(standin()->file_writes == writes);
         }
     }
-    standin()->now = now + 2 * seconds[2] + 1;
-    standin_load();
-    standin_focus();
-    assert(snapshot_is_stale());
 }
 
 int main(void)

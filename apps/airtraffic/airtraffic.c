@@ -475,6 +475,10 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             fit_selection();
             remember_routes(route_first());
             receiving = false;
+            if (!on_screen && scene.view == LIST_VIEW) {
+                /* The selection followed its aircraft to another row: the list must reopen there. */
+                app_session_save(&scene, sizeof scene);
+            }
             /* Off the screen names are requested only for a list that was left open:
              * the map shows none, and its first rows can wait for the screen. */
             if (scene.view == LIST_VIEW || (on_screen && scene.view == MAP_VIEW)) {
@@ -795,70 +799,22 @@ static void draw_map(void)
     gfx_draw_icon(MAP_W / 2 - 5, MAP_H / 2 - 5, HOST_ICON_HOME, 1);
 }
 
-static bool snapshot_is_stale(void)
+/* The map shows what was last received; network and age are not reported on it. */
+static void draw_notice(bool list)
 {
-    return cache.header.at && (cache.header.status != 200 || time_now() - cache.header.at > 2 * interval);
-}
-
-static int response_message(int status)
-{
-    switch (status) {
-    case 0:
-        return STR_LOADING;
-    case HOST_FAILED_NO_NETWORK:
-        return STR_OFFLINE;
-    case 429:
-        return STR_LIMITED;
-    default:
-        return STR_FAILED;
-    }
-}
-
-static void add_update_time(app_text_t *text)
-{
-    char clock[32];
-    app_time_text(cache.header.at, HOST_TIME_NEAR, clock, sizeof clock);
-    app_text_add(text, app_string(STR_STALE));
-    app_text_add(text, " ");
-    app_text_add(text, clock);
-}
-
-static void draw_status(bool list)
-{
-    int         status = cache.header.status;
-    const char *reason = NULL;
+    const char *notice = NULL;
     if (!placed) {
-        reason = app_string(STR_LOCATION);
-    } else if (!reach_ready) {
-        reason = app_string(STR_FAILED);
-    } else if (status && status != 200) {
-        reason = app_string(response_message(status));
-    } else if (cache.header.limited) {
-        reason = app_string(STR_SOURCE_LIMIT);
+        notice = app_string(STR_LOCATION);
     } else if (list && !cache.header.count) {
-        reason = app_string(STR_CLEAR);
+        notice = app_string(STR_CLEAR);
     }
-
-    bool stale = snapshot_is_stale();
-    if (!reason && !stale) {
+    if (!notice) {
         return;
     }
-    char       line[96];
-    app_text_t text;
-    app_text_start(&text, line, sizeof line);
-    if (reason) {
-        app_text_add(&text, reason);
-    }
-    if (stale) {
-        if (reason) {
-            app_text_add(&text, " / ");
-        }
-        add_update_time(&text);
-    }
     gfx_set_color(HOST_PAPER);
-    rect(4, 0, app_text_width(SMALL, line) + 8, gfx_font_height(SMALL));
+    rect(4, 0, app_text_width(SMALL, notice) + 8, gfx_font_height(SMALL));
     gfx_set_color(HOST_INK);
-    app_draw_text(8, 0, SMALL, line);
+    app_draw_text(8, 0, SMALL, notice);
 }
 
 static void draw_list(void)
@@ -923,29 +879,11 @@ void app_on_draw(void)
         app_text_add_number(&title, page_count());
         app_text_add(&title, " ");
     }
-    int         message = STR_LOADING;
-    const char *caption = city;
-    if (scene.view == CARD_VIEW) {
-        int status = cache.header.status;
-        if (status != 200) {
-            message = response_message(status);
-        } else if (scene.card.missing) {
-            message = STR_GONE;
-        } else if (scene.card.ready && !confirming_card && snapshot_is_stale()) {
-            message = STR_STALE;
-        }
-        if (scene.card.ready && message != STR_LOADING) {
-            caption = app_string(message);
-        }
-    }
-    if (message == STR_STALE) {
-        add_update_time(&title);
-    } else {
-        app_text_add(&title, caption);
-    }
+    bool gone = scene.view == CARD_VIEW && scene.card.missing;
+    app_text_add(&title, gone ? app_string(STR_GONE) : city);
     header_set_text(HOST_HEADER_LEFT, header, app_text_length(header));
     if (scene.view == CARD_VIEW) {
-        card_draw(&scene.card, message);
+        card_draw(&scene.card, gone ? STR_GONE : STR_LOADING);
         return;
     }
     if (scene.view == LIST_VIEW) {
@@ -953,5 +891,5 @@ void app_on_draw(void)
     } else if (placed) {
         draw_map();
     }
-    draw_status(scene.view == LIST_VIEW);
+    draw_notice(scene.view == LIST_VIEW);
 }

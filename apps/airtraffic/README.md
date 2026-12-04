@@ -41,10 +41,10 @@ rectangle. It drops positions whose last real observation was more than one
 hour old when the source produced the reply (`ageS > 3600`), including
 estimated positions. If the source omits `ageS`, the frame uses the position.
 Malformed rows are skipped. If every returned row is malformed, the frame
-keeps its previous map and shows "Update failed". A valid empty list or a
-list containing only filtered aircraft clears the markers. A shorter list
-is marked as partial when the source reports more aircraft. An interrupted
-or malformed document leaves the last complete map on screen.
+keeps its previous map. A valid empty list or a list containing only filtered
+aircraft clears the markers. An interrupted or malformed document leaves the
+last complete map on screen. The map, list and card show the last received
+state without network, age or partial-list notices.
 
 Complete samples update the map in memory, on and off the screen. The newest
 changed snapshot is saved once when the instance terminates. Off the screen,
@@ -52,8 +52,7 @@ names are requested only for a list that was left open.
 An unreadable store is checked again before saving; it is never overwritten
 while unreadable. A failed save is logged, and reopening restores the last
 complete snapshot. Two alternating files protect that snapshot during a write.
-Opening a snapshot older than the refresh interval requests an immediate update;
-the stale marking still starts after two intervals or a failed update.
+Opening a snapshot older than the refresh interval requests an immediate update.
 Airport and model names are cached on the frame. Changing the city or scale
 starts a new view. A successful empty response clears the markers.
 The firmware handles rate limiting and Retry-After.

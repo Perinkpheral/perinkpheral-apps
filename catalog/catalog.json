@@ -59,8 +59,8 @@
       "files": [
         {
           "name": "app.wasm",
-          "size": 24474,
-          "sha256": "78ed0c03d95e1ce923eed14e7bf7616b4fedf12dcd178eb5785de8b60ccd3a91"
+          "size": 23685,
+          "sha256": "3aaf2daf24d17b8d105376d1e8d16f50ff34091fd9bd737a8903d9e9e3174b32"
         },
         {
           "name": "manifest.ru",
@@ -69,8 +69,8 @@
         },
         {
           "name": "strings.ru",
-          "size": 540,
-          "sha256": "294e47d74834a5757783f7dcf72b21c0ff6a65596349a2d7938332bbe835ffeb"
+          "size": 407,
+          "sha256": "51805fd850f5539ba48780cac687992dfd2d8d5edc6553f1abb2dc1a2c745f9e"
         },
         {
           "name": "manifest.json",
