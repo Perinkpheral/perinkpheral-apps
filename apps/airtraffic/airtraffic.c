@@ -795,11 +795,12 @@ static __attribute__((noinline)) void draw_labels(void)
 static void draw_map(void)
 {
     gfx_draw_map(&map);
-    draw_labels();
+    /* Home goes under the aircraft: one flying over it keeps its whole marker. */
     gfx_set_color(HOST_PAPER);
     rect(MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15);
     gfx_set_color(HOST_INK);
     gfx_draw_icon(MAP_W / 2 - 5, MAP_H / 2 - 5, HOST_ICON_HOME, 1);
+    draw_labels();
     /* The credit stands on paper below the map; markers at the map's edge do not reach into it. */
     gfx_set_color(HOST_PAPER);
     rect(0, MAP_H, MAP_W, gfx_height() - MAP_H);
