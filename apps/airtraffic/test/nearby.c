@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 #include "behaviour.h"
 
-static void test_opening(void)
+static void test_opening(void *context)
 {
+    (void)context;
     test_open(true);
     assert(standin()->polls_run[SAMPLE_POLL] == 1);
     test_url(SAMPLE_POLL, -1, "https://map.flights/api/v1/near/0/0/478?limit=500");
@@ -22,8 +23,9 @@ static void test_opening(void)
     test_text("Choose a location in settings");
 }
 
-static void test_complete_and_interrupted_answers(void)
+static void test_complete_and_interrupted_answers(void *context)
 {
+    (void)context;
     test_open(true);
     uint64_t empty = test_frame("Equator");
     int      redraws = standin()->redraws;
@@ -61,19 +63,35 @@ static void test_complete_and_interrupted_answers(void)
     assert(test_frame("Equator") == complete);
     test_deliver(replacement, 11, STANDIN_FAILED);
     assert(test_frame("Equator") == complete);
-    test_reload();
-    assert(test_frame("Equator") == complete);
+    standin()->marks[0] = complete;
+    standin()->marks[1] = empty;
+    standin_leave();
+}
 
+static void test_restored_complete(void *context)
+{
+    (void)context;
+    test_load(true);
+    assert(test_frame("Equator") == standin()->marks[0]);
     test_sample(4, 0, "");
-    assert(test_frame("Equator") == empty);
+    assert(test_frame("Equator") == standin()->marks[1]);
     assert(!strstr(standin()->draw_text, "TEST123"));
-    test_reload();
-    assert(test_frame("Equator") == empty);
+    standin_leave();
+}
+
+static void test_restored_empty(void *context)
+{
+    (void)context;
+    test_load(true);
+    assert(test_frame("Equator") == standin()->marks[1]);
+    standin_leave();
 }
 
 int main(void)
 {
-    test_opening();
-    test_complete_and_interrupted_answers();
+    test_run(test_opening, NULL);
+    test_run(test_complete_and_interrupted_answers, NULL);
+    test_run(test_restored_complete, NULL);
+    test_run(test_restored_empty, NULL);
     return 0;
 }

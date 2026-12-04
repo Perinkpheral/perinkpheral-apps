@@ -17,12 +17,8 @@ enum { SAMPLE_POLL = 0, AIRPORT_POLL = 1, MODEL_POLL = 3 };
     "\"registration\":\"N-TEST\",\"origin\":\"EXAA\",\"dest\":\"EXBB\",\"typecode\":\"E190\","               \
     "\"airlineIcao\":\"TST\",\"altBaro\":8250,\"gs\":217.5,\"track\":42,\"distanceKm\":56}"
 
-static inline void test_open(bool with_place)
+static inline void test_load(bool foreground)
 {
-    standin_reset();
-    standin_set("place", with_place ? "Equator" : "");
-    standin_set("lat", "0");
-    standin_set("lon", "0");
     standin_handlers = (standin_handlers_t){ .on_load = app_on_load,
                                              .on_focus = app_on_focus,
                                              .on_draw = app_on_draw,
@@ -34,14 +30,29 @@ static inline void test_open(bool with_place)
                                              .on_data = app_on_data,
                                              .on_picked = app_on_picked };
     standin_load();
-    standin_focus();
+    if (foreground) {
+        standin_focus();
+    }
 }
 
-static inline void test_reload(void)
+static inline void test_open(bool with_place)
 {
-    standin_leave();
-    standin_load();
-    standin_focus();
+    standin_reset();
+    standin_set("place", with_place ? "Equator" : "");
+    standin_set("lat", "0");
+    standin_set("lon", "0");
+    test_load(true);
+}
+
+/* Call only from a parent that has never run an application handler. Each run gets
+ * initial application memory; only the stand-in's host state survives between runs. */
+static inline void test_run(void (*run)(void *), void *context)
+{
+    bool complete = standin_live(run, context);
+    if (!complete) {
+        fprintf(stderr, "AirTraffic run failed: %s\n", standin_fault());
+    }
+    assert(complete);
 }
 
 static inline void test_deliver(const char *json, int piece, int ending)

@@ -1,21 +1,22 @@
 // SPDX-License-Identifier: MIT
 #include "behaviour.h"
 
-static void expect_details(void)
+static void expect_details(bool changed)
 {
     test_frame("Equator");
     test_heading("TEST123/N-TEST");
     test_text("Alpha - Bravo (EXA-EXB)");
-    test_text("2515\n"); /* 8,250 ft in metres. */
-    test_text("403\n");  /* 217.5 kt in km/h. */
-    test_text("42\n");
+    test_text(changed ? "3048\n" : "2515\n"); /* Feet in metres. */
+    test_text(changed ? "463\n" : "403\n");   /* Knots in km/h. */
+    test_text(changed ? "135\n" : "42\n");
     test_text("TST\n");
     test_text("Embraer 190");
     test_credit();
 }
 
-int main(void)
+static void test_live_details(void *context)
 {
+    (void)context;
     test_open(true);
     test_sample(0, 1, TEST_FLIGHT);
     assert(standin()->polls_run[AIRPORT_POLL] == 1);
@@ -39,33 +40,57 @@ int main(void)
     test_text("403\n");
     test_text("E190\n");
     test_model_name();
-    expect_details();
-    uint64_t card = standin()->picture;
+    expect_details(false);
 
     for (int tick = 1; tick <= 3; tick++) {
         test_sample(tick, 1, TEST_FLIGHT);
-        expect_details();
+        expect_details(false);
         assert(standin()->polls_run[SAMPLE_POLL] == samples);
         assert(standin()->polls_run[AIRPORT_POLL] == 1);
         assert(standin()->polls_run[MODEL_POLL] == 1);
     }
     standin_press(BTN_BACK);
     standin_press(BTN_OK);
-    expect_details();
+    expect_details(false);
     assert(standin()->polls_run[AIRPORT_POLL] == 1);
     assert(standin()->polls_run[MODEL_POLL] == 1);
 
-    test_sample(4, 0, "");
-    expect_details();
+    /* The open card follows its flight when another aircraft comes first. Both have
+     * the new readings, so the heading independently checks which flight is shown. */
+    test_sample(4, 2,
+                "{\"lat\":0.05,\"lon\":0.6,\"onGround\":false,\"callsign\":\"OTHER456\","
+                "\"hex\":\"456def\",\"registration\":\"N-OTHER\",\"altBaro\":10000,\"gs\":250,\"track\":135},"
+                "{\"lat\":0.05,\"lon\":0.5,\"onGround\":false,\"callsign\":\"TEST123\",\"hex\":\"123abc\","
+                "\"registration\":\"N-TEST\",\"origin\":\"EXAA\",\"dest\":\"EXBB\",\"typecode\":\"E190\","
+                "\"airlineIcao\":\"TST\",\"altBaro\":10000,\"gs\":250,\"track\":135,\"distanceKm\":56}");
+    expect_details(true);
+    uint64_t card = standin()->picture;
+    test_sample(5, 0, "");
+    expect_details(true);
     assert(standin()->picture == card); /* A departed flight keeps its last values. */
     test_failed();
     standin_pass(900000);
     assert(test_frame("Equator") == card);
-    test_reload();
-    expect_details();
-    assert(standin()->picture == card);
+    standin()->marks[0] = card;
+    standin_leave();
+}
+
+static void test_restored_details(void *context)
+{
+    (void)context;
+    test_load(true);
+    expect_details(true);
+    assert(standin()->picture == standin()->marks[0]);
     /* Airport and model names survive reload through the host's KV store. */
     assert(standin()->polls_run[AIRPORT_POLL] == 1);
     assert(standin()->polls_run[MODEL_POLL] == 1);
+    standin_leave();
+}
+
+int main(void)
+{
+    test_run(test_live_details, NULL);
+    test_run(test_restored_details, NULL);
+    puts("airtraffic: changed card readings, flight identity and fresh-memory detail restore passed");
     return 0;
 }
