@@ -1,0 +1,24 @@
+{
+  "name": "meshcore",
+  "title": "MeshCore",
+  "author": "Perinkpheral",
+  "description": "Passive monitoring of MeshCore chats",
+  "version": "0.2.0",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "raw",
+  "fullscreen": true,
+  "icon": [
+    ".....#.....",
+    "....#.#....",
+    "...#...#...",
+    "..#.....#..",
+    ".#.......#.",
+    "#....#....#",
+    ".#.......#.",
+    "..#.....#..",
+    "...#...#...",
+    "....#.#....",
+    ".....#....."
+  ]
+}

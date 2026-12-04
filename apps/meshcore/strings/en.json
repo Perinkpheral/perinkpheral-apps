@@ -1,0 +1,19 @@
+{
+  "chats": "Chats",
+  "no_messages": "No messages yet",
+  "back": "Back",
+  "direct": "direct",
+  "hop_one": "hop",
+  "hop_few": "hops",
+  "hop_many": "hops",
+  "decibel": "dB",
+  "firmware": "Firmware",
+  "model": "Model",
+  "version": "Version",
+  "radio": "Radio",
+  "bandwidth": "Bandwidth",
+  "spreading": "SF / CR",
+  "tx_power": "TX power",
+  "battery": "Battery",
+  "storage": "Storage"
+}

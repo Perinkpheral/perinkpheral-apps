@@ -1,0 +1,23 @@
+{
+  "manifest": {
+    "title": "MeshCore",
+    "description": "Пассивный мониторинг чатов MeshCore"
+  },
+  "chats": "Чаты",
+  "no_messages": "Пока нет сообщений",
+  "back": "Назад",
+  "direct": "напрямую",
+  "hop_one": "хоп",
+  "hop_few": "хопа",
+  "hop_many": "хопов",
+  "decibel": "дБ",
+  "firmware": "Прошивка",
+  "model": "Модель",
+  "version": "Версия",
+  "radio": "Радио",
+  "bandwidth": "Полоса",
+  "spreading": "SF / CR",
+  "tx_power": "Мощность",
+  "battery": "Батарея",
+  "storage": "Память"
+}
