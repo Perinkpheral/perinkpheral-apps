@@ -42,7 +42,7 @@ static void stream_end(void)
 {
     stream_t *r = &reader;
     if (r->kind == 'n') {
-        r->broken |= r->cut || !(r->number == 2 || r->number == 3 || r->number == 5 || r->number == 8);
+        r->broken |= !(r->number == 2 || r->number == 3 || r->number == 5 || r->number == 8);
     } else if (r->kind != 's') {
         r->broken |= !app_text_equal(r->text, r->kind == 't' ? "true" : r->kind == 'f' ? "false" : "null");
     }

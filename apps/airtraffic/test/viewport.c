@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "../traffic.c"
-#include "../water.c"
 #include "../card.c"
 #include "../airtraffic.c"
 #include "standin.h"
@@ -133,39 +132,63 @@ static void test_open_during_refresh(bool ready, bool still_visible)
 static void test_write_recovery(void)
 {
     const int64_t now = 1796327377;
-    const char   *row = "{\"onGround\":false,\"lat\":0,\"lon\":0,\"callsign\":\"DEMO\"}";
     open_equator(now);
-    sample(now, 1, row);
+    start_ten_flights(now, 0, 0);
+    finish_ten_flights();
     int saved = bank;
     standin()->refuse_writes = HOST_ERR_FAILED;
     standin()->write_failure_mode = STANDIN_WRITE_PARTIAL;
-    sample(now + 1, 1, row);
-    standin_draw();
-    assert(strstr(standin()->draw_text, app_string(STR_SNAPSHOT_WRITE_FAILED)));
-    sample(now + 2, 1, row);
-    assert(bank == saved && dirty && cache.header.at == now + 1);
+    for (int i = 1; i <= 3; i++) {
+        start_ten_flights(now + i, 0, 10 * i);
+        finish_ten_flights();
+        char callsign[8];
+        snprintf(callsign, sizeof callsign, "T%d", 10 * i);
+        standin_draw();
+        assert(strstr(standin()->draw_text, callsign));
+        assert(strstr(standin()->draw_text, app_string(STR_SNAPSHOT_WRITE_FAILED)));
+        assert(!strstr(standin()->draw_text, app_string(STR_STALE)));
+        assert(bank == saved && dirty && cache.header.at == now + i);
+    }
     app_on_button(BTN_DOWN_PRESSED);
     app_on_button(BTN_OK_PRESSED);
     standin_draw();
     assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], app_string(STR_SNAPSHOT_WRITE_FAILED)));
+    assert(!strcmp(flight_decode(scene.card.flight, map.m_per_px).callsign, "T30"));
+
+    start_ten_flights(now + 4, 0, 40);
+    app_on_back();
+    standin_draw();
+    assert(strstr(standin()->draw_text, "T30") && !strstr(standin()->draw_text, "T40"));
     app_on_data(0, NULL, 0, HOST_DATA_FAILED, HOST_FAILED_NO_NETWORK);
+    assert(cache.header.at == now + 3 && cache.header.status == HOST_FAILED_NO_NETWORK);
+    standin_draw();
+    assert(strstr(standin()->draw_text, "T30"));
+    app_on_terminate();
+    app_on_load();
+    assert(cache.header.at == now && bank == saved);
+
+    start_ten_flights(now + 5, 0, 50);
+    finish_ten_flights();
+    assert(dirty && cache.header.at == now + 5);
+    start_ten_flights(now + 6, 0, 60);
     standin()->refuse_writes = 0;
     app_on_terminate();
-    assert(!dirty && cache.header.status == HOST_FAILED_NO_NETWORK);
     app_on_load();
-    assert(!dirty && cache.header.status == HOST_FAILED_NO_NETWORK && cache.header.at == now + 1);
-    sample(now + 3, 1, row);
+    assert(cache.header.at == now + 5 && visible_status() == 200);
     standin_draw();
-    assert(!strstr(standin()->draw_text, app_string(STR_SNAPSHOT_WRITE_FAILED)));
-    app_on_load();
-    assert(cache.header.status == 200 && cache.header.at == now + 3);
+    assert(strstr(standin()->draw_text, "T50") && !strstr(standin()->draw_text, "T60"));
+
     standin()->refuse_writes = HOST_ERR_FAILED;
-    sample(now + 4, 1, row);
+    start_ten_flights(now + 7, 0, 70);
+    finish_ten_flights();
     standin()->refuse_writes = 0;
-    sample(now + 5, 1, row);
-    assert(!dirty && cache.header.at == now + 5 && visible_status() == 200);
+    start_ten_flights(now + 8, 0, 80);
+    finish_ten_flights();
+    assert(!dirty && cache.header.at == now + 8 && visible_status() == 200);
     app_on_load();
-    assert(cache.header.at == now + 5);
+    assert(cache.header.at == now + 8);
+    standin_draw();
+    assert(strstr(standin()->draw_text, "T80"));
 }
 
 int main(void)

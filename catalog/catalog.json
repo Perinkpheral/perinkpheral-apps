@@ -54,18 +54,13 @@
     {
       "name": "airtraffic",
       "title": "AirTraffic",
-      "version": "0.2.20",
+      "version": "0.3.0",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 25712,
-          "sha256": "ca1d0f356d439cd56095ecf851b1a39e3ada017f7ffd410f30df9523b54ba992"
-        },
-        {
-          "name": "lakes.bin",
-          "size": 15768,
-          "sha256": "760f4733daa6dfdf9a25e4ddc21d2a53eec278b23b2338cb8c654ed8e16bd311"
+          "size": 23770,
+          "sha256": "293b885a5599fb1ccb938b5984c479b8724c138c0348e004fb26a406dc28e031"
         },
         {
           "name": "manifest.ru",
@@ -74,17 +69,17 @@
         },
         {
           "name": "strings.ru",
-          "size": 574,
-          "sha256": "b1089601026a9162b4f92fcb73dc046c104deccbb0dac4b2ba74c81a48593fdd"
+          "size": 564,
+          "sha256": "f97ada9ca018a72da546a96280c1486f39a0b8318e6595f638fb986e1f2d004b"
         },
         {
           "name": "manifest.json",
-          "size": 2452,
-          "sha256": "7592730feca4233c06183996892ed7654173c90bec776cf6f2b7b3d792a307fa"
+          "size": 2451,
+          "sha256": "e3f1713b270b1fb3583a85d44c8d7d22dcc2650eb34234667611573e71c196b1"
         }
       ],
       "author": "Perinkpheral",
-      "firmware": "0.2.2",
+      "firmware": "0.3.0",
       "writes_files": true,
       "icon": [
         ".....#.....",

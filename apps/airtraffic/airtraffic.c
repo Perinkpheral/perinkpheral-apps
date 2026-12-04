@@ -7,10 +7,15 @@
 #include "strings.h"
 #include "card.h"
 #include "traffic.h"
-#include "water.h"
 
 enum { MAP_VIEW, LIST_VIEW, CARD_VIEW };
-enum { SNAPSHOT_VERSION = 4, FLIGHTS_PER_PAGE = 5, CROSSHAIR_RADIUS = 9, SMALL = HOST_FONT_SMALL };
+enum {
+    SNAPSHOT_VERSION = 4,
+    FLIGHTS_PER_PAGE = 5,
+    CROSSHAIR_RADIUS = 9,
+    LAND_SHADE = 1,
+    SMALL = HOST_FONT_SMALL
+};
 typedef struct {
     uint32_t checksum, version, serial;
     int      lat, lon, width, status, count, limited;
@@ -28,7 +33,9 @@ typedef struct {
 } scene_t;
 _Static_assert(sizeof(snapshot_t) <= 4096, "one flash block per snapshot");
 APP_SESSION_FITS(scene_t);
-static snapshot_t  cache;
+/* Fetch into a separate buffer so an interrupted reply or failed flash write
+ * never changes the rows being drawn. */
+static snapshot_t  cache, staging;
 static scene_t     scene;
 static host_map_t  map;
 static int32_t     width, interval, bank;
@@ -85,7 +92,11 @@ static void load_snapshot(snapshot_t *snapshot)
 
 static void save_snapshot(void)
 {
-    if (receiving || !dirty || !readable) {
+    if (!dirty) {
+        return;
+    }
+    if (!readable) {
+        write_failed = true;
         return;
     }
     int bytes = snapshot_bytes(cache.header.count);
@@ -100,53 +111,18 @@ static void save_snapshot(void)
     }
 }
 
-/* While a reply fills the RAM buffer, the last complete bank still supplies the screen. */
-enum { BLOCK_ROWS = 32 };
-static int             block_first;
-static packed_flight_t block[BLOCK_ROWS];
-
-static packed_flight_t visible_flight(int index)
-{
-    if (!receiving) {
-        return cache.flights[index];
-    }
-    int first = index - index % BLOCK_ROWS;
-    if (first != block_first) {
-        int rows = cache.header.count - first;
-        int bytes = (rows < BLOCK_ROWS ? rows : BLOCK_ROWS) * sizeof(block[0]);
-        if (file_read(bank_file(bank), 8, snapshot_bytes(first), block, bytes) != bytes) {
-            block_first = -1;
-            return 0;
-        }
-        block_first = first;
-    }
-    return block[index - first];
-}
-
-static void settings(void);
-
-static void discard_reply(void)
-{
-    if (receiving && cache.header.count) {
-        load_snapshot(&cache);
-        settings();
-    }
-    receiving = false;
-}
-
 /* Re-read both banks before writing after an I/O error, without losing a
  * complete network sample that has only been kept in RAM. */
-static __attribute__((noinline)) void retry_snapshot(void)
+static void retry_snapshot(void)
 {
-    int        previous_bank = bank;
-    snapshot_t saved = { 0 };
-    load_snapshot(&saved);
+    int previous_bank = bank;
+    load_snapshot(&staging);
     if (!readable) {
         bank = previous_bank;
     } else if (dirty) {
-        cache.header.serial = saved.header.serial;
+        cache.header.serial = staging.header.serial;
     } else {
-        cache = saved;
+        cache = staging;
     }
 }
 
@@ -319,7 +295,7 @@ void app_on_focus(void)
 
 void app_on_blur(void)
 {
-    if (!receiving && scene.view == LIST_VIEW && scene.first != cache.route_first &&
+    if (scene.view == LIST_VIEW && scene.first != cache.route_first &&
         traffic_detail(scene.first, cache.header.at)) {
         remember_routes(scene.first);
         dirty = true;
@@ -333,7 +309,7 @@ void app_on_blur(void)
 void app_on_settings(void)
 {
     int view = !placed && scene.view == LIST_VIEW ? LIST_VIEW : MAP_VIEW;
-    discard_reply();
+    receiving = false;
     settings();
     scene = (scene_t){ .lat = map.lat_e6, .lon = map.lon_e6, .width = width };
     scene.view = view;
@@ -371,7 +347,7 @@ static packed_flight_t selected_flight(const char **hex)
         if (info) {
             *hex = info->hex;
         }
-        return visible_flight(scene.selected);
+        return cache.flights[scene.selected];
     }
     return 0;
 }
@@ -436,19 +412,11 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
     }
     if (!(flags & HOST_DATA_FAILED) && status >= 200 && status < 300) {
         if (flags & HOST_DATA_FIRST) {
-            if (dirty && cache.header.count) {
-                save_snapshot();
-                if (dirty) {
-                    screen_redraw(HOST_REDRAW_NORMAL);
-                    return;
-                }
-            }
-            block_first = -1;
             const char     *hex;
             packed_flight_t selected = selected_flight(&hex);
             watching_card = scene.view == CARD_VIEW;
             traffic_watch(route_first(), selected, hex);
-            traffic_begin(&map, cache.flights);
+            traffic_begin(&map, staging.flights);
             receiving = true;
         }
         if (!receiving) {
@@ -466,6 +434,7 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             packed_flight_t previous = selected_flight(&hex);
             traffic_publish();
             follow_selection(next, previous, hex);
+            __builtin_memcpy(cache.flights, next->flights, next->count * sizeof(cache.flights[0]));
             cache.header.limited = next->limited;
             cache.header.count = next->count;
             cache.header.at = next->at;
@@ -483,7 +452,7 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
     } else if (!(flags & (HOST_DATA_FAILED | HOST_DATA_LAST))) {
         return;
     }
-    discard_reply();
+    receiving = false;
     cache.header.status = status;
     dirty |= cache.header.checksum != snapshot_checksum(&cache, snapshot_bytes(cache.header.count));
     save_snapshot();
@@ -507,7 +476,7 @@ void app_on_button(int32_t event)
             prepare_list();
         }
     } else if (event == BTN_OK_PRESSED && scene.view == LIST_VIEW && cache.header.count) {
-        packed_flight_t selected = visible_flight(scene.selected);
+        packed_flight_t selected = cache.flights[scene.selected];
         scene.card = (flight_card_t){ .flight = selected };
         scene.view = CARD_VIEW;
         const flight_detail_t *info = traffic_detail(scene.selected, cache.header.at);
@@ -614,7 +583,7 @@ static int label_lines(const marker_t *m, char lines[3][48])
     int        rows = m->count < 2 ? 1 : 2;
     app_text_t text;
     for (int i = 0; i < rows; i++) {
-        packed_flight_t flight = visible_flight(m->names[i]);
+        packed_flight_t flight = cache.flights[m->names[i]];
         char            callsign[CALLSIGN_MAX + 1];
         flight_callsign(flight, callsign);
         bool estimated = flight_estimated(flight);
@@ -633,8 +602,9 @@ static int label_lines(const marker_t *m, char lines[3][48])
     }
     if (m->count > 2) {
         app_text_start(&text, lines[2], sizeof lines[2]);
+        app_text_add(&text, app_string(STR_MORE_PREFIX));
         app_text_add_number(&text, m->count - 2);
-        app_text_add(&text, " more");
+        app_text_add(&text, app_string(STR_MORE_SUFFIX));
         rows++;
     }
     return rows;
@@ -729,13 +699,13 @@ static void draw_badge(const badge_t *badge)
     gfx_set_color(HOST_INK);
 }
 
-/* Keep the large temporary marker array off the stack while water_draw runs. */
+/* Reserve the marker array only while placing flight labels. */
 static __attribute__((noinline)) void draw_labels(void)
 {
     marker_t markers[FLIGHTS_MAX];
     int      count = 0;
     for (int i = 0; i < cache.header.count; i++) {
-        host_map_point_t p = flight_point(visible_flight(i));
+        host_map_point_t p = flight_point(cache.flights[i]);
         group_flight(markers, &count, p.x, p.y, i);
     }
 
@@ -783,7 +753,6 @@ static __attribute__((noinline)) void draw_labels(void)
 static void draw_map(void)
 {
     gfx_draw_map(&map);
-    water_draw(&map);
     draw_labels();
     gfx_set_color(HOST_PAPER);
     rect(MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15);
@@ -798,9 +767,9 @@ static int visible_status(void)
     return write_failed ? SNAPSHOT_WRITE_FAILED : cache.header.status;
 }
 
-static bool snapshot_is_stale(int status)
+static bool snapshot_is_stale(void)
 {
-    return cache.header.at && (status != 200 || time_now() - cache.header.at > 2 * interval);
+    return cache.header.at && (cache.header.status != 200 || time_now() - cache.header.at > 2 * interval);
 }
 
 static int response_message(int status)
@@ -844,7 +813,7 @@ static void draw_status(bool list)
         reason = app_string(STR_CLEAR);
     }
 
-    bool stale = snapshot_is_stale(status);
+    bool stale = snapshot_is_stale();
     if (!reason && !stale) {
         return;
     }
@@ -874,7 +843,7 @@ static void draw_list(void)
     const int pitch = (footer - top) / LIST_ROWS, count = cache.header.count;
     const int right = width - (count > LIST_ROWS ? 12 : 0);
     for (int row = scene.first; row < scene.first + LIST_ROWS && row < count; row++) {
-        flight_t f = flight_decode(visible_flight(row), map.m_per_px);
+        flight_t f = flight_decode(cache.flights[row], map.m_per_px);
         int      y = top + (row - scene.first) * pitch;
         int      baseline = y + 7 + gfx_font_cap_height(HOST_FONT_TEXT);
         int      caption = baseline + 7 + gfx_font_cap_height(SMALL);
@@ -936,7 +905,7 @@ void app_on_draw(void)
             message = response_message(status);
         } else if (scene.card.missing) {
             message = STR_GONE;
-        } else if (scene.card.ready && !confirming_card && snapshot_is_stale(status)) {
+        } else if (scene.card.ready && !confirming_card && snapshot_is_stale()) {
             message = STR_STALE;
         }
         if (scene.card.ready && (confirming_card || message != STR_LOADING)) {

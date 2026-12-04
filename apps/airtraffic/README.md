@@ -1,6 +1,7 @@
 # AirTraffic
 
-AirTraffic shows airborne aircraft around a city you choose. In settings, pick
+AirTraffic shows airborne aircraft around a city you choose. Perinkpheral OS
+0.3.0 or later supplies the whole map, including lakes and rivers. In settings, pick
 the city, a map width (200, 400, 600 or 800 km) and a refresh interval
 (30 seconds, 1, 5 or 15 minutes). The defaults are 800 km and one minute.
 
@@ -9,7 +10,7 @@ the city, a map width (200, 400, 600 or 800 km) and a refresh interval
 - **Map.** A house marks the selected city. All aircraft in the visible
   rectangle have a marker. Five flights per page are highlighted. Aircraft
   within 18 pixels of a marker share it. Under one crosshair the frame shows
-  up to two callsigns, followed by `N more` for a larger group.
+  up to two callsigns and the number of remaining flights for a larger group.
 - **List.** Press Up or Down on the map to open the list, ordered by distance
   from the city. Each row shows the callsign, route and distance. A tilde
   marks an estimated position on the map and an estimated distance in the
@@ -35,9 +36,15 @@ AirTraffic uses no GPS, device identifier, analytics or API key.
 
 The search radius covers the corners of the map. The provider returns up to
 500 aircraft, nearest first. The frame filters them to the visible rectangle.
-Two alternating local snapshots preserve the last complete map if a refresh
-fails. Airport and model names are cached on the frame. Changing the city or
-scale starts a new view. A successful empty response clears the markers.
+The frame skips malformed aircraft records. A shorter list is accepted and
+marked as partial when the source reports more aircraft. An interrupted or
+malformed document leaves the last complete map on screen.
+
+If a snapshot write fails, the map keeps updating in memory and shows
+"Storage write failed". Reopening the app restores the last complete snapshot
+saved to flash. Two alternating files protect that snapshot during a write.
+Airport and model names are cached on the frame. Changing the city or scale
+starts a new view. A successful empty response clears the markers.
 The firmware handles rate limiting and Retry-After.
 
 ## Data terms
@@ -62,11 +69,3 @@ under the ODC Attribution License (ODC-BY 1.0).
 Contains information from plane-alert-db (sdr-enthusiasts), which is made
 available under the Open Database License (ODbL 1.0).
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
-
-## Offline map
-
-The packaged lake layer uses public-domain Natural Earth 1:50m lakes
-from [release v5.1.2](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson).
-To rebuild it, install Shapely 2.1.2 and run
-`python3 assets/make_water.py ne_50m_lakes.geojson`
-from this directory using the lake data from the release.

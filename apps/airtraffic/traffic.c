@@ -23,7 +23,7 @@ static char            wanted_hex[8];
 typedef struct {
     int64_t         now;
     int             total, rows, ground, lat, lon;
-    bool            array, saw_array, row, broken;
+    bool            array, saw_array, reading_row, broken;
     flight_t        flight;
     flight_detail_t detail;
 } batch_t;
@@ -157,7 +157,7 @@ void traffic_begin(const host_map_t *map, packed_flight_t *flights)
     b->now = 0;
     b->total = -1;
     b->rows = 0;
-    b->row = b->array = b->saw_array = b->broken = false;
+    b->reading_row = b->array = b->saw_array = b->broken = false;
     pending.flights = flights;
     pending.count = 0;
     viewport = *map;
@@ -165,14 +165,10 @@ void traffic_begin(const host_map_t *map, packed_flight_t *flights)
 
 static void take_flight(void)
 {
-    batch_t *b = &batch_state;
-    if (b->ground == 1) {
-        return;
-    }
+    batch_t         *b = &batch_state;
     host_map_point_t p;
-    if (b->ground != 0 || b->lat < -90000000 || b->lat > 90000000 || b->lon < -180000000 ||
-        b->lon > 180000000 || gfx_map_point(&viewport, b->lat, b->lon, &p) != HOST_OK) {
-        b->broken = true;
+    if (b->ground != 0 || b->lat == INT32_MAX || b->lon == INT32_MAX ||
+        gfx_map_point(&viewport, b->lat, b->lon, &p) != HOST_OK) {
         return;
     }
     if (p.visible && pending.count < FLIGHTS_MAX) {
@@ -315,7 +311,7 @@ static __attribute__((noinline)) void row_value(const char *key, char kind, cons
         b->flight.estimated = kind == 't';
     } else if (field == DISTANCE) {
         b->flight.distance_km = kind == 'n' ? number(value, 0, 0, MAX_DISTANCE_KM, -1) : -1;
-        b->broken |= kind != '0' && b->flight.distance_km < 0;
+        b->reading_row = kind == '0' || b->flight.distance_km >= 0;
     } else if (kind == 's') {
         switch (field) {
         case CALLSIGN:
@@ -376,37 +372,41 @@ static __attribute__((noinline)) void row_value(const char *key, char kind, cons
 static void stream_value(int depth, char kind, const char *value)
 {
     batch_t *b = &batch_state;
+    if (value && reader.cut) {
+        kind = '?';
+    }
     if (depth == 1) {
         const char *key = reader.keys[0];
-        if (app_text_equal(key, "ac") && kind == '[') {
-            b->broken |= b->saw_array;
-            b->saw_array = b->array = true;
-        } else if (kind == ']') {
+        if (kind == ']' || kind == '}') {
             b->array = false;
-        } else if (kind == 'n' && app_text_equal(key, "now")) {
-            if (!app_fixed_parse(value, 0, &b->now)) {
-                b->broken = true;
-            }
-        } else if (kind == 'n' && app_text_equal(key, "total")) {
-            b->total = number(value, 0, 0, INT32_MAX, -1);
+        } else if (app_text_equal(key, "ac")) {
+            b->broken |= kind != '[' || b->saw_array;
+            b->saw_array = b->array = true;
+        } else if (app_text_equal(key, "now")) {
+            b->broken |= kind != 'n' || !app_fixed_parse(value, 0, &b->now);
+        } else if (app_text_equal(key, "total")) {
+            b->total = kind == 'n' ? number(value, 0, 0, INT32_MAX, -1) : -1;
+            b->broken |= b->total < 0;
         }
     } else if (b->array && depth == 2) {
-        if (kind == '{') {
+        if (kind == '}') {
+            if (b->reading_row) {
+                take_flight();
+            }
+            b->reading_row = false;
+        } else if (kind != ']') {
             b->rows++;
-            b->row = true;
-            b->lat = b->lon = INT32_MAX;
-            b->ground = -1;
-            b->flight = (flight_t){ .distance_km = -1 };
-            b->detail = (flight_detail_t){ .altitude = UNKNOWN_METRIC,
-                                           .speed = UNKNOWN_METRIC,
-                                           .track = UNKNOWN_METRIC };
-        } else if (kind == '}' && b->row) {
-            take_flight();
-            b->row = false;
-        } else {
-            b->broken = true;
+            b->reading_row = kind == '{';
+            if (b->reading_row) {
+                b->lat = b->lon = INT32_MAX;
+                b->ground = -1;
+                b->flight = (flight_t){ .distance_km = -1 };
+                b->detail = (flight_detail_t){ .altitude = UNKNOWN_METRIC,
+                                               .speed = UNKNOWN_METRIC,
+                                               .track = UNKNOWN_METRIC };
+            }
         }
-    } else if (depth == 3 && b->row && value && !reader.cut) {
+    } else if (depth == 3 && b->reading_row && kind != '}' && kind != ']') {
         row_value(reader.keys[2], kind, value);
     }
 }
@@ -422,12 +422,11 @@ const traffic_t *traffic_finish(void)
 {
     batch_t *b = &batch_state;
     if (!stream_finish() || b->broken || !b->saw_array || b->now < HOST_CLOCK_MIN * 1000 ||
-        b->now > HOST_CLOCK_MAX * 1000 || b->total < 0 ||
-        b->rows != (b->total < FLIGHTS_MAX ? b->total : FLIGHTS_MAX)) {
+        b->now > HOST_CLOCK_MAX * 1000 || b->rows > b->total) {
         return NULL;
     }
     pending.at = b->now / 1000;
-    pending.limited = b->total > FLIGHTS_MAX;
+    pending.limited = b->rows < b->total || b->total > FLIGHTS_MAX;
     return &pending;
 }
 

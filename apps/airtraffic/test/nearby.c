@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "../traffic.c"
-#include "../water.c"
 #include "../card.c"
 #include "../airtraffic.c"
 #include "standin.h"
@@ -67,10 +66,10 @@ int main(void)
     assert(flight_decode(cache.flights[0], map.m_per_px).distance_km == 32);
     assert(flight_decode(cache.flights[2], map.m_per_px).distance_km == -1);
     /* A partially received replacement must never change the aircraft on screen. */
-    packed_flight_t first = visible_flight(0);
+    packed_flight_t first = cache.flights[0];
     const char      partial[] = SNAPSHOT ESTIMATED ",";
     app_on_data(0, (const uint8_t *)partial, sizeof partial - 1, HOST_DATA_FIRST, 200);
-    assert(receiving && cache.flights[0] != first && visible_flight(0) == first);
+    assert(receiving && staging.flights[0] != first && cache.flights[0] == first);
     app_on_data(0, NULL, 0, HOST_DATA_FAILED, HOST_FAILED_NO_NETWORK);
     assert(!receiving && cache.flights[0] == first);
     app_on_button(BTN_UP_PRESSED);
