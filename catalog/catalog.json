@@ -54,45 +54,45 @@
     {
       "name": "airtraffic",
       "title": "AirTraffic",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 23970,
-          "sha256": "295cf9dd0734617a7a725b496705ef9da624dcb7b18186f1452aeb8300bd6fee"
+          "size": 24474,
+          "sha256": "78ed0c03d95e1ce923eed14e7bf7616b4fedf12dcd178eb5785de8b60ccd3a91"
         },
         {
           "name": "manifest.ru",
-          "size": 628,
-          "sha256": "2a3b9ecab5763d037a11ee8f3a3e3cffddee8599690ce5e1effe5b8d091d408f"
+          "size": 613,
+          "sha256": "4d3911b83289f697c95561d8caaea377fd40740b3529a4c9a3d5b6c30208fb80"
         },
         {
           "name": "strings.ru",
-          "size": 564,
-          "sha256": "f97ada9ca018a72da546a96280c1486f39a0b8318e6595f638fb986e1f2d004b"
+          "size": 540,
+          "sha256": "294e47d74834a5757783f7dcf72b21c0ff6a65596349a2d7938332bbe835ffeb"
         },
         {
           "name": "manifest.json",
-          "size": 2451,
-          "sha256": "fe67fa318ca73f42236e0de6e225a4f498a6b6550c69fd8902427181f98e74bc"
+          "size": 2435,
+          "sha256": "a2043dde5c15c813842850076ad0fdc4d350953263f6faf2605903ce021458f3"
         }
       ],
       "author": "Perinkpheral",
       "firmware": "0.3.0",
       "writes_files": true,
       "icon": [
-        ".....#.....",
-        ".....#.....",
-        "....###....",
-        "....###....",
-        "...#####...",
-        ".#########.",
-        "##...#...##",
-        ".....#.....",
-        "....###....",
-        "...#####...",
-        ".....#....."
+        "...#.......",
+        "...##......",
+        "...###.....",
+        "#...###....",
+        "##########.",
+        "###########",
+        "##########.",
+        "#...###....",
+        "...###.....",
+        "...##......",
+        "...#......."
       ],
       "description": "Aircraft on a map around a chosen place",
       "translations": {

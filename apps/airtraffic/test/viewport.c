@@ -29,8 +29,14 @@ static void open_equator(int64_t now)
     standin_set("lat", "0");
     standin_set("lon", "0");
     standin()->now = now;
+    standin_handlers.on_load = app_on_load;
+    standin_handlers.on_focus = app_on_focus;
     standin_handlers.on_draw = app_on_draw;
-    app_on_load();
+    standin_handlers.on_blur = app_on_blur;
+    standin_handlers.on_terminate = app_on_terminate;
+    standin_handlers.on_picked = app_on_picked;
+    standin_load();
+    standin_focus();
 }
 
 static void test_card_refresh(void)
@@ -114,8 +120,9 @@ static void test_open_during_refresh(bool ready, bool still_visible)
     finish_ten_flights();
     standin_draw();
     assert(!scene.card.missing && scene.card.ready == ready && standin()->polls_run[0] == polls + 1);
-    assert(strstr(ready ? standin()->header_text[HOST_HEADER_LEFT] : standin()->draw_text,
-                  app_string(STR_LOADING)));
+    /* A card being confirmed keeps the place in the header. */
+    assert(ready ? !strcmp(standin()->header_text[HOST_HEADER_LEFT], "Equator")
+                 : strstr(standin()->draw_text, app_string(STR_LOADING)) != NULL);
     start_ten_flights(now + 2, 1, still_visible ? 0 : 10);
     finish_ten_flights();
     standin_draw();
@@ -135,6 +142,11 @@ static void test_write_recovery(void)
     open_equator(now);
     start_ten_flights(now, 0, 0);
     finish_ten_flights();
+    assert(standin()->file_writes == 0);
+    standin_leave();
+    assert(standin()->file_writes == 1 && !dirty);
+    standin_load();
+    standin_focus();
     int saved = bank;
     standin()->refuse_writes = HOST_ERR_FAILED;
     standin()->write_failure_mode = STANDIN_WRITE_PARTIAL;
@@ -145,14 +157,14 @@ static void test_write_recovery(void)
         snprintf(callsign, sizeof callsign, "T%d", 10 * i);
         standin_draw();
         assert(strstr(standin()->draw_text, callsign));
-        assert(strstr(standin()->draw_text, app_string(STR_SNAPSHOT_WRITE_FAILED)));
         assert(!strstr(standin()->draw_text, app_string(STR_STALE)));
         assert(bank == saved && dirty && cache.header.at == now + i);
+        assert(standin()->file_writes == 1 && standin()->refused_writes == 0);
     }
     app_on_button(BTN_DOWN_PRESSED);
     app_on_button(BTN_OK_PRESSED);
     standin_draw();
-    assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], app_string(STR_SNAPSHOT_WRITE_FAILED)));
+    assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], "Equator"));
     assert(!strcmp(flight_decode(scene.card.flight, map.m_per_px).callsign, "T30"));
 
     start_ten_flights(now + 4, 0, 40);
@@ -163,8 +175,11 @@ static void test_write_recovery(void)
     assert(cache.header.at == now + 3 && cache.header.status == HOST_FAILED_NO_NETWORK);
     standin_draw();
     assert(strstr(standin()->draw_text, "T30"));
-    app_on_terminate();
-    app_on_load();
+    int logs = standin()->logs;
+    standin_leave();
+    assert(standin()->refused_writes == 1 && standin()->logs == logs + 1);
+    standin_load();
+    standin_focus();
     assert(cache.header.at == now && bank == saved);
 
     start_ten_flights(now + 5, 0, 50);
@@ -172,32 +187,107 @@ static void test_write_recovery(void)
     assert(dirty && cache.header.at == now + 5);
     start_ten_flights(now + 6, 0, 60);
     standin()->refuse_writes = 0;
-    app_on_terminate();
-    app_on_load();
-    assert(cache.header.at == now + 5 && visible_status() == 200);
+    standin_leave();
+    standin_load();
+    standin_focus();
+    assert(cache.header.at == now + 5 && cache.header.status == 200);
     standin_draw();
     assert(strstr(standin()->draw_text, "T50") && !strstr(standin()->draw_text, "T60"));
 
     standin()->refuse_writes = HOST_ERR_FAILED;
     start_ten_flights(now + 7, 0, 70);
     finish_ten_flights();
+    standin_leave();
+    standin_load();
+    standin_focus();
+    assert(cache.header.at == now + 5);
     standin()->refuse_writes = 0;
     start_ten_flights(now + 8, 0, 80);
     finish_ten_flights();
-    assert(!dirty && cache.header.at == now + 8 && visible_status() == 200);
-    app_on_load();
+    assert(dirty && cache.header.at == now + 8 && cache.header.status == 200);
+    standin_leave();
+    standin_load();
+    standin_focus();
     assert(cache.header.at == now + 8);
     standin_draw();
     assert(strstr(standin()->draw_text, "T80"));
+    int writes = standin()->file_writes;
+    start_ten_flights(now + 8, 0, 80);
+    finish_ten_flights();
+    standin_leave();
+    assert(standin()->file_writes == writes);
+}
+
+static void test_background_delivery(void)
+{
+    const int64_t now = 1796327377;
+    open_equator(now);
+    sample(now, 1,
+           "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"FIRST\","
+           "\"origin\":\"KJFK\",\"dest\":\"EGLL\"}");
+    assert(standin()->polls_run[AIRPORT_EN] == 1);
+    standin_leave();
+    /* Off the screen, with the map left open, a sample is kept and saved once and no
+     * names are requested. */
+    int files = standin()->file_writes, stores = standin()->store_writes;
+    int polls[4];
+    memcpy(polls, standin()->polls_run, sizeof polls);
+    standin_load();
+    start_ten_flights(now + 1, 0, 10);
+    finish_ten_flights();
+    assert(!on_screen && !receiving && dirty && cache.header.at == now + 1 && cache.header.count == 10);
+    assert(standin()->file_writes == files);
+    standin_terminate();
+    assert(standin()->file_writes == files + 1 && standin()->store_writes == stores);
+    assert(!memcmp(polls, standin()->polls_run, sizeof polls));
+    /* A changed query radius waits for the screen: the answer for the previous one is ignored. */
+    standin_set("width", "200");
+    stores = standin()->store_writes;
+    files = standin()->file_writes;
+    standin_load();
+    start_ten_flights(now + 2, 0, 20);
+    finish_ten_flights();
+    assert(!dirty && !cache.header.count);
+    standin_terminate();
+    assert(standin()->file_writes == files && standin()->store_writes == stores);
+    standin_load();
+    standin_focus();
+    assert(on_screen && reach_ready && app_setting_is("reach", "120"));
+    assert(standin()->polls_run[0] == polls[0] + 1);
+}
+
+static void test_focus_refresh(void)
+{
+    const int64_t now = 1796327377;
+    open_equator(now);
+    assert(standin()->polls_run[0] == 1); /* No snapshot yet. */
+    sample(now, 0, "");
+    standin_leave();
+    int         writes = standin()->file_writes;
+    const char *choices[] = { "1 min", "5 min", "15 min" };
+    const int   seconds[] = { 60, 300, 900 };
+    for (int i = 0; i < 3; i++) {
+        standin_set("every", choices[i]);
+        for (int extra = 0; extra <= 1; extra++) {
+            standin()->now = now + seconds[i] + extra;
+            int polls = standin()->polls_run[0];
+            standin_load();
+            standin_focus();
+            assert(standin()->polls_run[0] == polls + extra);
+            assert(!snapshot_is_stale());
+            standin_leave();
+            assert(standin()->file_writes == writes);
+        }
+    }
+    standin()->now = now + 2 * seconds[2] + 1;
+    standin_load();
+    standin_focus();
+    assert(snapshot_is_stale());
 }
 
 int main(void)
 {
-    standin_reset();
-    standin_set("place", "Equator");
-    standin_set("lat", "0");
-    standin_set("lon", "0");
-    app_on_load();
+    open_equator(1796327377);
     const char *choices[] = { "200", "400", "600", "800" };
     const int   radii[] = { 120, 239, 358, 478 };
     for (int i = 0; i < 4; i++) {
@@ -230,21 +320,26 @@ int main(void)
     }
     const flight_t first = flight_decode(cache.flights[0], map.m_per_px);
     assert(!strcmp(first.callsign, "NE123456") && first.distance_km == 463);
+    standin_leave();
+    standin_load();
+    standin_focus();
     int old_bank = bank;
     /* A torn write of the next snapshot leaves the last one usable. */
     standin()->refuse_writes = HOST_ERR_FAILED;
     standin()->write_failure_mode = STANDIN_WRITE_PARTIAL;
     answer("{\"now\":1796327378000,\"total\":0,\"ac\":[]}");
+    standin_leave();
     assert(bank == old_bank);
     standin()->refuse_writes = 0;
-    app_on_load();
+    standin_load();
+    standin_focus();
     assert(cache.header.count == 4 && bank == old_bank);
     standin_set("width", "200");
     app_on_settings();
     assert(!cache.header.count && !cache.header.at);
     answer(corners);
     assert(!cache.header.count && cache.header.status == 200);
-    /* All 500 provider records can survive a foreground/background reload. */
+    /* All 500 provider records survive an unload after leaving the screen. */
     const char header[] = "{\"now\":1796327380000,\"total\":504,\"ac\":[";
     app_on_data(0, (const uint8_t *)header, sizeof header - 1, HOST_DATA_FIRST, 200);
     for (int i = 0; i < FLIGHTS_MAX; i++) {
@@ -254,7 +349,9 @@ int main(void)
         app_on_data(0, (const uint8_t *)row, n, 0, 200);
     }
     app_on_data(0, (const uint8_t *)"]}", 2, HOST_DATA_LAST, 200);
-    app_on_load();
+    standin_leave();
+    standin_load();
+    standin_focus();
     assert(cache.header.count == FLIGHTS_MAX && cache.header.limited && page_count() == 100);
     flight_t last = flight_decode(cache.flights[FLIGHTS_MAX - 1], map.m_per_px);
     assert(!strcmp(last.callsign, "A499"));
@@ -264,5 +361,7 @@ int main(void)
     test_open_during_refresh(false, true);
     test_open_during_refresh(false, false);
     test_write_recovery();
+    test_background_delivery();
+    test_focus_refresh();
     return 0;
 }

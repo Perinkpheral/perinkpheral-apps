@@ -4,7 +4,7 @@ AirTraffic shows airborne aircraft around a city you choose. Perinkpheral OS
 0.3.0 or later draws the map. At widths of 200 and 400 km it shows relief, rivers
 and lakes. At 600 and 800 km it shows land, sea and coastlines. In settings, pick
 the city, a map width (200, 400, 600 or 800 km) and a refresh interval
-(30 seconds, 1, 5 or 15 minutes). The defaults are 800 km and one minute.
+(1, 5 or 15 minutes). The defaults are 800 km and one minute.
 
 ## Using the frame
 
@@ -46,9 +46,14 @@ list containing only filtered aircraft clears the markers. A shorter list
 is marked as partial when the source reports more aircraft. An interrupted
 or malformed document leaves the last complete map on screen.
 
-If a snapshot write fails, the map keeps updating in memory and shows
-"Storage write failed". Reopening the app restores the last complete snapshot
-saved to flash. Two alternating files protect that snapshot during a write.
+Complete samples update the map in memory, on and off the screen. The newest
+changed snapshot is saved once when the instance terminates. Off the screen,
+names are requested only for a list that was left open.
+An unreadable store is checked again before saving; it is never overwritten
+while unreadable. A failed save is logged, and reopening restores the last
+complete snapshot. Two alternating files protect that snapshot during a write.
+Opening a snapshot older than the refresh interval requests an immediate update;
+the stale marking still starts after two intervals or a failed update.
 Airport and model names are cached on the frame. Changing the city or scale
 starts a new view. A successful empty response clears the markers.
 The firmware handles rate limiting and Retry-After.
@@ -75,3 +80,7 @@ under the ODC Attribution License (ODC-BY 1.0).
 Contains information from plane-alert-db (sdr-enthusiasts), which is made
 available under the Open Database License (ODbL 1.0).
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+
+The application icon is drawn after the Font Awesome Free icon "plane"
+(Fonticons, Inc., CC BY 4.0) on the 11-cell grid of the device's icons.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

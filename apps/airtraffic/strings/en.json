@@ -6,7 +6,6 @@
   "location": "Choose a location in settings",
   "offline": "Offline",
   "failed": "Update failed",
-  "snapshot_write_failed": "Storage write failed",
   "source_limit": "Partial flight list",
   "limited": "Rate limited",
   "stale": "Last update",

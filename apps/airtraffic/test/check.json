@@ -50,6 +50,8 @@
     ]
   },
   "valid_responses_reason": "A complete ac array may be shorter than total. A malformed aircraft is skipped, its valid neighbours survive, and absent optional fields are handled separately. test/parsing.c checks the resulting aircraft and rejects corrupt envelopes.",
-  "failure_text": ["Storage write failed"],
+  "exceptions": {
+    "store.button": "Snapshot writes are deferred until termination, after the last visible frame. A failed save is logged and the last complete bank is restored; viewport.c tests this recovery. Buttons keep navigation in the RAM session."
+  },
   "request_presses": "D"
 }

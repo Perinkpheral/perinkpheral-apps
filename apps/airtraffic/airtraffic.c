@@ -34,13 +34,12 @@ typedef struct {
 } scene_t;
 _Static_assert(sizeof(snapshot_t) <= 4096, "one flash block per snapshot");
 APP_SESSION_FITS(scene_t);
-/* Fetch into a separate buffer so an interrupted reply or failed flash write
- * never changes the rows being drawn. */
+/* Fetch into a separate buffer so an interrupted reply never changes the rows being drawn. */
 static snapshot_t  cache, staging;
 static scene_t     scene;
 static host_map_t  map;
 static int32_t     width, interval, bank;
-static bool        placed, readable, dirty, write_failed, receiving, reach_ready;
+static bool        on_screen, placed, readable, dirty, receiving, reach_ready;
 static bool        watching_card, confirming_card;
 static const char *query_radius;
 static char        city[HOST_HEADER_TEXT_MAX + 1];
@@ -97,18 +96,26 @@ static void save_snapshot(void)
         return;
     }
     if (!readable) {
-        write_failed = true;
+        log_write(HOST_LOG_WARN, "AirTraffic snapshot storage unreadable",
+                  sizeof "AirTraffic snapshot storage unreadable" - 1);
         return;
     }
     int bytes = snapshot_bytes(cache.header.count);
+    if (cache.header.checksum == snapshot_checksum(&cache, bytes)) {
+        dirty = false;
+        return;
+    }
+    uint32_t previous_checksum = cache.header.checksum;
     cache.header.serial++;
     cache.header.checksum = snapshot_checksum(&cache, bytes);
     if (file_write(bank_file(1 - bank), 8, 0, &cache, bytes) == HOST_OK) {
         bank = 1 - bank;
-        dirty = write_failed = false;
+        dirty = false;
     } else {
-        write_failed = true;
         cache.header.serial--;
+        cache.header.checksum = previous_checksum;
+        log_write(HOST_LOG_WARN, "AirTraffic snapshot save failed",
+                  sizeof "AirTraffic snapshot save failed" - 1);
     }
 }
 
@@ -169,7 +176,7 @@ static void settings(void)
         .flags = HOST_MAP_COASTLINE |
                  (width <= DETAILED_MAP_MAX_KM ? HOST_MAP_RELIEF | HOST_MAP_RIVERS | HOST_MAP_LAKES : 0)
     };
-    reach_ready = sync_radius();
+    reach_ready = on_screen ? sync_radius() : app_setting_is("reach", query_radius);
     interval = app_setting_seconds("every", 60);
     if (!placed || cache.header.lat != latitude || cache.header.lon != longitude ||
         cache.header.width != width) {
@@ -179,7 +186,7 @@ static void settings(void)
                                             .lon = longitude,
                                             .width = width };
         cache.route_first = cache.route_count = 0;
-        dirty = write_failed = false;
+        dirty = false;
     }
 }
 
@@ -217,7 +224,7 @@ void app_on_load(void)
     traffic_reset();
     card_load_names();
     load_snapshot(&cache);
-    receiving = dirty = write_failed = confirming_card = false;
+    on_screen = receiving = dirty = confirming_card = false;
     settings();
     scene = (scene_t){ .lat = map.lat_e6, .lon = map.lon_e6, .width = width };
 }
@@ -280,6 +287,8 @@ static void prepare_list(void)
 
 void app_on_focus(void)
 {
+    on_screen = true;
+    reach_ready = sync_radius();
     scene_t saved;
     if (app_session_load(&saved, sizeof saved) && saved.lat == map.lat_e6 && saved.lon == map.lon_e6 &&
         saved.width == width) {
@@ -295,10 +304,15 @@ void app_on_focus(void)
             scene.page = 0;
         }
     }
+    /* Restoring a card already requests a current sample in resume_card(). */
+    if (placed && scene.view != CARD_VIEW && (!cache.header.at || time_now() - cache.header.at > interval)) {
+        poll_run(0);
+    }
 }
 
 void app_on_blur(void)
 {
+    on_screen = false;
     if (scene.view == LIST_VIEW && scene.first != cache.route_first &&
         traffic_detail(scene.first, cache.header.at)) {
         remember_routes(scene.first);
@@ -317,11 +331,16 @@ void app_on_settings(void)
     settings();
     scene = (scene_t){ .lat = map.lat_e6, .lon = map.lon_e6, .width = width };
     scene.view = view;
-    screen_redraw(HOST_REDRAW_NORMAL);
+    if (on_screen) {
+        screen_redraw(HOST_REDRAW_NORMAL);
+    }
 }
 
 void app_on_terminate(void)
 {
+    if (dirty && !readable) {
+        retry_snapshot();
+    }
     save_snapshot();
 }
 
@@ -405,6 +424,10 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
     if (!placed) {
         return;
     }
+    if (!reach_ready && !on_screen) {
+        /* The radius is synchronized on the screen; this answer may be for the previous one. */
+        return;
+    }
     if (!reach_ready && (flags & HOST_DATA_FIRST)) {
         /* A failed settings write can leave this reply at the previous radius. */
         reach_ready = sync_radius();
@@ -416,6 +439,13 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
     }
     if (!(flags & HOST_DATA_FAILED) && status >= 200 && status < 300) {
         if (flags & HOST_DATA_FIRST) {
+            scene_t left;
+            if (!on_screen && app_session_load(&left, sizeof left) && left.view == LIST_VIEW &&
+                left.lat == map.lat_e6 && left.lon == map.lon_e6 && left.width == width) {
+                /* A list left open shows this sample when the screen returns. */
+                scene = left;
+                fit_selection();
+            }
             const char     *hex;
             packed_flight_t selected = selected_flight(&hex);
             watching_card = scene.view == CARD_VIEW;
@@ -445,7 +475,9 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             fit_selection();
             remember_routes(route_first());
             receiving = false;
-            if (scene.view != CARD_VIEW) {
+            /* Off the screen names are requested only for a list that was left open:
+             * the map shows none, and its first rows can wait for the screen. */
+            if (scene.view == LIST_VIEW || (on_screen && scene.view == MAP_VIEW)) {
                 prepare_list();
             }
             if (scene.page >= page_count()) {
@@ -459,7 +491,6 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
     receiving = false;
     cache.header.status = status;
     dirty |= cache.header.checksum != snapshot_checksum(&cache, snapshot_bytes(cache.header.count));
-    save_snapshot();
     screen_redraw(HOST_REDRAW_NORMAL);
 }
 
@@ -764,13 +795,6 @@ static void draw_map(void)
     gfx_draw_icon(MAP_W / 2 - 5, MAP_H / 2 - 5, HOST_ICON_HOME, 1);
 }
 
-enum { SNAPSHOT_WRITE_FAILED = -100 };
-
-static int visible_status(void)
-{
-    return write_failed ? SNAPSHOT_WRITE_FAILED : cache.header.status;
-}
-
 static bool snapshot_is_stale(void)
 {
     return cache.header.at && (cache.header.status != 200 || time_now() - cache.header.at > 2 * interval);
@@ -779,8 +803,6 @@ static bool snapshot_is_stale(void)
 static int response_message(int status)
 {
     switch (status) {
-    case SNAPSHOT_WRITE_FAILED:
-        return STR_SNAPSHOT_WRITE_FAILED;
     case 0:
         return STR_LOADING;
     case HOST_FAILED_NO_NETWORK:
@@ -803,13 +825,13 @@ static void add_update_time(app_text_t *text)
 
 static void draw_status(bool list)
 {
-    int         status = visible_status();
+    int         status = cache.header.status;
     const char *reason = NULL;
     if (!placed) {
         reason = app_string(STR_LOCATION);
     } else if (!reach_ready) {
         reason = app_string(STR_FAILED);
-    } else if (status != 200) {
+    } else if (status && status != 200) {
         reason = app_string(response_message(status));
     } else if (cache.header.limited) {
         reason = app_string(STR_SOURCE_LIMIT);
@@ -904,7 +926,7 @@ void app_on_draw(void)
     int         message = STR_LOADING;
     const char *caption = city;
     if (scene.view == CARD_VIEW) {
-        int status = visible_status();
+        int status = cache.header.status;
         if (status != 200) {
             message = response_message(status);
         } else if (scene.card.missing) {
@@ -912,7 +934,7 @@ void app_on_draw(void)
         } else if (scene.card.ready && !confirming_card && snapshot_is_stale()) {
             message = STR_STALE;
         }
-        if (scene.card.ready && (confirming_card || message != STR_LOADING)) {
+        if (scene.card.ready && message != STR_LOADING) {
             caption = app_string(message);
         }
     }
