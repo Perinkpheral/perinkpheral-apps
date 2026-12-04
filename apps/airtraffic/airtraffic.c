@@ -650,7 +650,7 @@ typedef struct {
     box_t           occupied[1 + FLIGHTS_PER_PAGE];
 } label_space_t;
 
-static bool badge_fits(box_t badge, const label_space_t *space, bool avoid_dots)
+static bool badge_fits(box_t badge, const label_space_t *space, bool avoid_others)
 {
     if (badge.x < 1 || badge.x + badge.w >= MAP_W || badge.y < 1 || badge.y + badge.h >= MAP_H) {
         return false;
@@ -663,8 +663,8 @@ static bool badge_fits(box_t badge, const label_space_t *space, bool avoid_dots)
     for (int i = 0; i < space->count; i++) {
         const marker_t *m = &space->markers[i];
         bool            active = m->names[0] / FLIGHTS_PER_PAGE == scene.page;
-        if (active || avoid_dots) {
-            int r = active ? CROSSHAIR_RADIUS : 2;
+        if (active || avoid_others) {
+            int r = CROSSHAIR_RADIUS;
             if (overlaps(badge, (box_t){ m->x - r, m->y - r, 2 * r + 1, 2 * r + 1 })) {
                 return false;
             }
@@ -756,10 +756,8 @@ static __attribute__((noinline)) void draw_labels(void)
         if (active) {
             highlighted[shown++] = m;
         } else {
-            gfx_set_color(HOST_PAPER);
-            rect(m->x - 2, m->y - 2, 5, 5);
-            gfx_set_color(HOST_INK);
-            rect(m->x - 1, m->y - 1, 3, 3);
+            /* Every aircraft has the same marker; only the labels belong to a page. */
+            crosshair(m->x, m->y);
         }
     }
     /* Draw all leaders behind the crosshairs and text. */
