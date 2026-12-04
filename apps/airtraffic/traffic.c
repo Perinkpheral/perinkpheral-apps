@@ -11,6 +11,7 @@ static host_map_t viewport;
 /* Keep detail rows around the current list position plus the open aircraft.
  * The map still retains all 500. Publication swaps banks only on a valid reply. */
 enum { PREFETCH_ROWS = 2, DETAIL_ROWS = LIST_ROWS + 2 * PREFETCH_ROWS };
+enum { MAX_OBSERVATION_AGE_S = 3600 };
 typedef struct {
     int             first, count, pinned;
     int64_t         at;
@@ -22,8 +23,8 @@ static packed_flight_t wanted_flight;
 static char            wanted_hex[8];
 typedef struct {
     int64_t         now;
-    int             total, rows, ground, lat, lon;
-    bool            array, saw_array, reading_row, broken;
+    int             total, rows, ground, lat, lon, age_s;
+    bool            array, saw_array, reading_row, saw_valid_row, broken;
     flight_t        flight;
     flight_detail_t detail;
 } batch_t;
@@ -157,7 +158,7 @@ void traffic_begin(const host_map_t *map, packed_flight_t *flights)
     b->now = 0;
     b->total = -1;
     b->rows = 0;
-    b->reading_row = b->array = b->saw_array = b->broken = false;
+    b->reading_row = b->array = b->saw_array = b->saw_valid_row = b->broken = false;
     pending.flights = flights;
     pending.count = 0;
     viewport = *map;
@@ -167,7 +168,11 @@ static void take_flight(void)
 {
     batch_t         *b = &batch_state;
     host_map_point_t p;
-    if (b->ground != 0 || b->lat == INT32_MAX || b->lon == INT32_MAX ||
+    if (b->ground < 0 || b->lat == INT32_MAX || b->lon == INT32_MAX || b->age_s < 0) {
+        return;
+    }
+    b->saw_valid_row = true;
+    if (b->ground || b->age_s > MAX_OBSERVATION_AGE_S ||
         gfx_map_point(&viewport, b->lat, b->lon, &p) != HOST_OK) {
         return;
     }
@@ -216,6 +221,21 @@ static int number(const char *text, int decimals, int lo, int hi, int missing)
 {
     int n;
     return app_parse_number(text, decimals, &n) && n >= lo && n <= hi ? n : missing;
+}
+
+/* ageS is a nonnegative integer. Once past the cutoff only its validity matters. */
+static int observation_age(const char *text)
+{
+    int seconds = 0;
+    for (; *text; text++) {
+        if (*text < '0' || *text > '9') {
+            return -1;
+        }
+        if (seconds <= MAX_OBSERVATION_AGE_S) {
+            seconds = seconds * 10 + (*text - '0');
+        }
+    }
+    return seconds;
 }
 
 static void code(char out[5], const char *s)
@@ -270,6 +290,7 @@ static __attribute__((noinline)) void row_value(const char *key, char kind, cons
 {
     enum {
         GROUND,
+        AGE,
         ESTIMATE,
         CALLSIGN,
         ORIGIN,
@@ -285,28 +306,21 @@ static __attribute__((noinline)) void row_value(const char *key, char kind, cons
         REG,
         AIRLINE
     };
-    static const char *const keys[] = { [GROUND] = "onGround",
-                                        [ESTIMATE] = "est",
-                                        [CALLSIGN] = "callsign",
-                                        [ORIGIN] = "origin",
-                                        [DEST] = "dest",
-                                        [TYPE] = "typecode",
-                                        [HEX] = "hex",
-                                        [LAT] = "lat",
-                                        [LON] = "lon",
-                                        [DISTANCE] = "distanceKm",
-                                        [ALT] = "altBaro",
-                                        [GS] = "gs",
-                                        [TRACK] = "track",
-                                        [REG] = "registration",
-                                        [AIRLINE] = "airlineIcao" };
-    int                      field = 0;
+    static const char *const keys[] = {
+        [GROUND] = "onGround", [AGE] = "ageS",    [ESTIMATE] = "est",        [CALLSIGN] = "callsign",
+        [ORIGIN] = "origin",   [DEST] = "dest",   [TYPE] = "typecode",       [HEX] = "hex",
+        [LAT] = "lat",         [LON] = "lon",     [DISTANCE] = "distanceKm", [ALT] = "altBaro",
+        [GS] = "gs",           [TRACK] = "track", [REG] = "registration",    [AIRLINE] = "airlineIcao"
+    };
+    int field = 0;
     while (field < (int)(sizeof keys / sizeof keys[0]) && !app_text_equal(keys[field], key)) {
         field++;
     }
     batch_t *b = &batch_state;
     if (field == GROUND) {
         b->ground = kind == 't' ? 1 : kind == 'f' ? 0 : -1;
+    } else if (field == AGE) {
+        b->age_s = kind == 'n' ? observation_age(value) : -1;
     } else if (field == ESTIMATE) {
         b->flight.estimated = kind == 't';
     } else if (field == DISTANCE) {
@@ -400,6 +414,7 @@ static void stream_value(int depth, char kind, const char *value)
             if (b->reading_row) {
                 b->lat = b->lon = INT32_MAX;
                 b->ground = -1;
+                b->age_s = 0;
                 b->flight = (flight_t){ .distance_km = -1 };
                 b->detail = (flight_detail_t){ .altitude = UNKNOWN_METRIC,
                                                .speed = UNKNOWN_METRIC,
@@ -422,7 +437,7 @@ const traffic_t *traffic_finish(void)
 {
     batch_t *b = &batch_state;
     if (!stream_finish() || b->broken || !b->saw_array || b->now < HOST_CLOCK_MIN * 1000 ||
-        b->now > HOST_CLOCK_MAX * 1000 || b->rows > b->total) {
+        b->now > HOST_CLOCK_MAX * 1000 || b->rows > b->total || (b->rows && !b->saw_valid_row)) {
         return NULL;
     }
     pending.at = b->now / 1000;

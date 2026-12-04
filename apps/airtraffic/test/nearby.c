@@ -57,6 +57,7 @@ int main(void)
     assert(!traffic_detail(9, tracks->at) && traffic_detail(10, tracks->at));
     assert(traffic_detail(17, tracks->at) && !traffic_detail(18, tracks->at));
     standin_reset();
+    standin_handlers.on_draw = app_on_draw;
     standin_set("place", "Saint Petersburg");
     standin_set("lat", "59.9343");
     standin_set("lon", "30.3351");
@@ -65,6 +66,17 @@ int main(void)
     assert(cache.header.count == 3 && cache.header.status == 200);
     assert(flight_decode(cache.flights[0], map.m_per_px).distance_km == 32);
     assert(flight_decode(cache.flights[2], map.m_per_px).distance_km == -1);
+    const char broken_rows[] = "{\"now\":1796317197560,\"total\":1,\"ac\":[false]}";
+    int64_t    last_update = cache.header.at;
+    app_on_data(0, (const uint8_t *)broken_rows, sizeof broken_rows - 1, HOST_DATA_FIRST | HOST_DATA_LAST,
+                200);
+    assert(cache.header.status == HOST_FAILED_NO_ANSWER && cache.header.at == last_update);
+    assert(cache.header.count == 3 && flight_decode(cache.flights[0], map.m_per_px).distance_km == 32);
+    standin_draw();
+    assert(strstr(standin()->draw_text, app_string(STR_FAILED)));
+    assert(strstr(standin()->draw_text, "ABC12"));
+    app_on_load();
+    assert(cache.header.count == 3 && cache.header.at == last_update);
     /* A partially received replacement must never change the aircraft on screen. */
     packed_flight_t first = cache.flights[0];
     const char      partial[] = SNAPSHOT ESTIMATED ",";

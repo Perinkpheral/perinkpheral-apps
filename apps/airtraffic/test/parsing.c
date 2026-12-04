@@ -45,8 +45,30 @@ int main(void)
     assert(flights && flights->count == 1 && flights->limited);
     flights = parse(HEADER "1,\"ac\":[]}");
     assert(flights && !flights->count && flights->limited);
-    flights = parse(HEADER "1,\"ac\":[false]}");
-    assert(flights && !flights->count && !flights->limited);
+    assert(!parse(HEADER "1,\"ac\":[false]}"));
+    assert(!parse(HEADER "3,\"ac\":[null,[],{\"lat\":5,\"lon\":null,\"onGround\":false}]}"));
+
+    const char ages[] = HEADER
+        "3,\"ac\":["
+        "{\"ageS\":3601,\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"OLD\",\"est\":true},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"LIMIT\",\"ageS\":3600},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"FRESH\",\"ageS\":3599}]}";
+    flights = parse(ages);
+    assert(flights && flights->count == 2 && !flights->limited);
+    flight_callsign(flights->flights[0], callsign);
+    assert(!strcmp(callsign, "LIMIT"));
+    flight_callsign(flights->flights[1], callsign);
+    assert(!strcmp(callsign, "FRESH"));
+
+    const char *filtered[] = { HEADER "1,\"ac\":[{\"lat\":0,\"lon\":0,\"onGround\":false,\"ageS\":25694}]}",
+                               HEADER "1,\"ac\":[{\"lat\":0,\"lon\":0,\"onGround\":true}]}",
+                               HEADER "2,\"ac\":[null,{\"lat\":40,\"lon\":0,\"onGround\":false}]}" };
+    for (size_t i = 0; i < sizeof filtered / sizeof filtered[0]; i++) {
+        flights = parse(filtered[i]);
+        assert(flights && !flights->count && !flights->limited);
+    }
+    assert(!parse(HEADER "2,\"ac\":[{\"lat\":0,\"lon\":0,\"onGround\":false,\"ageS\":-1},"
+                         "{\"ageS\":\"bad\",\"lat\":0,\"lon\":0,\"onGround\":false}]}"));
 
     assert(!parse(HEADER "0,\"ac\":[null]}"));
     assert(!parse(HEADER "1,\"ac\":[" GOOD ",]}"));

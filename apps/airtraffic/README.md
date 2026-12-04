@@ -36,10 +36,15 @@ AirTraffic uses no GPS, device identifier, analytics or API key.
 [Photon](https://photon.komoot.io/) · [map.flights privacy](https://map.flights/privacy)
 
 The search radius covers the corners of the map. The provider returns up to
-500 aircraft, nearest first. The frame filters them to the visible rectangle.
-The frame skips malformed aircraft records. A shorter list is accepted and
-marked as partial when the source reports more aircraft. An interrupted or
-malformed document leaves the last complete map on screen.
+500 aircraft, nearest first. The frame keeps airborne aircraft in the visible
+rectangle. It drops positions whose last real observation was more than one
+hour old when the source produced the reply (`ageS > 3600`), including
+estimated positions. If the source omits `ageS`, the frame uses the position.
+Malformed rows are skipped. If every returned row is malformed, the frame
+keeps its previous map and shows "Update failed". A valid empty list or a
+list containing only filtered aircraft clears the markers. A shorter list
+is marked as partial when the source reports more aircraft. An interrupted
+or malformed document leaves the last complete map on screen.
 
 If a snapshot write fails, the map keeps updating in memory and shows
 "Storage write failed". Reopening the app restores the last complete snapshot
