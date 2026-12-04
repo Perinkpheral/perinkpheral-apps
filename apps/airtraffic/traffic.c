@@ -8,9 +8,10 @@
 
 static traffic_t  pending;
 static host_map_t viewport;
-/* Keep detail rows around the current list position plus the open aircraft.
+/* Keep detail rows around the current list position plus the open aircraft: one list
+ * screen back and five ahead, so that a card opens complete without a request.
  * The map still retains all 500. Publication swaps banks only on a valid reply. */
-enum { PREFETCH_ROWS = 2, DETAIL_ROWS = LIST_ROWS + 2 * PREFETCH_ROWS };
+enum { PREFETCH_ROWS = LIST_ROWS, DETAIL_ROWS = 6 * LIST_ROWS };
 enum { MAX_OBSERVATION_AGE_S = 3600 };
 typedef struct {
     int             first, count, pinned;

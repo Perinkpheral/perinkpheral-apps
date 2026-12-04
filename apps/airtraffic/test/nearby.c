@@ -54,8 +54,10 @@ int main(void)
     tracks = traffic_finish();
     assert(tracks && tracks->count == 100);
     traffic_publish();
-    assert(!traffic_detail(9, tracks->at) && traffic_detail(10, tracks->at));
-    assert(traffic_detail(17, tracks->at) && !traffic_detail(18, tracks->at));
+    assert(!traffic_detail(12 - PREFETCH_ROWS - 1, tracks->at) &&
+           traffic_detail(12 - PREFETCH_ROWS, tracks->at));
+    int beyond = 12 - PREFETCH_ROWS + DETAIL_ROWS;
+    assert(traffic_detail(beyond - 1, tracks->at) && !traffic_detail(beyond, tracks->at));
     standin_reset();
     standin_handlers.on_load = app_on_load;
     standin_handlers.on_focus = app_on_focus;

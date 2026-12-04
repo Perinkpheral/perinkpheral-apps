@@ -3,7 +3,8 @@
 #include <stdbool.h>
 #include "host_api.h"
 
-enum { CALLSIGN_MAX = 8, FLIGHTS_MAX = 500, MAP_W = 400, MAP_H = 260, LIST_ROWS = 4 };
+/* The map leaves a strip of the 260 px surface below it for the data credit. */
+enum { CALLSIGN_MAX = 8, FLIGHTS_MAX = 500, MAP_W = 400, MAP_H = 244, LIST_ROWS = 4 };
 typedef struct {
     int  x, y, distance_km;
     bool estimated;

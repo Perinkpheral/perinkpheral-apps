@@ -52,7 +52,9 @@ names are requested only for a list that was left open.
 An unreadable store is checked again before saving; it is never overwritten
 while unreadable. A failed save is logged, and reopening restores the last
 complete snapshot. Two alternating files protect that snapshot during a write.
-Opening a snapshot older than the refresh interval requests an immediate update.
+Opening the application requests a sample at once. Each sample keeps the details of
+24 aircraft around the list position in memory, so a card opens complete.
+The credit line stands below the map on a 16 px paper strip.
 Airport and model names are cached on the frame. Changing the city or scale
 starts a new view. A successful empty response clears the markers.
 The firmware handles rate limiting and Retry-After.

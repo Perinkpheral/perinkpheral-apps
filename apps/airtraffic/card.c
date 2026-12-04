@@ -9,7 +9,7 @@
 
 enum { AIRPORT_EN = 1, AIRPORT_RU, MODEL }; /* Poll order in manifest.json. */
 enum { NAME_COUNT = LIST_ROWS * 2, NAME_CACHE_VERSION = 2 };
-enum { ROUTE_TOP = 55 };
+enum { HEADING_BASELINE = 40, ROUTE_TOP = 55 };
 typedef struct {
     uint8_t kind;
     char    code[5], iata[4], name[64];
@@ -220,7 +220,10 @@ void route_draw(const route_t *info, int left, int top, int width)
  * side bearings. A negative left edge measures the line without drawing it. */
 static int layout_heading(const char *title, int font, int left)
 {
-    int x = 0, top = 40 - gfx_font_ascent(font), spacing = gfx_font_cap_height(font) / 8;
+    /* A long title takes a smaller font; its capitals stay centred on the large font's line. */
+    int centre = HEADING_BASELINE - gfx_font_cap_height(HOST_FONT_LARGE) / 2;
+    int top = centre + gfx_font_cap_height(font) / 2 - gfx_font_ascent(font);
+    int x = 0, spacing = gfx_font_cap_height(font) / 8;
     while (*title) {
         int n = 1;
         while (((unsigned char)title[n] & 0xc0) == 0x80) {
@@ -263,46 +266,49 @@ static void draw_metrics(const flight_card_t *card, int footer_y)
     int              mid = (route_bottom + footer_y - (ROW_COUNT - 1) * pitch) / 2;
     const int        small_offset = gfx_font_cap_height(small) / 2 - gfx_font_ascent(small);
     const int        width = gfx_width();
-    int              left = width / 6;
     const int        unit_gap = 4;
-    const int   numeric_width = app_text_width(font, "000") + unit_gap + app_text_width(small, speed_unit);
-    int         field_left = width - left - numeric_width;
+    const int numeric_width = app_text_width(font, "000") + unit_gap + app_text_width(small, speed_unit);
+    /* The label column keeps its width; the block is centred on what the rows hold now. */
+    const int   label_column = width - 2 * (width / 6) - numeric_width;
     const char *model = display_name(lookup_name(MODEL, card->info.type), card->info.type);
-    int         model_width = app_text_width(font, model);
-    if (model_width > numeric_width) {
-        int longest_label = 0;
-        for (int i = 0; i < ROW_COUNT; i++) {
-            int w = app_text_width(small, app_string(labels[i]));
-            if (w > longest_label) {
-                longest_label = w;
-            }
-        }
-        if (model_width <= width - 2 * HOST_UI_MARGIN - longest_label - 18) {
-            left -= (model_width - numeric_width) / 2;
-            if (left < HOST_UI_MARGIN) {
-                left = HOST_UI_MARGIN;
-            }
-            field_left = width - left - model_width;
-        } else {
-            model = card->info.type;
-        }
+    if (app_text_width(font, model) > width - 2 * HOST_UI_MARGIN - label_column) {
+        model = card->info.type[0] ? card->info.type : "-";
     }
-    for (int i = 0; i < ROW_COUNT; i++, mid += pitch) {
-        const char *label = app_string(labels[i]), *unit = units[i];
-        char        number[8]; /* Measurements fit in signed 16 bits. */
-        const char *value = "-";
+    char        numbers[TRACK_ROW + 1][8]; /* Measurements fit in signed 16 bits. */
+    const char *values[ROW_COUNT];
+    int         widest = 0;
+    for (int i = 0; i < ROW_COUNT; i++) {
+        values[i] = "-";
         if (i == AIRCRAFT_ROW) {
-            value = model;
+            values[i] = model;
         } else if (i == AIRLINE_ROW) {
-            value = card->info.airline[0] ? card->info.airline : "-";
+            values[i] = card->info.airline[0] ? card->info.airline : "-";
         } else if (card->ready && readings[i] != UNKNOWN_METRIC) {
             app_text_t text;
-            app_text_start(&text, number, sizeof number);
+            app_text_start(&text, numbers[i], sizeof numbers[i]);
             app_text_add_number(&text, readings[i]);
-            value = number;
+            values[i] = numbers[i];
         } else {
-            unit = "";
+            units[i] = "";
         }
+        host_text_ink_t ink = { 0 };
+        gfx_text_ink(font, values[i], app_text_length(values[i]), &ink);
+        int row_width = ink.end_x - ink.first_x;
+        if (units[i][0]) {
+            row_width += i == TRACK_ROW ? 1 + app_text_width(font, units[i])
+                                        : unit_gap + app_text_width(small, units[i]);
+        }
+        if (row_width > widest) {
+            widest = row_width;
+        }
+    }
+    int left = (width - label_column - widest) / 2;
+    if (left < HOST_UI_MARGIN) {
+        left = HOST_UI_MARGIN;
+    }
+    const int field_left = left + label_column;
+    for (int i = 0; i < ROW_COUNT; i++, mid += pitch) {
+        const char     *label = app_string(labels[i]), *value = values[i];
         host_text_ink_t ink = { 0 };
         int             n = app_text_length(value);
         gfx_text_ink(font, value, n, &ink);
@@ -310,11 +316,11 @@ static void draw_metrics(const flight_card_t *card, int footer_y)
         int  origin = field_left - ink.first_x;
         int  baseline = mid + cap / 2;
         int  number_y = baseline - gfx_font_ascent(font);
-        int  small_y = mid + small_offset;
-        row_label(left, field_left, mid, small_y, label);
+        row_label(left, field_left, mid, mid + small_offset, label);
         gfx_draw_text(origin, number_y, font, value, n);
-        app_draw_text(origin + ink.end_x + (degree ? 1 : unit_gap), degree ? number_y : small_y,
-                      degree ? font : small, unit);
+        /* A unit stands on the number's baseline. */
+        app_draw_text(origin + ink.end_x + (degree ? 1 : unit_gap),
+                      degree ? number_y : baseline - gfx_font_ascent(small), degree ? font : small, units[i]);
     }
 }
 

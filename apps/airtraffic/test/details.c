@@ -123,9 +123,11 @@ int main(void)
     for (int i = 0; i < 16; i++) {
         app_on_button(BTN_DOWN_PRESSED);
     }
+    /* As after a load from the snapshot: no details are held until the next answer. */
+    traffic_reset();
     app_on_button(BTN_OK_PRESSED);
     assert(scene.view == CARD_VIEW && !scene.card.ready);
-    /* The selected aircraft moved outside the requested window before the reply. */
+    /* The selected aircraft moved to another row before the reply. */
     nearby(now + 1, true);
     assert(scene.card.ready && !strcmp(scene.card.info.hex, "000010") && scene.selected == 3);
     assert(!strcmp(scene.card.info.registration, "TEST-16"));

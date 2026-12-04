@@ -10,7 +10,7 @@
 
 enum { MAP_VIEW, LIST_VIEW, CARD_VIEW };
 enum {
-    SNAPSHOT_VERSION = 4,
+    SNAPSHOT_VERSION = 5,
     FLIGHTS_PER_PAGE = 5,
     CROSSHAIR_RADIUS = 9,
     LAND_SHADE = 1,
@@ -38,7 +38,7 @@ APP_SESSION_FITS(scene_t);
 static snapshot_t  cache, staging;
 static scene_t     scene;
 static host_map_t  map;
-static int32_t     width, interval, bank;
+static int32_t     width, bank;
 static bool        on_screen, placed, readable, dirty, receiving, reach_ready;
 static bool        watching_card, confirming_card;
 static const char *query_radius;
@@ -177,7 +177,6 @@ static void settings(void)
                  (width <= DETAILED_MAP_MAX_KM ? HOST_MAP_RELIEF | HOST_MAP_RIVERS | HOST_MAP_LAKES : 0)
     };
     reach_ready = on_screen ? sync_radius() : app_setting_is("reach", query_radius);
-    interval = app_setting_seconds("every", 60);
     if (!placed || cache.header.lat != latitude || cache.header.lon != longitude ||
         cache.header.width != width) {
         cache.header = (snapshot_header_t){ .version = SNAPSHOT_VERSION,
@@ -304,8 +303,9 @@ void app_on_focus(void)
             scene.page = 0;
         }
     }
-    /* Restoring a card already requests a current sample in resume_card(). */
-    if (placed && scene.view != CARD_VIEW && (!cache.header.at || time_now() - cache.header.at > interval)) {
+    /* Restoring a card already requests a current sample in resume_card(). A snapshot carries
+     * no aircraft details: a sample is requested now, before a card is opened. */
+    if (placed && scene.view != CARD_VIEW) {
         poll_run(0);
     }
 }
@@ -449,7 +449,8 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             const char     *hex;
             packed_flight_t selected = selected_flight(&hex);
             watching_card = scene.view == CARD_VIEW;
-            traffic_watch(route_first(), selected, hex);
+            /* The map keeps the list position it returns to: details are kept around it. */
+            traffic_watch(scene.first, selected, hex);
             traffic_begin(&map, staging.flights);
             receiving = true;
         }
@@ -797,6 +798,12 @@ static void draw_map(void)
     rect(MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15);
     gfx_set_color(HOST_INK);
     gfx_draw_icon(MAP_W / 2 - 5, MAP_H / 2 - 5, HOST_ICON_HOME, 1);
+    /* The credit stands on paper below the map; markers at the map's edge do not reach into it. */
+    gfx_set_color(HOST_PAPER);
+    rect(0, MAP_H, MAP_W, gfx_height() - MAP_H);
+    gfx_set_color(HOST_INK);
+    app_draw_centered(MAP_W / 2, gfx_height() - gfx_font_height(SMALL) - 3, SMALL,
+                      app_string(STR_FLIGHT_CREDIT));
 }
 
 /* The map shows what was last received; network and age are not reported on it. */

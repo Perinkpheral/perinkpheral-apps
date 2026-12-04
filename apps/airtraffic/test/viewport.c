@@ -82,19 +82,24 @@ static void test_card_refresh(void)
 }
 
 /* Leave the final chunk for the caller so buttons can be pressed during the reply. */
-static void start_ten_flights(int64_t at, int shift, int base)
+static void start_flights(int64_t at, int shift, int base, int count)
 {
     char buf[128];
-    int  n = snprintf(buf, sizeof buf, "{\"now\":%lld,\"total\":10,\"ac\":[", (long long)at * 1000);
+    int  n = snprintf(buf, sizeof buf, "{\"now\":%lld,\"total\":%d,\"ac\":[", (long long)at * 1000, count);
     app_on_data(0, (const uint8_t *)buf, n, HOST_DATA_FIRST, 200);
-    for (int i = 0; i < 10; i++) {
-        int id = base + (shift + i) % 10;
+    for (int i = 0; i < count; i++) {
+        int id = base + (shift + i) % count;
         n = snprintf(buf, sizeof buf,
                      "%s{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"T%d\","
                      "\"hex\":\"%06x\"}",
                      i ? "," : "", id, (unsigned)id);
         app_on_data(0, (const uint8_t *)buf, n, 0, 200);
     }
+}
+
+static void start_ten_flights(int64_t at, int shift, int base)
+{
+    start_flights(at, shift, base, 10);
 }
 
 static void finish_ten_flights(void)
@@ -105,13 +110,15 @@ static void finish_ten_flights(void)
 static void test_open_during_refresh(bool ready, bool still_visible)
 {
     const int64_t now = 1796327377;
+    /* More aircraft than the detail rows kept: the last one is outside them from the first row. */
+    enum { COUNT = DETAIL_ROWS + 6 };
     open_equator(now);
-    start_ten_flights(now, 0, 0);
+    start_flights(now, 0, 0, COUNT);
     finish_ten_flights();
-    start_ten_flights(now + 1, 1, 0);
+    start_flights(now + 1, 1, 0, COUNT);
     app_on_button(BTN_DOWN_PRESSED);
     if (!ready) {
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < COUNT - 1; i++) {
             app_on_button(BTN_DOWN_PRESSED);
         }
     }
@@ -124,13 +131,15 @@ static void test_open_during_refresh(bool ready, bool still_visible)
     /* A card being confirmed keeps the place in the header. */
     assert(ready ? !strcmp(standin()->header_text[HOST_HEADER_LEFT], "Equator")
                  : strstr(standin()->draw_text, app_string(STR_LOADING)) != NULL);
-    start_ten_flights(now + 2, 1, still_visible ? 0 : 10);
+    start_flights(now + 2, 1, still_visible ? 0 : COUNT, COUNT);
     finish_ten_flights();
     standin_draw();
     assert(scene.card.missing == !still_visible && standin()->polls_run[0] == polls + 1);
     if (still_visible) {
-        assert(scene.card.ready && scene.selected == (ready ? 9 : 8));
-        assert(!strcmp(scene.card.info.hex, ready ? "000000" : "000009"));
+        char last[8];
+        snprintf(last, sizeof last, "%06x", (unsigned)(COUNT - 1));
+        assert(scene.card.ready && scene.selected == (ready ? COUNT - 1 : COUNT - 2));
+        assert(!strcmp(scene.card.info.hex, ready ? "000000" : last));
     } else {
         assert(strstr(ready ? standin()->header_text[HOST_HEADER_LEFT] : standin()->draw_text,
                       app_string(STR_GONE)));
@@ -273,7 +282,8 @@ static void test_focus_refresh(void)
             int polls = standin()->polls_run[0];
             standin_load();
             standin_focus();
-            assert(standin()->polls_run[0] == polls + extra);
+            /* Every opening requests a sample: the snapshot carries no aircraft details. */
+            assert(standin()->polls_run[0] == polls + 1);
             standin_leave();
             assert(standin()->file_writes == writes);
         }
@@ -301,17 +311,17 @@ int main(void)
      * inside the API radius but north of the viewport must stay off the list. */
     const char corners[] =
         "{\"now\":1796327377000,\"total\":5,\"ac\":["
-        "{\"lat\":2.25,\"lon\":3.5,\"callsign\":\"NE123456\",\"onGround\":false,\"distanceKm\":463},"
-        "{\"lat\":2.25,\"lon\":-3.5,\"callsign\":\"NW\",\"onGround\":false},"
-        "{\"lat\":-2.25,\"lon\":3.5,\"callsign\":\"SE\",\"onGround\":false},"
-        "{\"lat\":-2.25,\"lon\":-3.5,\"callsign\":\"SW\",\"onGround\":false},"
+        "{\"lat\":2.15,\"lon\":3.5,\"callsign\":\"NE123456\",\"onGround\":false,\"distanceKm\":463},"
+        "{\"lat\":2.15,\"lon\":-3.5,\"callsign\":\"NW\",\"onGround\":false},"
+        "{\"lat\":-2.15,\"lon\":3.5,\"callsign\":\"SE\",\"onGround\":false},"
+        "{\"lat\":-2.15,\"lon\":-3.5,\"callsign\":\"SW\",\"onGround\":false},"
         "{\"lat\":3,\"lon\":0,\"callsign\":\"OUT\",\"onGround\":false}]}";
     answer(corners);
     assert(cache.header.count == 4 && cache.header.status == 200);
     for (int i = 0; i < 4; i++) {
         flight_t f = flight_decode(cache.flights[i], map.m_per_px);
         assert(i % 2 ? f.x < 10 : f.x > 390);
-        assert(i < 2 ? f.y < 10 : f.y > 250);
+        assert(i < 2 ? f.y < 10 : f.y > MAP_H - 10);
     }
     const flight_t first = flight_decode(cache.flights[0], map.m_per_px);
     assert(!strcmp(first.callsign, "NE123456") && first.distance_km == 463);
