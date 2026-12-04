@@ -3,7 +3,7 @@
   "title": "AirTraffic",
   "author": "Perinkpheral",
   "description": "Aircraft on a map around a chosen place",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "firmware": "0.3.0",
   "abi": 3,
   "writes_files": true,
@@ -14,8 +14,7 @@
       "title": "Location",
       "latitude": "lat",
       "longitude": "lon",
-      "required": true,
-      "help": "Photon searches for cities. The frame sends the selected coordinates to map.flights."
+      "required": true
     },
     {
       "key": "lat",
