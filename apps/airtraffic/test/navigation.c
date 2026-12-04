@@ -40,7 +40,7 @@ int main(void)
         test_frame("Equator");
         test_text("NEAR\n");
         standin_press(BTN_BACK);
-        /* BACK keeps the selected flight highlighted on the map. */
+        /* The map labels the nearest aircraft, whatever the list had selected. */
         test_frame("Equator");
         test_text("TEST123\n");
         standin_press(BTN_OK);

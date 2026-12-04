@@ -35,7 +35,7 @@ static void test_map_and_list_restore(void *context)
         standin_press(BTN_BACK);
         standin_press(BTN_BACK);
         test_frame("Equator");
-        test_text("F12\n");
+        test_text("F00\n");
     }
     standin()->marks[0] = test_frame("Equator");
     standin_leave();

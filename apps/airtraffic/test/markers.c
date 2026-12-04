@@ -22,7 +22,7 @@ int main(void)
     test_text("THREE\n");
     assert(!strstr(standin()->draw_text, "more"));
 
-    /* A group counts all flights and surfaces the one selected in the list. */
+    /* A group counts all flights and names its nearest, whatever the list has selected. */
     test_flights(2, 30);
     test_frame("Equator");
     test_text("28 more\n");
@@ -32,8 +32,9 @@ int main(void)
     }
     standin_press(BTN_BACK);
     test_frame("Equator");
-    test_text("F12\n");
+    test_text("F00\n");
     test_text("28 more\n");
+    assert(!strstr(standin()->draw_text, "F12"));
     test_credit();
     test_sample(3, 2,
                 "{\"lat\":0.5,\"lon\":0.5,\"onGround\":false},"

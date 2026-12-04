@@ -11,7 +11,10 @@
 enum { MAP_VIEW, LIST_VIEW, CARD_VIEW };
 enum {
     SNAPSHOT_VERSION = 5,
-    FLIGHTS_PER_PAGE = 5,
+    /* Labels the map can hold at once; the nearest aircraft come first. */
+    MAP_LABELS_MAX = 32,
+    /* A label stands beside its marker, shifted up or down by this much at most. */
+    LABEL_SHIFT_MAX = 24,
     CROSSHAIR_RADIUS = 9,
     LAND_SHADE = 1,
     DETAILED_MAP_MAX_KM = 400,
@@ -29,7 +32,7 @@ typedef struct {
     packed_flight_t   flights[FLIGHTS_MAX];
 } snapshot_t;
 typedef struct {
-    int32_t       lat, lon, width, page, view, selected, first;
+    int32_t       lat, lon, width, view, selected, first;
     flight_card_t card;
 } scene_t;
 _Static_assert(sizeof(snapshot_t) <= 4096, "one flash block per snapshot");
@@ -189,11 +192,6 @@ static void settings(void)
     }
 }
 
-static int32_t page_count(void)
-{
-    return cache.header.count ? (cache.header.count + FLIGHTS_PER_PAGE - 1) / FLIGHTS_PER_PAGE : 1;
-}
-
 static void fit_selection(void)
 {
     int last = cache.header.count ? cache.header.count - 1 : 0;
@@ -294,9 +292,6 @@ void app_on_focus(void)
         fit_selection();
         if (scene.view == LIST_VIEW) {
             prepare_list();
-        }
-        if (scene.page < 0 || scene.page >= page_count()) {
-            scene.page = 0;
         }
     }
     /* Restoring a card already requests a current sample in resume_card(). A snapshot carries
@@ -477,9 +472,6 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             if (scene.view == LIST_VIEW || (on_screen && scene.view == MAP_VIEW)) {
                 prepare_list();
             }
-            if (scene.page >= page_count()) {
-                scene.page = 0;
-            }
             status = 200;
         }
     } else if (!(flags & (HOST_DATA_FAILED | HOST_DATA_LAST))) {
@@ -531,9 +523,6 @@ void app_on_back(void)
         screen_leave();
         return;
     }
-    if (scene.view == LIST_VIEW) {
-        scene.page = scene.selected / FLIGHTS_PER_PAGE;
-    }
     scene.view--;
     if (scene.view == LIST_VIEW) {
         prepare_list();
@@ -570,20 +559,15 @@ static bool overlaps(box_t a, box_t b)
 }
 
 /* An actual aircraft anchors each marker. Group before paging so the count
- * includes every nearby aircraft on the map, including those on other pages. */
+ * includes every nearby aircraft. Flights arrive nearest first, so the markers
+ * are in that order too and a group names its two nearest aircraft. */
 typedef struct {
     int16_t x, y, count, names[2];
 } marker_t;
 
 static int name_rank(int index)
 {
-    if (index < 0) {
-        return 2 * FLIGHTS_MAX;
-    }
-    if (index / FLIGHTS_PER_PAGE != scene.page) {
-        return FLIGHTS_MAX + index;
-    }
-    return index == scene.selected ? -1 : index;
+    return index < 0 ? FLIGHTS_MAX : index;
 }
 
 static void group_flight(marker_t *markers, int *count, int x, int y, int index)
@@ -647,10 +631,11 @@ static int label_lines(const marker_t *m, char lines[3][48])
 typedef struct {
     const marker_t *markers;
     int             count, used;
-    box_t           occupied[1 + FLIGHTS_PER_PAGE];
+    box_t           occupied[1 + MAP_LABELS_MAX];
 } label_space_t;
 
-static bool badge_fits(box_t badge, const label_space_t *space, bool avoid_others)
+/* A label covers no other label, no marker and not the home icon. */
+static bool badge_fits(box_t badge, const label_space_t *space)
 {
     if (badge.x < 1 || badge.x + badge.w >= MAP_W || badge.y < 1 || badge.y + badge.h >= MAP_H) {
         return false;
@@ -660,34 +645,27 @@ static bool badge_fits(box_t badge, const label_space_t *space, bool avoid_other
             return false;
         }
     }
+    const int r = CROSSHAIR_RADIUS;
     for (int i = 0; i < space->count; i++) {
         const marker_t *m = &space->markers[i];
-        bool            active = m->names[0] / FLIGHTS_PER_PAGE == scene.page;
-        if (active || avoid_others) {
-            int r = CROSSHAIR_RADIUS;
-            if (overlaps(badge, (box_t){ m->x - r, m->y - r, 2 * r + 1, 2 * r + 1 })) {
-                return false;
-            }
+        if (overlaps(badge, (box_t){ m->x - r, m->y - r, 2 * r + 1, 2 * r + 1 })) {
+            return false;
         }
     }
     return true;
 }
 
+/* Beside the crosshair, right or left, as near its height as the neighbours allow. An empty
+ * box: the label does not fit and the marker stays without one. */
 static box_t place_badge(const marker_t *m, int w, int h, const label_space_t *space)
 {
-    int near[] = { m->x + CROSSHAIR_RADIUS + 3, m->x - CROSSHAIR_RADIUS - 3 - w };
-    int edge[] = { MAP_W - 1 - w, 1 };
-    /* Try next to the crosshair first. The outer margins provide room for
-     * stacked labels when other markers occupy both nearby columns. */
-    for (int pass = 0; pass < 4; pass++) {
-        const int *columns = pass % 2 ? edge : near;
-        for (int step = 0; step < 2 * MAP_H; step++) {
-            int dy = (step + 1) / 2 * (step % 2 ? -1 : 1);
-            for (int side = 0; side < 2; side++) {
-                box_t b = { columns[side], m->y - h / 2 + dy, w, h };
-                if (badge_fits(b, space, pass < 2)) {
-                    return b;
-                }
+    int columns[] = { m->x + CROSSHAIR_RADIUS + 3, m->x - CROSSHAIR_RADIUS - 3 - w };
+    for (int step = 0; step <= 2 * LABEL_SHIFT_MAX; step++) {
+        int dy = (step + 1) / 2 * (step % 2 ? -1 : 1);
+        for (int side = 0; side < 2; side++) {
+            box_t b = { columns[side], m->y - h / 2 + dy, w, h };
+            if (badge_fits(b, space)) {
+                return b;
             }
         }
     }
@@ -743,42 +721,32 @@ static __attribute__((noinline)) void draw_labels(void)
         group_flight(markers, &count, p.x, p.y, i);
     }
 
-    label_space_t   space = { .markers = markers,
-                              .count = count,
-                              .used = 1,
-                              .occupied = { { MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15 } } };
-    const marker_t *highlighted[FLIGHTS_PER_PAGE];
-    badge_t         badges[FLIGHTS_PER_PAGE];
-    int             shown = 0;
-    for (int i = 0; i < count; i++) {
+    label_space_t space = { .markers = markers,
+                            .count = count,
+                            .used = 1,
+                            .occupied = { { MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15 } } };
+    /* Nearest first, as many labels as fit. Leaders go behind the crosshairs and the text. */
+    int16_t labelled[MAP_LABELS_MAX];
+    badge_t badge;
+    int     shown = 0;
+    for (int i = 0; i < count && shown < MAP_LABELS_MAX; i++) {
         const marker_t *m = &markers[i];
-        bool            active = m->names[0] / FLIGHTS_PER_PAGE == scene.page;
-        if (active) {
-            highlighted[shown++] = m;
-        } else {
-            /* Every aircraft has the same marker; only the labels belong to a page. */
-            crosshair(m->x, m->y);
-        }
-    }
-    /* Draw all leaders behind the crosshairs and text. */
-    for (int i = 0; i < shown; i++) {
-        const marker_t *m = highlighted[i];
-        box_t           b = layout_badge(m, &badges[i], &space);
-        badges[i].box = b;
+        box_t           b = layout_badge(m, &badge, &space);
         if (b.w) {
+            labelled[shown++] = (int16_t)i;
             space.occupied[space.used++] = b;
-            int end = b.x > m->x ? b.x : b.x + b.w;
-            if (b.y + b.h / 2 != m->y || end < m->x - CROSSHAIR_RADIUS - 3 ||
-                end > m->x + CROSSHAIR_RADIUS + 3) {
-                gfx_draw_line(m->x, m->y, end, b.y + b.h / 2);
+            if (b.y + b.h / 2 != m->y) {
+                gfx_draw_line(m->x, m->y, b.x > m->x ? b.x : b.x + b.w, b.y + b.h / 2);
             }
         }
     }
+    for (int i = 0; i < count; i++) {
+        crosshair(markers[i].x, markers[i].y);
+    }
     for (int i = 0; i < shown; i++) {
-        crosshair(highlighted[i]->x, highlighted[i]->y);
-        if (badges[i].box.w) {
-            draw_badge(&badges[i]);
-        }
+        badge.rows = label_lines(&markers[labelled[i]], badge.lines);
+        badge.box = space.occupied[1 + i];
+        draw_badge(&badge);
     }
 }
 

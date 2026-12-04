@@ -23,7 +23,7 @@ static void test_scrolled_answers(bool return_to_map)
     for (int tick = 2; tick <= 5; tick++) {
         test_flights(tick, 30);
         test_frame("Equator");
-        test_text("F12\n");
+        test_text(return_to_map ? "F00\n" : "F12\n");
         test_credit();
         if (standin()->polls_run[SAMPLE_POLL] != samples) {
             fprintf(stderr, "%s after scrolling to F12: answer %d requested another sample (%d -> %d)\n",
