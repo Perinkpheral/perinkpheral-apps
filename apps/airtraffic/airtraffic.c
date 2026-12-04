@@ -249,11 +249,6 @@ static const route_t *list_route(int row)
     return index >= 0 && index < cache.route_count ? &cache.routes[index] : NULL;
 }
 
-static int route_first(void)
-{
-    return scene.view == MAP_VIEW ? 0 : scene.first;
-}
-
 static void remember_routes(int first)
 {
     int count = 0;
@@ -271,8 +266,9 @@ static void remember_routes(int first)
 static void prepare_list(void)
 {
     const route_t *rows[LIST_ROWS];
-    int            first = route_first();
-    int            count = cache.header.count - first;
+    /* On the map too: the rows the list opens at, which the kept details surround. */
+    int first = scene.first;
+    int count = cache.header.count - first;
     if (count > LIST_ROWS) {
         count = LIST_ROWS;
     }
@@ -474,12 +470,8 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             cache.header.count = next->count;
             cache.header.at = next->at;
             fit_selection();
-            remember_routes(route_first());
+            remember_routes(scene.first);
             receiving = false;
-            if (!on_screen && scene.view == LIST_VIEW) {
-                /* The selection followed its aircraft to another row: the list must reopen there. */
-                app_session_save(&scene, sizeof scene);
-            }
             /* Off the screen names are requested only for a list that was left open:
              * the map shows none, and its first rows can wait for the screen. */
             if (scene.view == LIST_VIEW || (on_screen && scene.view == MAP_VIEW)) {
@@ -805,8 +797,7 @@ static void draw_map(void)
     gfx_set_color(HOST_PAPER);
     rect(0, MAP_H, MAP_W, gfx_height() - MAP_H);
     gfx_set_color(HOST_INK);
-    app_draw_centered(MAP_W / 2, gfx_height() - gfx_font_height(SMALL) - 3, SMALL,
-                      app_string(STR_FLIGHT_CREDIT));
+    credit_draw();
 }
 
 /* The map shows what was last received; network and age are not reported on it. */
@@ -829,9 +820,9 @@ static void draw_notice(bool list)
 
 static void draw_list(void)
 {
-    const int height = gfx_height(), width = gfx_width();
+    const int width = gfx_width();
     const int top = gfx_font_height(SMALL) > HOST_UI_MARGIN ? gfx_font_height(SMALL) + 2 : HOST_UI_MARGIN + 2;
-    const int footer = height - gfx_font_height(SMALL) - 3;
+    const int footer = MAP_H;
     const int pitch = (footer - top) / LIST_ROWS, count = cache.header.count;
     const int right = width - (count > LIST_ROWS ? 12 : 0);
     for (int row = scene.first; row < scene.first + LIST_ROWS && row < count; row++) {
@@ -874,7 +865,7 @@ static void draw_list(void)
         rect(width - 7, top + 4, 1, track);
         rect(width - 9, top + 4 + offset, 5, thumb);
     }
-    app_draw_centered(width / 2, footer, SMALL, app_string(STR_FLIGHT_CREDIT));
+    credit_draw();
 }
 
 void app_on_draw(void)

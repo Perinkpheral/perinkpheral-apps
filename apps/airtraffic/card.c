@@ -324,10 +324,18 @@ static void draw_metrics(const flight_card_t *card, int footer_y)
     }
 }
 
+/* The data credit of every screen: its capitals are centred in the strip below MAP_H. */
+void credit_draw(void)
+{
+    const int font = HOST_FONT_SMALL;
+    int       baseline = MAP_H + (gfx_height() - MAP_H + gfx_font_cap_height(font)) / 2;
+    app_draw_centered(gfx_width() / 2, baseline - gfx_font_ascent(font), font, app_string(STR_FLIGHT_CREDIT));
+}
+
 /* Keep the detail layout out of the map renderer's compiled handler in the device arena. */
 __attribute__((noinline)) void card_draw(const flight_card_t *card, int pending_message)
 {
-    const int              margin = HOST_UI_MARGIN, width = gfx_width() - 2 * margin, height = gfx_height();
+    const int              margin = HOST_UI_MARGIN, width = gfx_width() - 2 * margin;
     const flight_detail_t *info = &card->info;
     char                   title[48];
     app_text_t             text;
@@ -353,7 +361,6 @@ __attribute__((noinline)) void card_draw(const flight_card_t *card, int pending_
     } else {
         app_draw_centered(gfx_width() / 2, ROUTE_TOP, HOST_FONT_SMALL, app_string(pending_message));
     }
-    int footer_y = height - gfx_font_height(HOST_FONT_SMALL) - 3;
-    draw_metrics(card, footer_y);
-    app_draw_centered(gfx_width() / 2, footer_y, HOST_FONT_SMALL, app_string(STR_FLIGHT_CREDIT));
+    draw_metrics(card, MAP_H);
+    credit_draw();
 }

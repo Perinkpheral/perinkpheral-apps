@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include "host_api.h"
 
-/* The map leaves a strip of the 260 px surface below it for the data credit. */
+/* The content of every screen ends at MAP_H: the strip below it holds the data credit. */
 enum { CALLSIGN_MAX = 8, FLIGHTS_MAX = 500, MAP_W = 400, MAP_H = 244, LIST_ROWS = 4 };
 typedef struct {
     int  x, y, distance_km;
