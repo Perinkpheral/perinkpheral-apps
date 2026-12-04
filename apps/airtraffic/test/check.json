@@ -1,0 +1,43 @@
+{
+  "at": 1773480000,
+  "tz": "Europe/Moscow",
+  "store": {
+    "place": "Saint Petersburg",
+    "lat": "59.9387",
+    "lon": "30.3162",
+    "every": "1 min"
+  },
+  "mocks": {
+    "https://map.flights/api/v1/near/59.9387/30.3162/478?limit=500": {
+      "body": "{\"now\":1773480000000,\"total\":2,\"ac\":[{\"lat\":60.08,\"lon\":30.22,\"onGround\":false,\"callsign\":\"DEMO51\",\"est\":true,\"distanceKm\":16.6,\"typecode\":\"A319\"},{\"lat\":59.72,\"lon\":30.94,\"onGround\":false,\"callsign\":\"DEMO52\",\"est\":true,\"distanceKm\":42.5,\"origin\":\"USSS\",\"dest\":\"ULLI\"}]}"
+    },
+    "https://map.flights/api/v1/near/59.9387/30.3162/120?limit=500": {
+      "body": "{\"now\":1773480000000,\"total\":2,\"ac\":[{\"lat\":60.08,\"lon\":30.22,\"onGround\":false,\"callsign\":\"DEMO51\",\"est\":true,\"distanceKm\":16.6,\"typecode\":\"A319\"},{\"lat\":59.72,\"lon\":30.94,\"onGround\":false,\"callsign\":\"DEMO52\",\"est\":true,\"distanceKm\":42.5,\"origin\":\"USSS\",\"dest\":\"ULLI\"}]}"
+    },
+    "https://map.flights/api/v1/airports/USSS/card?lang=en": {
+      "body": "{\"airport\":{\"icao\":\"USSS\",\"iata\":\"SVX\"},\"city\":{\"name\":\"Yekaterinburg\"}}"
+    },
+    "https://map.flights/api/v1/airports/USSS/card?lang=ru": {
+      "body": "{\"airport\":{\"icao\":\"USSS\",\"iata\":\"SVX\"},\"city\":{\"name\":\"Екатеринбург\"}}"
+    },
+    "https://map.flights/api/v1/airports/ULLI/card?lang=en": {
+      "body": "{\"airport\":{\"icao\":\"ULLI\",\"iata\":\"LED\"},\"city\":{\"name\":\"Saint Petersburg\"}}"
+    },
+    "https://map.flights/api/v1/airports/ULLI/card?lang=ru": {
+      "body": "{\"airport\":{\"icao\":\"ULLI\",\"iata\":\"LED\"},\"city\":{\"name\":\"Санкт-Петербург\"}}"
+    },
+    "https://map.flights/api/v1/aircraft/types/A319/facts": {
+      "body": "{\"typecode\":\"A319\",\"type\":{\"name\":\"Airbus A319\"}}"
+    }
+  },
+  "valid_responses": {
+    "https://map.flights/api/v1/near/59.9387/30.3162/478?limit=500": [
+      "{\"now\":1773480000000,\"total\":2,\"ac\":[{\"lat\":60.08,\"lon\":30.22,\"onGround\":false,\"callsign\":null,\"est\":true,\"distanceKm\":16.6,\"typecode\":\"A319\"},{\"lat\":59.72,\"lon\":30.94,\"onGround\":false,\"callsign\":\"DEMO52\",\"est\":true,\"distanceKm\":42.5,\"origin\":\"USSS\",\"dest\":\"ULLI\"}]}",
+      "{\"now\":1773480000000,\"total\":2,\"ac\":[{\"lat\":60.08,\"lon\":30.22,\"onGround\":false,\"callsign\":\"DEMO51\",\"est\":null,\"distanceKm\":16.6,\"typecode\":\"A319\"},{\"lat\":59.72,\"lon\":30.94,\"onGround\":false,\"callsign\":\"DEMO52\",\"est\":true,\"distanceKm\":42.5,\"origin\":\"USSS\",\"dest\":\"ULLI\"}]}",
+      "{\"now\":1773480000000,\"total\":2,\"ac\":[{\"lat\":60.08,\"lon\":30.22,\"onGround\":false,\"callsign\":\"DEMO51\",\"est\":true,\"distanceKm\":null,\"typecode\":\"A319\"},{\"lat\":59.72,\"lon\":30.94,\"onGround\":false,\"callsign\":\"DEMO52\",\"est\":true,\"distanceKm\":42.5,\"origin\":\"USSS\",\"dest\":\"ULLI\"}]}"
+    ]
+  },
+  "valid_responses_reason": "A missing callsign, estimate flag or distance does not prevent plotting a flight with valid coordinates. The list omits an absent or null distance.",
+  "failure_text": ["Storage write failed"],
+  "request_presses": "D"
+}

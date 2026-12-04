@@ -1,0 +1,962 @@
+// SPDX-License-Identifier: MIT
+#include <stddef.h>
+#include "app_draw.h"
+#include "app_state.h"
+#include "app_text.h"
+#include "app_values.h"
+#include "strings.h"
+#include "card.h"
+#include "traffic.h"
+#include "water.h"
+
+enum { MAP_VIEW, LIST_VIEW, CARD_VIEW };
+enum { SNAPSHOT_VERSION = 4, FLIGHTS_PER_PAGE = 5, CROSSHAIR_RADIUS = 9, SMALL = HOST_FONT_SMALL };
+typedef struct {
+    uint32_t checksum, version, serial;
+    int      lat, lon, width, status, count, limited;
+    int64_t  at;
+} snapshot_header_t;
+typedef struct {
+    snapshot_header_t header;
+    int               route_first, route_count;
+    route_t           routes[LIST_ROWS];
+    packed_flight_t   flights[FLIGHTS_MAX];
+} snapshot_t;
+typedef struct {
+    int32_t       lat, lon, width, page, view, selected, first;
+    flight_card_t card;
+} scene_t;
+_Static_assert(sizeof(snapshot_t) <= 4096, "one flash block per snapshot");
+APP_SESSION_FITS(scene_t);
+static snapshot_t  cache;
+static scene_t     scene;
+static host_map_t  map;
+static int32_t     width, interval, bank;
+static bool        placed, readable, dirty, write_failed, receiving, reach_ready;
+static bool        watching_card, confirming_card;
+static const char *query_radius;
+static char        city[HOST_HEADER_TEXT_MAX + 1];
+
+static const char *bank_file(int slot)
+{
+    return slot ? "flights1" : "flights0";
+}
+
+static int snapshot_bytes(int count)
+{
+    return offsetof(snapshot_t, flights) + count * sizeof(packed_flight_t);
+}
+
+static uint32_t snapshot_checksum(const snapshot_t *snapshot, int bytes)
+{
+    const uint8_t *data = (const uint8_t *)snapshot;
+    uint32_t       hash = 2166136261u;
+    for (int i = sizeof(snapshot->header.checksum); i < bytes; i++) {
+        hash = (hash ^ data[i]) * 16777619u;
+    }
+    return hash;
+}
+
+static void load_snapshot(snapshot_t *snapshot)
+{
+    snapshot_header_t heads[2] = { 0 };
+    bool              valid[2];
+    readable = true;
+    for (int i = 0; i < 2; i++) {
+        int n = file_read(bank_file(i), 8, 0, &heads[i], sizeof heads[i]);
+        readable &= n != HOST_ERR_FAILED;
+        valid[i] = n == sizeof heads[i] && heads[i].version == SNAPSHOT_VERSION && heads[i].count >= 0 &&
+                   heads[i].count <= FLIGHTS_MAX;
+    }
+    bank = valid[1] && (!valid[0] || (int32_t)(heads[1].serial - heads[0].serial) > 0);
+    for (int i = 0; i < 2; i++, bank = 1 - bank) {
+        if (valid[bank]) {
+            int size = snapshot_bytes(heads[bank].count);
+            int n = file_read(bank_file(bank), 8, 0, snapshot, size);
+            readable &= n != HOST_ERR_FAILED;
+            if (n == size && snapshot->header.checksum == snapshot_checksum(snapshot, size)) {
+                return;
+            }
+        }
+    }
+    snapshot->route_count = 0;
+    snapshot->header = (snapshot_header_t){ .version = SNAPSHOT_VERSION };
+}
+
+static void save_snapshot(void)
+{
+    if (receiving || !dirty || !readable) {
+        return;
+    }
+    int bytes = snapshot_bytes(cache.header.count);
+    cache.header.serial++;
+    cache.header.checksum = snapshot_checksum(&cache, bytes);
+    if (file_write(bank_file(1 - bank), 8, 0, &cache, bytes) == HOST_OK) {
+        bank = 1 - bank;
+        dirty = write_failed = false;
+    } else {
+        write_failed = true;
+        cache.header.serial--;
+    }
+}
+
+/* While a reply fills the RAM buffer, the last complete bank still supplies the screen. */
+enum { BLOCK_ROWS = 32 };
+static int             block_first;
+static packed_flight_t block[BLOCK_ROWS];
+
+static packed_flight_t visible_flight(int index)
+{
+    if (!receiving) {
+        return cache.flights[index];
+    }
+    int first = index - index % BLOCK_ROWS;
+    if (first != block_first) {
+        int rows = cache.header.count - first;
+        int bytes = (rows < BLOCK_ROWS ? rows : BLOCK_ROWS) * sizeof(block[0]);
+        if (file_read(bank_file(bank), 8, snapshot_bytes(first), block, bytes) != bytes) {
+            block_first = -1;
+            return 0;
+        }
+        block_first = first;
+    }
+    return block[index - first];
+}
+
+static void settings(void);
+
+static void discard_reply(void)
+{
+    if (receiving && cache.header.count) {
+        load_snapshot(&cache);
+        settings();
+    }
+    receiving = false;
+}
+
+/* Re-read both banks before writing after an I/O error, without losing a
+ * complete network sample that has only been kept in RAM. */
+static __attribute__((noinline)) void retry_snapshot(void)
+{
+    int        previous_bank = bank;
+    snapshot_t saved = { 0 };
+    load_snapshot(&saved);
+    if (!readable) {
+        bank = previous_bank;
+    } else if (dirty) {
+        cache.header.serial = saved.header.serial;
+    } else {
+        cache = saved;
+    }
+}
+
+static bool coordinate(const char *key, int32_t bound, int32_t *value)
+{
+    return app_setting_number(key, 6, value) && *value >= -bound && *value <= bound;
+}
+
+static bool sync_radius(void)
+{
+    if (app_setting_is("reach", query_radius)) {
+        return true;
+    }
+    return readable && placed && kv_set("reach", 5, query_radius, 3) == HOST_OK;
+}
+
+static void settings(void)
+{
+    app_setting_place("place", city, sizeof city);
+    int latitude = 0, longitude = 0;
+    placed = city[0] && coordinate("lat", 90000000, &latitude) && coordinate("lon", 180000000, &longitude);
+    query_radius = "478";
+    width = 800;
+    if (app_setting_is("width", "200")) {
+        width = 200;
+        query_radius = "120";
+    } else if (app_setting_is("width", "400")) {
+        width = 400;
+        query_radius = "239";
+    } else if (app_setting_is("width", "600")) {
+        width = 600;
+        query_radius = "358";
+    }
+    map = (host_map_t){ .w = MAP_W,
+                        .h = MAP_H,
+                        .lat_e6 = latitude,
+                        .lon_e6 = longitude,
+                        .m_per_px = width * 1000 / MAP_W,
+                        .projection = HOST_MAP_AEQD,
+                        .land = LAND_SHADE,
+                        .sea = HOST_PAPER,
+                        .flags = HOST_MAP_COASTLINE };
+    reach_ready = sync_radius();
+    interval = app_setting_seconds("every", 60);
+    if (!placed || cache.header.lat != latitude || cache.header.lon != longitude ||
+        cache.header.width != width) {
+        cache.header = (snapshot_header_t){ .version = SNAPSHOT_VERSION,
+                                            .serial = cache.header.serial,
+                                            .lat = latitude,
+                                            .lon = longitude,
+                                            .width = width };
+        cache.route_first = cache.route_count = 0;
+        dirty = write_failed = false;
+    }
+}
+
+static int32_t page_count(void)
+{
+    return cache.header.count ? (cache.header.count + FLIGHTS_PER_PAGE - 1) / FLIGHTS_PER_PAGE : 1;
+}
+
+static void fit_selection(void)
+{
+    int last = cache.header.count ? cache.header.count - 1 : 0;
+    if (scene.selected > last) {
+        scene.selected = last;
+    }
+    if (scene.selected < 0) {
+        scene.selected = 0;
+    }
+    int last_first = last >= LIST_ROWS ? last - LIST_ROWS + 1 : 0;
+    if (scene.first > last_first) {
+        scene.first = last_first;
+    }
+    if (scene.first > scene.selected) {
+        scene.first = scene.selected;
+    }
+    if (scene.first <= scene.selected - LIST_ROWS) {
+        scene.first = scene.selected - LIST_ROWS + 1;
+    }
+    if (scene.first < 0) {
+        scene.first = 0;
+    }
+}
+
+void app_on_load(void)
+{
+    traffic_reset();
+    card_load_names();
+    load_snapshot(&cache);
+    receiving = dirty = write_failed = confirming_card = false;
+    settings();
+    scene = (scene_t){ .lat = map.lat_e6, .lon = map.lon_e6, .width = width };
+}
+
+static void resume_card(void)
+{
+    if (scene.card.ready) {
+        card_request_names(&scene.card.info);
+    }
+    watching_card = confirming_card = false;
+    if (!receiving) {
+        poll_run(0);
+    }
+}
+
+static const route_t *list_route(int row)
+{
+    const flight_detail_t *info = traffic_detail(row, cache.header.at);
+    if (info) {
+        return &info->route;
+    }
+    int index = row - cache.route_first;
+    return index >= 0 && index < cache.route_count ? &cache.routes[index] : NULL;
+}
+
+static int route_first(void)
+{
+    return scene.view == MAP_VIEW ? 0 : scene.first;
+}
+
+static void remember_routes(int first)
+{
+    int count = 0;
+    for (; count < LIST_ROWS; count++) {
+        const flight_detail_t *info = traffic_detail(first + count, cache.header.at);
+        if (!info) {
+            break;
+        }
+        cache.routes[count] = info->route;
+    }
+    cache.route_first = first;
+    cache.route_count = count;
+}
+
+static void prepare_list(void)
+{
+    const route_t *rows[LIST_ROWS];
+    int            first = route_first();
+    int            count = cache.header.count - first;
+    if (count > LIST_ROWS) {
+        count = LIST_ROWS;
+    }
+    for (int i = 0; i < LIST_ROWS; i++) {
+        rows[i] = list_route(first + i);
+    }
+    if (routes_request_names(rows, count) && !receiving) {
+        poll_run(0);
+    }
+}
+
+void app_on_focus(void)
+{
+    scene_t saved;
+    if (app_session_load(&saved, sizeof saved) && saved.lat == map.lat_e6 && saved.lon == map.lon_e6 &&
+        saved.width == width) {
+        scene = saved;
+        if (scene.view == CARD_VIEW) {
+            resume_card();
+        }
+        fit_selection();
+        if (scene.view == LIST_VIEW) {
+            prepare_list();
+        }
+        if (scene.page < 0 || scene.page >= page_count()) {
+            scene.page = 0;
+        }
+    }
+}
+
+void app_on_blur(void)
+{
+    if (!receiving && scene.view == LIST_VIEW && scene.first != cache.route_first &&
+        traffic_detail(scene.first, cache.header.at)) {
+        remember_routes(scene.first);
+        dirty = true;
+    }
+    if (!app_session_save(&scene, sizeof scene)) {
+        log_write(HOST_LOG_WARN, "AirTraffic session save failed",
+                  sizeof "AirTraffic session save failed" - 1);
+    }
+}
+
+void app_on_settings(void)
+{
+    int view = !placed && scene.view == LIST_VIEW ? LIST_VIEW : MAP_VIEW;
+    discard_reply();
+    settings();
+    scene = (scene_t){ .lat = map.lat_e6, .lon = map.lon_e6, .width = width };
+    scene.view = view;
+    screen_redraw(HOST_REDRAW_NORMAL);
+}
+
+void app_on_terminate(void)
+{
+    save_snapshot();
+}
+
+static void update_card(const flight_detail_t *info, packed_flight_t flight)
+{
+    flight_card_t *card = &scene.card;
+    bool           names_changed = !card->ready || !app_text_equal(card->info.type, info->type) ||
+                                   !app_text_equal(card->info.route.origin, info->route.origin) ||
+                                   !app_text_equal(card->info.route.dest, info->route.dest);
+    *card = (flight_card_t){ .flight = flight, .info = *info, .ready = true };
+    watching_card = confirming_card = false;
+    if (names_changed) {
+        card_request_names(info);
+    }
+}
+
+/* The hex address survives a callsign change. Old map-only rows have only the packed flight. */
+static packed_flight_t selected_flight(const char **hex)
+{
+    *hex = "";
+    if (scene.view == CARD_VIEW) {
+        *hex = scene.card.info.hex;
+        return scene.card.flight;
+    }
+    if (scene.view == LIST_VIEW && scene.selected < cache.header.count) {
+        const flight_detail_t *info = traffic_detail(scene.selected, cache.header.at);
+        if (info) {
+            *hex = info->hex;
+        }
+        return visible_flight(scene.selected);
+    }
+    return 0;
+}
+
+static void follow_selection(const traffic_t *next, packed_flight_t previous, const char *hex)
+{
+    if (scene.view == MAP_VIEW || (scene.view == LIST_VIEW && scene.selected >= cache.header.count)) {
+        return;
+    }
+    uint64_t name = flight_namecode(previous);
+    bool     unverified = false;
+    for (int i = 0; i < next->count; i++) {
+        packed_flight_t        flight = next->flights[i];
+        const flight_detail_t *info = traffic_detail(i, next->at);
+        bool                   match = name ? flight_namecode(flight) == name : flight == previous;
+        if (!info && (hex[0] || match)) {
+            unverified = true;
+        }
+        if (hex[0]) {
+            match = info && app_text_equal(info->hex, hex);
+        }
+        if (match && (scene.view == LIST_VIEW || info)) {
+            scene.selected = i;
+            if (scene.view == CARD_VIEW) {
+                update_card(info, flight);
+            }
+            return;
+        }
+    }
+    if (scene.view == CARD_VIEW) {
+        /* A card opened mid-reply may be outside this reply's detail window. */
+        confirming_card = unverified && !watching_card;
+        scene.card.missing = !confirming_card;
+        if (confirming_card) {
+            poll_run(0);
+        }
+    }
+}
+
+void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t flags, int32_t status)
+{
+    if (request != 0) {
+        return;
+    }
+    if ((flags & HOST_DATA_FIRST) && (!readable || !placed)) {
+        if (!readable) {
+            retry_snapshot();
+        }
+        settings();
+    }
+    if (!placed) {
+        return;
+    }
+    if (!reach_ready && (flags & HOST_DATA_FIRST)) {
+        /* A failed settings write can leave this reply at the previous radius. */
+        reach_ready = sync_radius();
+        if (reach_ready) {
+            poll_run(0);
+        }
+        status = HOST_FAILED_NOT_READY;
+        flags |= HOST_DATA_FAILED;
+    }
+    if (!(flags & HOST_DATA_FAILED) && status >= 200 && status < 300) {
+        if (flags & HOST_DATA_FIRST) {
+            if (dirty && cache.header.count) {
+                save_snapshot();
+                if (dirty) {
+                    screen_redraw(HOST_REDRAW_NORMAL);
+                    return;
+                }
+            }
+            block_first = -1;
+            const char     *hex;
+            packed_flight_t selected = selected_flight(&hex);
+            watching_card = scene.view == CARD_VIEW;
+            traffic_watch(route_first(), selected, hex);
+            traffic_begin(&map, cache.flights);
+            receiving = true;
+        }
+        if (!receiving) {
+            return;
+        }
+        traffic_feed((const char *)data, length);
+        if (!(flags & HOST_DATA_LAST)) {
+            return;
+        }
+        const traffic_t *next = traffic_finish();
+        if (!next || next->at < cache.header.at) {
+            status = HOST_FAILED_NO_ANSWER;
+        } else {
+            const char     *hex;
+            packed_flight_t previous = selected_flight(&hex);
+            traffic_publish();
+            follow_selection(next, previous, hex);
+            cache.header.limited = next->limited;
+            cache.header.count = next->count;
+            cache.header.at = next->at;
+            fit_selection();
+            remember_routes(route_first());
+            receiving = false;
+            if (scene.view != CARD_VIEW) {
+                prepare_list();
+            }
+            if (scene.page >= page_count()) {
+                scene.page = 0;
+            }
+            status = 200;
+        }
+    } else if (!(flags & (HOST_DATA_FAILED | HOST_DATA_LAST))) {
+        return;
+    }
+    discard_reply();
+    cache.header.status = status;
+    dirty |= cache.header.checksum != snapshot_checksum(&cache, snapshot_bytes(cache.header.count));
+    save_snapshot();
+    screen_redraw(HOST_REDRAW_NORMAL);
+}
+
+void app_on_button(int32_t event)
+{
+    if (event == BTN_UP_PRESSED || event == BTN_DOWN_PRESSED) {
+        bool entering = scene.view == MAP_VIEW;
+        int  first = scene.first;
+        if (entering) {
+            scene.view = LIST_VIEW;
+        } else if (scene.view == LIST_VIEW) {
+            scene.selected += event == BTN_DOWN_PRESSED ? 1 : -1;
+        } else {
+            return;
+        }
+        fit_selection();
+        if (entering || first != scene.first) {
+            prepare_list();
+        }
+    } else if (event == BTN_OK_PRESSED && scene.view == LIST_VIEW && cache.header.count) {
+        packed_flight_t selected = visible_flight(scene.selected);
+        scene.card = (flight_card_t){ .flight = selected };
+        scene.view = CARD_VIEW;
+        const flight_detail_t *info = traffic_detail(scene.selected, cache.header.at);
+        if (info) {
+            update_card(info, selected);
+        } else {
+            resume_card();
+        }
+    } else {
+        return;
+    }
+    screen_redraw(HOST_REDRAW_NORMAL);
+}
+
+void app_on_back(void)
+{
+    if (scene.view == MAP_VIEW) {
+        screen_leave();
+        return;
+    }
+    if (scene.view == LIST_VIEW) {
+        scene.page = scene.selected / FLIGHTS_PER_PAGE;
+    }
+    scene.view--;
+    if (scene.view == LIST_VIEW) {
+        prepare_list();
+    }
+    screen_redraw(HOST_REDRAW_NORMAL);
+}
+
+static void rect(int x, int y, int w, int h)
+{
+    gfx_draw_rect(x, y, w, h, HOST_RECT_FILLED);
+}
+
+/* Same nine-pixel sight and four arms as the ISS marker. */
+static void crosshair(int x, int y)
+{
+    static const uint8_t ring[] = { 0x1c, 0,    0x22, 0,    0x41, 0,    0x80, 0x80, 0x88,
+                                    0x80, 0x80, 0x80, 0x41, 0,    0x22, 0,    0x1c, 0 };
+    gfx_set_color(HOST_PAPER);
+    rect(x - 5, y - 5, 11, 11);
+    gfx_set_color(HOST_INK);
+    gfx_draw_bitmap(x - 4, y - 4, 9, 9, ring);
+    rect(x - CROSSHAIR_RADIUS, y - 1, 5, 3);
+    rect(x + 5, y - 1, 5, 3);
+    rect(x - 1, y - CROSSHAIR_RADIUS, 3, 5);
+    rect(x - 1, y + 5, 3, 5);
+}
+
+typedef struct {
+    int x, y, w, h;
+} box_t;
+static bool overlaps(box_t a, box_t b)
+{
+    return a.x < b.x + b.w + 2 && b.x < a.x + a.w + 2 && a.y < b.y + b.h + 2 && b.y < a.y + a.h + 2;
+}
+
+/* An actual aircraft anchors each marker. Group before paging so the count
+ * includes every nearby aircraft on the map, including those on other pages. */
+typedef struct {
+    int16_t x, y, count, names[2];
+} marker_t;
+
+static int name_rank(int index)
+{
+    if (index < 0) {
+        return 2 * FLIGHTS_MAX;
+    }
+    if (index / FLIGHTS_PER_PAGE != scene.page) {
+        return FLIGHTS_MAX + index;
+    }
+    return index == scene.selected ? -1 : index;
+}
+
+static void group_flight(marker_t *markers, int *count, int x, int y, int index)
+{
+    int nearest = -1, best = (2 * CROSSHAIR_RADIUS) * (2 * CROSSHAIR_RADIUS) + 1;
+    for (int i = 0; i < *count; i++) {
+        int dx = x - markers[i].x, dy = y - markers[i].y;
+        int distance = dx * dx + dy * dy;
+        if (distance < best) {
+            nearest = i;
+            best = distance;
+        }
+    }
+    if (nearest < 0) {
+        markers[(*count)++] = (marker_t){ .x = x, .y = y, .count = 1, .names = { index, -1 } };
+        return;
+    }
+    marker_t *m = &markers[nearest];
+    m->count++;
+    int rank = name_rank(index);
+    if (rank < name_rank(m->names[0])) {
+        m->names[1] = m->names[0];
+        m->names[0] = index;
+    } else if (rank < name_rank(m->names[1])) {
+        m->names[1] = index;
+    }
+}
+
+static int label_lines(const marker_t *m, char lines[3][48])
+{
+    int        rows = m->count < 2 ? 1 : 2;
+    app_text_t text;
+    for (int i = 0; i < rows; i++) {
+        packed_flight_t flight = visible_flight(m->names[i]);
+        char            callsign[CALLSIGN_MAX + 1];
+        flight_callsign(flight, callsign);
+        bool estimated = flight_estimated(flight);
+        if (m->count == 1 && !callsign[0] && !estimated) {
+            return 0;
+        }
+        app_text_start(&text, lines[i], sizeof lines[i]);
+        if (estimated) {
+            app_text_add(&text, "~");
+        }
+        const char *name = callsign;
+        if (!name[0] && m->count > 1) {
+            name = app_string(STR_UNNAMED);
+        }
+        app_text_add(&text, name);
+    }
+    if (m->count > 2) {
+        app_text_start(&text, lines[2], sizeof lines[2]);
+        app_text_add_number(&text, m->count - 2);
+        app_text_add(&text, " more");
+        rows++;
+    }
+    return rows;
+}
+
+typedef struct {
+    const marker_t *markers;
+    int             count, used;
+    box_t           occupied[1 + FLIGHTS_PER_PAGE];
+} label_space_t;
+
+static bool badge_fits(box_t badge, const label_space_t *space, bool avoid_dots)
+{
+    if (badge.x < 1 || badge.x + badge.w >= MAP_W || badge.y < 1 || badge.y + badge.h >= MAP_H) {
+        return false;
+    }
+    for (int i = 0; i < space->used; i++) {
+        if (overlaps(badge, space->occupied[i])) {
+            return false;
+        }
+    }
+    for (int i = 0; i < space->count; i++) {
+        const marker_t *m = &space->markers[i];
+        bool            active = m->names[0] / FLIGHTS_PER_PAGE == scene.page;
+        if (active || avoid_dots) {
+            int r = active ? CROSSHAIR_RADIUS : 2;
+            if (overlaps(badge, (box_t){ m->x - r, m->y - r, 2 * r + 1, 2 * r + 1 })) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+static box_t place_badge(const marker_t *m, int w, int h, const label_space_t *space)
+{
+    int near[] = { m->x + CROSSHAIR_RADIUS + 3, m->x - CROSSHAIR_RADIUS - 3 - w };
+    int edge[] = { MAP_W - 1 - w, 1 };
+    /* Try next to the crosshair first. The outer margins provide room for
+     * stacked labels when other markers occupy both nearby columns. */
+    for (int pass = 0; pass < 4; pass++) {
+        const int *columns = pass % 2 ? edge : near;
+        for (int step = 0; step < 2 * MAP_H; step++) {
+            int dy = (step + 1) / 2 * (step % 2 ? -1 : 1);
+            for (int side = 0; side < 2; side++) {
+                box_t b = { columns[side], m->y - h / 2 + dy, w, h };
+                if (badge_fits(b, space, pass < 2)) {
+                    return b;
+                }
+            }
+        }
+    }
+    return (box_t){ 0 };
+}
+
+typedef struct {
+    box_t box;
+    int   rows;
+    char  lines[3][48];
+} badge_t;
+
+static box_t layout_badge(const marker_t *m, badge_t *badge, const label_space_t *space)
+{
+    badge->rows = label_lines(m, badge->lines);
+    if (!badge->rows) {
+        return (box_t){ 0 };
+    }
+    int width = 0;
+    for (int i = 0; i < badge->rows; i++) {
+        int w = app_text_width(SMALL, badge->lines[i]);
+        if (w > width) {
+            width = w;
+        }
+    }
+    int h = gfx_font_cap_height(SMALL) + 6 + (badge->rows - 1) * gfx_font_height(SMALL);
+    return place_badge(m, width + 8, h, space);
+}
+
+static void draw_badge(const badge_t *badge)
+{
+    box_t b = badge->box;
+    gfx_set_color(HOST_PAPER);
+    gfx_draw_rect(b.x - 1, b.y - 1, b.w + 2, b.h + 2, HOST_RECT_OUTLINE);
+    gfx_set_color(HOST_INK);
+    rect(b.x, b.y, b.w, b.h);
+    gfx_set_color(HOST_PAPER);
+    int top = b.y + 3 + gfx_font_cap_height(SMALL) - gfx_font_ascent(SMALL);
+    int pitch = gfx_font_height(SMALL);
+    for (int i = 0; i < badge->rows; i++) {
+        app_draw_text(b.x + 4, top + i * pitch, SMALL, badge->lines[i]);
+    }
+    gfx_set_color(HOST_INK);
+}
+
+/* Keep the large temporary marker array off the stack while water_draw runs. */
+static __attribute__((noinline)) void draw_labels(void)
+{
+    marker_t markers[FLIGHTS_MAX];
+    int      count = 0;
+    for (int i = 0; i < cache.header.count; i++) {
+        host_map_point_t p = flight_point(visible_flight(i));
+        group_flight(markers, &count, p.x, p.y, i);
+    }
+
+    label_space_t   space = { .markers = markers,
+                              .count = count,
+                              .used = 1,
+                              .occupied = { { MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15 } } };
+    const marker_t *highlighted[FLIGHTS_PER_PAGE];
+    badge_t         badges[FLIGHTS_PER_PAGE];
+    int             shown = 0;
+    for (int i = 0; i < count; i++) {
+        const marker_t *m = &markers[i];
+        bool            active = m->names[0] / FLIGHTS_PER_PAGE == scene.page;
+        if (active) {
+            highlighted[shown++] = m;
+        } else {
+            gfx_set_color(HOST_PAPER);
+            rect(m->x - 2, m->y - 2, 5, 5);
+            gfx_set_color(HOST_INK);
+            rect(m->x - 1, m->y - 1, 3, 3);
+        }
+    }
+    /* Draw all leaders behind the crosshairs and text. */
+    for (int i = 0; i < shown; i++) {
+        const marker_t *m = highlighted[i];
+        box_t           b = layout_badge(m, &badges[i], &space);
+        badges[i].box = b;
+        if (b.w) {
+            space.occupied[space.used++] = b;
+            int end = b.x > m->x ? b.x : b.x + b.w;
+            if (b.y + b.h / 2 != m->y || end < m->x - CROSSHAIR_RADIUS - 3 ||
+                end > m->x + CROSSHAIR_RADIUS + 3) {
+                gfx_draw_line(m->x, m->y, end, b.y + b.h / 2);
+            }
+        }
+    }
+    for (int i = 0; i < shown; i++) {
+        crosshair(highlighted[i]->x, highlighted[i]->y);
+        if (badges[i].box.w) {
+            draw_badge(&badges[i]);
+        }
+    }
+}
+
+static void draw_map(void)
+{
+    gfx_draw_map(&map);
+    water_draw(&map);
+    draw_labels();
+    gfx_set_color(HOST_PAPER);
+    rect(MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15);
+    gfx_set_color(HOST_INK);
+    gfx_draw_icon(MAP_W / 2 - 5, MAP_H / 2 - 5, HOST_ICON_HOME, 1);
+}
+
+enum { SNAPSHOT_WRITE_FAILED = -100 };
+
+static int visible_status(void)
+{
+    return write_failed ? SNAPSHOT_WRITE_FAILED : cache.header.status;
+}
+
+static bool snapshot_is_stale(int status)
+{
+    return cache.header.at && (status != 200 || time_now() - cache.header.at > 2 * interval);
+}
+
+static int response_message(int status)
+{
+    switch (status) {
+    case SNAPSHOT_WRITE_FAILED:
+        return STR_SNAPSHOT_WRITE_FAILED;
+    case 0:
+        return STR_LOADING;
+    case HOST_FAILED_NO_NETWORK:
+        return STR_OFFLINE;
+    case 429:
+        return STR_LIMITED;
+    default:
+        return STR_FAILED;
+    }
+}
+
+static void add_update_time(app_text_t *text)
+{
+    char clock[32];
+    app_time_text(cache.header.at, HOST_TIME_NEAR, clock, sizeof clock);
+    app_text_add(text, app_string(STR_STALE));
+    app_text_add(text, " ");
+    app_text_add(text, clock);
+}
+
+static void draw_status(bool list)
+{
+    int         status = visible_status();
+    const char *reason = NULL;
+    if (!placed) {
+        reason = app_string(STR_LOCATION);
+    } else if (!reach_ready) {
+        reason = app_string(STR_FAILED);
+    } else if (status != 200) {
+        reason = app_string(response_message(status));
+    } else if (cache.header.limited) {
+        reason = app_string(STR_SOURCE_LIMIT);
+    } else if (list && !cache.header.count) {
+        reason = app_string(STR_CLEAR);
+    }
+
+    bool stale = snapshot_is_stale(status);
+    if (!reason && !stale) {
+        return;
+    }
+    char       line[96];
+    app_text_t text;
+    app_text_start(&text, line, sizeof line);
+    if (reason) {
+        app_text_add(&text, reason);
+    }
+    if (stale) {
+        if (reason) {
+            app_text_add(&text, " / ");
+        }
+        add_update_time(&text);
+    }
+    gfx_set_color(HOST_PAPER);
+    rect(4, 0, app_text_width(SMALL, line) + 8, gfx_font_height(SMALL));
+    gfx_set_color(HOST_INK);
+    app_draw_text(8, 0, SMALL, line);
+}
+
+static void draw_list(void)
+{
+    const int height = gfx_height(), width = gfx_width();
+    const int top = gfx_font_height(SMALL) > HOST_UI_MARGIN ? gfx_font_height(SMALL) + 2 : HOST_UI_MARGIN + 2;
+    const int footer = height - gfx_font_height(SMALL) - 3;
+    const int pitch = (footer - top) / LIST_ROWS, count = cache.header.count;
+    const int right = width - (count > LIST_ROWS ? 12 : 0);
+    for (int row = scene.first; row < scene.first + LIST_ROWS && row < count; row++) {
+        flight_t f = flight_decode(visible_flight(row), map.m_per_px);
+        int      y = top + (row - scene.first) * pitch;
+        int      baseline = y + 7 + gfx_font_cap_height(HOST_FONT_TEXT);
+        int      caption = baseline + 7 + gfx_font_cap_height(SMALL);
+        if (row == scene.selected) {
+            rect(8, y, right - 16, caption + 7 - y);
+            gfx_set_color(HOST_PAPER);
+        }
+        app_draw_text(HOST_UI_MARGIN, baseline - gfx_font_ascent(HOST_FONT_TEXT), HOST_FONT_TEXT,
+                      f.callsign[0] ? f.callsign : app_string(STR_UNNAMED));
+        int route_width = right - 2 * HOST_UI_MARGIN;
+        if (f.distance_km >= 0) {
+            char       distance[16];
+            app_text_t text;
+            app_text_start(&text, distance, sizeof distance);
+            if (f.estimated) {
+                app_text_add(&text, "~");
+            }
+            app_text_add_number(&text, f.distance_km);
+            app_text_add(&text, " ");
+            app_text_add(&text, app_string(STR_KM));
+            int distance_x = right - HOST_UI_MARGIN -
+                             app_text_width(HOST_FONT_TEXT | HOST_FONT_TABULAR, distance);
+            route_width = distance_x - HOST_UI_MARGIN - 8;
+            app_draw_text(distance_x, (baseline + caption) / 2 - gfx_font_ascent(HOST_FONT_TEXT),
+                          HOST_FONT_TEXT | HOST_FONT_TABULAR, distance);
+        }
+        route_draw(list_route(row), HOST_UI_MARGIN, caption - gfx_font_ascent(SMALL), route_width);
+        gfx_set_color(HOST_INK);
+    }
+    if (count > LIST_ROWS) {
+        int track = LIST_ROWS * pitch - 12, thumb = track * LIST_ROWS / count;
+        if (thumb < 2) {
+            thumb = 2;
+        }
+        int offset = (track - thumb) * scene.first / (count - LIST_ROWS);
+        rect(width - 7, top + 4, 1, track);
+        rect(width - 9, top + 4 + offset, 5, thumb);
+    }
+    app_draw_centered(width / 2, footer, SMALL, app_string(STR_FLIGHT_CREDIT));
+}
+
+void app_on_draw(void)
+{
+    gfx_set_color(HOST_INK);
+    char       header[HOST_HEADER_TEXT_MAX + 1];
+    app_text_t title;
+    app_text_start(&title, header, sizeof header);
+    if (scene.view == MAP_VIEW && page_count() > 1) {
+        app_text_add_number(&title, scene.page + 1);
+        app_text_add(&title, "/");
+        app_text_add_number(&title, page_count());
+        app_text_add(&title, " ");
+    }
+    int         message = STR_LOADING;
+    const char *caption = city;
+    if (scene.view == CARD_VIEW) {
+        int status = visible_status();
+        if (status != 200) {
+            message = response_message(status);
+        } else if (scene.card.missing) {
+            message = STR_GONE;
+        } else if (scene.card.ready && !confirming_card && snapshot_is_stale(status)) {
+            message = STR_STALE;
+        }
+        if (scene.card.ready && (confirming_card || message != STR_LOADING)) {
+            caption = app_string(message);
+        }
+    }
+    if (message == STR_STALE) {
+        add_update_time(&title);
+    } else {
+        app_text_add(&title, caption);
+    }
+    header_set_text(HOST_HEADER_LEFT, header, app_text_length(header));
+    if (scene.view == CARD_VIEW) {
+        card_draw(&scene.card, message);
+        return;
+    }
+    if (scene.view == LIST_VIEW) {
+        draw_list();
+    } else if (placed) {
+        draw_map();
+    }
+    draw_status(scene.view == LIST_VIEW);
+}

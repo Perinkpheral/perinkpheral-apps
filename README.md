@@ -18,6 +18,7 @@ Application guide (PDF):
 | Application | Description |
 |---|---|
 | [`air`](apps/air/) | Harmful particles, UV and the strongest irritants |
+| [`airtraffic`](apps/airtraffic/) | Nearby aircraft on a map with flight callsigns |
 | [`calendar`](apps/calendar/) | Calendar events |
 | [`clock`](apps/clock/) | Large clock with the date |
 | [`donut`](apps/donut/) | The famous spinning torus |

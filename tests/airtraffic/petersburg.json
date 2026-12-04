@@ -1,0 +1,81 @@
+{
+  "now": 1773480000000,
+  "total": 8,
+  "ac": [
+    {
+      "callsign": "DEMO11",
+      "lat": 60.24,
+      "lon": 29.67,
+      "onGround": false,
+      "origin": "EFHK",
+      "dest": "ULLI",
+      "est": true,
+      "distanceKm": 49.1
+    },
+    {
+      "callsign": "DEMO12",
+      "lat": 60.31,
+      "lon": 29.51,
+      "onGround": false,
+      "origin": "USSS",
+      "dest": "ULLI",
+      "hex": "~ff0102",
+      "registration": "TEST-12",
+      "airlineIcao": "TST",
+      "typecode": "A319",
+      "altBaro": 14500,
+      "gs": 300,
+      "track": 123,
+      "distanceKm": 60.8
+    },
+    {
+      "callsign": "DEMO13",
+      "lat": 60.36,
+      "lon": 29.45,
+      "onGround": false,
+      "dest": "ULLI",
+      "distanceKm": 67.0
+    },
+    {
+      "callsign": "DEMO14",
+      "lat": 59.56,
+      "lon": 31.96,
+      "onGround": false,
+      "origin": "UHPP",
+      "dest": "ULLI",
+      "distanceKm": 101.3
+    },
+    {
+      "callsign": "DEMO15",
+      "lat": 61.02,
+      "lon": 31.72,
+      "onGround": false,
+      "origin": "ULLI",
+      "dest": "EFHK",
+      "distanceKm": 142.7
+    },
+    {
+      "callsign": "DEMO16",
+      "lat": 58.47,
+      "lon": 28.71,
+      "onGround": false,
+      "distanceKm": 187.2
+    },
+    {
+      "callsign": null,
+      "lat": 59.42,
+      "lon": 26.12,
+      "onGround": false,
+      "origin": "ULLI",
+      "distanceKm": 242.5
+    },
+    {
+      "callsign": "DEMO18",
+      "lat": 58.14,
+      "lon": 34.59,
+      "onGround": false,
+      "dest": "UHPP",
+      "distanceKm": 315.8
+    }
+  ]
+}

@@ -52,6 +52,62 @@
       }
     },
     {
+      "name": "airtraffic",
+      "title": "AirTraffic",
+      "version": "0.2.20",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 25712,
+          "sha256": "ca1d0f356d439cd56095ecf851b1a39e3ada017f7ffd410f30df9523b54ba992"
+        },
+        {
+          "name": "lakes.bin",
+          "size": 15768,
+          "sha256": "760f4733daa6dfdf9a25e4ddc21d2a53eec278b23b2338cb8c654ed8e16bd311"
+        },
+        {
+          "name": "manifest.ru",
+          "size": 628,
+          "sha256": "2a3b9ecab5763d037a11ee8f3a3e3cffddee8599690ce5e1effe5b8d091d408f"
+        },
+        {
+          "name": "strings.ru",
+          "size": 574,
+          "sha256": "b1089601026a9162b4f92fcb73dc046c104deccbb0dac4b2ba74c81a48593fdd"
+        },
+        {
+          "name": "manifest.json",
+          "size": 2452,
+          "sha256": "7592730feca4233c06183996892ed7654173c90bec776cf6f2b7b3d792a307fa"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.2",
+      "writes_files": true,
+      "icon": [
+        ".....#.....",
+        ".....#.....",
+        "....###....",
+        "....###....",
+        "...#####...",
+        ".#########.",
+        "##...#...##",
+        ".....#.....",
+        "....###....",
+        "...#####...",
+        ".....#....."
+      ],
+      "description": "Aircraft on a map around a chosen place",
+      "translations": {
+        "ru": {
+          "title": "AirTraffic",
+          "description": "\u0421\u0430\u043c\u043e\u043b\u0451\u0442\u044b \u043d\u0430 \u043a\u0430\u0440\u0442\u0435 \u0432\u043e\u043a\u0440\u0443\u0433 \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u043e\u0433\u043e \u043c\u0435\u0441\u0442\u0430"
+        }
+      }
+    },
+    {
       "name": "calendar",
       "title": "Calendar",
       "version": "0.2.2",

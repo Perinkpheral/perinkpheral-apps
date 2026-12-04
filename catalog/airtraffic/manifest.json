@@ -1,0 +1,120 @@
+{
+  "name": "airtraffic",
+  "title": "AirTraffic",
+  "author": "Perinkpheral",
+  "description": "Aircraft on a map around a chosen place",
+  "version": "0.2.20",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "writes_files": true,
+  "settings": [
+    {
+      "key": "place",
+      "type": "place",
+      "title": "Location",
+      "latitude": "lat",
+      "longitude": "lon",
+      "required": true,
+      "help": "Photon searches for cities. The frame sends the selected coordinates to map.flights."
+    },
+    {
+      "key": "lat",
+      "type": "number",
+      "title": "Latitude",
+      "hidden": true
+    },
+    {
+      "key": "lon",
+      "type": "number",
+      "title": "Longitude",
+      "hidden": true
+    },
+    {
+      "key": "width",
+      "type": "choice",
+      "title": "Map width (km)",
+      "options": [
+        "200",
+        "400",
+        "600",
+        "800"
+      ],
+      "default": "800"
+    },
+    {
+      "key": "reach",
+      "type": "number",
+      "title": "Query radius",
+      "hidden": true,
+      "default": "478"
+    },
+    {
+      "key": "ports",
+      "type": "list",
+      "title": "Route airports",
+      "hidden": true
+    },
+    {
+      "key": "every",
+      "type": "choice",
+      "title": "Refresh interval",
+      "options": [
+        "30 s",
+        "1 min",
+        "5 min",
+        "15 min"
+      ],
+      "default": "1 min"
+    }
+  ],
+  "polls": [
+    {
+      "url": "https://map.flights/api/v1/near/{{lat}}/{{lon}}/{{reach}}?limit=500",
+      "every": "{{every}}",
+      "format": "raw"
+    },
+    {
+      "url": "https://map.flights/api/v1/airports/{{ports}}/card?lang=en",
+      "manual": true,
+      "each": "ports",
+      "pick": [
+        "airport.icao",
+        "city.name",
+        "airport.municipality",
+        "airport.iata"
+      ]
+    },
+    {
+      "url": "https://map.flights/api/v1/airports/{{ports}}/card?lang=ru",
+      "manual": true,
+      "each": "ports",
+      "pick": [
+        "airport.icao",
+        "city.name",
+        "airport.municipality",
+        "airport.iata"
+      ]
+    },
+    {
+      "url": "https://map.flights/api/v1/aircraft/types/{{model}}/facts",
+      "manual": true,
+      "pick": [
+        "typecode",
+        "type.name"
+      ]
+    }
+  ],
+  "icon": [
+    ".....#.....",
+    ".....#.....",
+    "....###....",
+    "....###....",
+    "...#####...",
+    ".#########.",
+    "##...#...##",
+    ".....#.....",
+    "....###....",
+    "...#####...",
+    ".....#....."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "app": "apps/airtraffic",
+  "at": 1773480000,
+  "tz": "Europe/Moscow",
+  "language": "ru",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "store": {
+    "place": "Санкт-Петербург",
+    "lat": "59.9387",
+    "lon": "30.3162",
+    "every": "1 min",
+    "width": "200"
+  },
+  "mocks": {
+    "https://map.flights/api/v1/near/59.9387/30.3162/120?limit=500": {
+      "file": "../petersburg-120km.json"
+    }
+  },
+  "steps": [
+    "wait 2",
+    "shot map"
+  ],
+  "clock": true
+}

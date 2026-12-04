@@ -1,0 +1,52 @@
+{
+  "clear": "Рядом нет самолётов",
+  "loading": "Загрузка",
+  "location": "Выберите место в настройках",
+  "offline": "Нет сети",
+  "failed": "Сбой обновления",
+  "snapshot_write_failed": "Сбой записи",
+  "source_limit": "Источник вернул ближайшие 500",
+  "limited": "Лимит запросов",
+  "stale": "Обновлено",
+  "no_route": "Маршрут неизвестен",
+  "flight_credit": "(c) map.flights, adsb.fi",
+  "manifest": {
+    "title": "AirTraffic",
+    "description": "Самолёты на карте вокруг выбранного места",
+    "settings": {
+      "place": {
+        "title": "Место",
+        "help": "Названия ищет Photon. Координаты города получает map.flights."
+      },
+      "lat": {
+        "title": "Широта"
+      },
+      "lon": {
+        "title": "Долгота"
+      },
+      "width": {"title": "Ширина карты (км)"},
+      "reach": {"title": "Радиус запроса"},
+      "ports": {"title": "Аэропорты маршрута"},
+      "every": {
+        "title": "Частота обновления",
+        "options": {
+          "30 s": "30 с",
+          "1 min": "1 мин",
+          "5 min": "5 мин",
+          "15 min": "15 мин"
+        }
+      }
+    }
+  },
+  "unnamed": "Без позывного",
+  "altitude": "Высота",
+  "speed": "Скорость",
+  "direction": "Направление",
+  "airline": "Авиакомпания",
+  "metres": "м",
+  "kmh": "км/ч",
+  "gone": "Рейс больше не виден",
+  "language": "ru",
+  "km": "км",
+  "aircraft_type": "Воздушное судно"
+}

@@ -1,0 +1,31 @@
+{
+  "app": "apps/airtraffic",
+  "at": 1773480000,
+  "tz": "Europe/Moscow",
+  "language": "ru",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "store": {
+    "place": "Санкт-Петербург",
+    "lat": "59.9387",
+    "lon": "30.3162",
+    "every": "1 min"
+  },
+  "mocks": "../mocks.json",
+  "steps": [
+    "wait 2",
+    "shot map",
+    "press 1",
+    "wait 2",
+    "shot flights",
+    "press 3",
+    "press 2",
+    "wait 2",
+    "shot details",
+    "press 4",
+    "shot selected",
+    "press 4",
+    "shot returned"
+  ],
+  "clock": true
+}

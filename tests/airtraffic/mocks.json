@@ -1,0 +1,65 @@
+{
+  "https://map.flights/api/v1/near/59.9387/30.3162/478?limit=500": {
+    "file": "petersburg.json"
+  },
+  "https://map.flights/api/v1/near/28.6139/77.209/478?limit=500": {
+    "file": "delhi.json"
+  },
+  "https://map.flights/api/v1/near/59.9387/30.3162/120?limit=500": {
+    "file": "petersburg-120km.json"
+  },
+  "https://map.flights/api/v1/airports/ULLI/card?lang=en": {
+    "body": "{\"airport\":{\"icao\":\"ULLI\",\"iata\":\"LED\"},\"city\":{\"name\":\"Saint Petersburg\"}}"
+  },
+  "https://map.flights/api/v1/airports/ULLI/card?lang=ru": {
+    "body": "{\"airport\":{\"icao\":\"ULLI\",\"iata\":\"LED\"},\"city\":{\"name\":\"Санкт-Петербург\"}}"
+  },
+  "https://map.flights/api/v1/airports/USSS/card?lang=en": {
+    "body": "{\"airport\":{\"icao\":\"USSS\",\"iata\":\"SVX\"},\"city\":{\"name\":\"Yekaterinburg\"}}"
+  },
+  "https://map.flights/api/v1/airports/USSS/card?lang=ru": {
+    "body": "{\"airport\":{\"icao\":\"USSS\",\"iata\":\"SVX\"},\"city\":{\"name\":\"Екатеринбург\"}}"
+  },
+  "https://map.flights/api/v1/airports/EFHK/card?lang=en": {
+    "body": "{\"airport\":{\"icao\":\"EFHK\",\"iata\":\"HEL\"},\"city\":{\"name\":\"Helsinki\"}}"
+  },
+  "https://map.flights/api/v1/airports/EFHK/card?lang=ru": {
+    "body": "{\"airport\":{\"icao\":\"EFHK\",\"iata\":\"HEL\"},\"city\":{\"name\":\"Хельсинки\"}}"
+  },
+  "https://map.flights/api/v1/airports/UHPP/card?lang=en": {
+    "body": "{\"airport\":{\"icao\":\"UHPP\",\"iata\":\"PKC\"},\"city\":{\"name\":\"Petropavlovsk-Kamchatsky\"}}"
+  },
+  "https://map.flights/api/v1/airports/UHPP/card?lang=ru": {
+    "body": "{\"airport\":{\"icao\":\"UHPP\",\"iata\":\"PKC\"},\"city\":{\"name\":\"Петропавловск-Камчатский\"}}"
+  },
+  "https://map.flights/api/v1/airports/VIDP/card?lang=en": {
+    "body": "{\"airport\":{\"icao\":\"VIDP\",\"iata\":\"DEL\"},\"city\":{\"name\":\"New Delhi\"}}"
+  },
+  "https://map.flights/api/v1/airports/VIDP/card?lang=ru": {
+    "body": "{\"airport\":{\"icao\":\"VIDP\",\"iata\":\"DEL\"},\"city\":{\"name\":\"Нью-Дели\"}}"
+  },
+  "https://map.flights/api/v1/airports/VOBL/card?lang=en": {
+    "body": "{\"airport\":{\"icao\":\"VOBL\",\"iata\":\"BLR\"},\"city\":{\"name\":\"Bengaluru\"}}"
+  },
+  "https://map.flights/api/v1/airports/VOBL/card?lang=ru": {
+    "body": "{\"airport\":{\"icao\":\"VOBL\",\"iata\":\"BLR\"},\"city\":{\"name\":\"Бенгалуру\"}}"
+  },
+  "https://map.flights/api/v1/airports/VOTV/card?lang=en": {
+    "body": "{\"airport\":{\"icao\":\"VOTV\",\"iata\":\"TRV\"},\"city\":{\"name\":\"Thiruvananthapuram\"}}"
+  },
+  "https://map.flights/api/v1/airports/VOTV/card?lang=ru": {
+    "body": "{\"airport\":{\"icao\":\"VOTV\",\"iata\":\"TRV\"},\"city\":{\"name\":\"Тируванантапурам\"}}"
+  },
+  "https://map.flights/api/v1/airports/VEBD/card?lang=en": {
+    "body": "{\"airport\":{\"icao\":\"VEBD\",\"iata\":\"IXB\"},\"city\":{\"name\":\"Bagdogra\"}}"
+  },
+  "https://map.flights/api/v1/airports/VEBD/card?lang=ru": {
+    "body": "{\"airport\":{\"icao\":\"VEBD\",\"iata\":\"IXB\"},\"city\":{\"name\":\"Багдогра\"}}"
+  },
+  "https://map.flights/api/v1/aircraft/types/A319/facts": {
+    "body": "{\"typecode\":\"A319\",\"type\":{\"name\":\"Airbus A319\"}}"
+  },
+  "https://map.flights/api/v1/aircraft/types/E190/facts": {
+    "body": "{\"typecode\":\"E190\",\"type\":{\"name\":\"Embraer 190\"}}"
+  }
+}

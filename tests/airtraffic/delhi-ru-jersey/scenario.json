@@ -1,0 +1,37 @@
+{
+  "app": "apps/airtraffic",
+  "at": 1773481500,
+  "tz": "Asia/Kolkata",
+  "language": "ru",
+  "font": "jersey",
+  "glyphs": "glyphs",
+  "store": {
+    "place": "New Delhi",
+    "lat": "28.6139",
+    "lon": "77.209",
+    "every": "1 min"
+  },
+  "mocks": "../mocks.json",
+  "steps": [
+    "wait 2",
+    "shot map",
+    "press 3",
+    "wait 2",
+    "shot flights",
+    "press 3",
+    "press 3",
+    "press 3",
+    "press 3",
+    "press 3",
+    "press 3",
+    "wait 2",
+    "shot scrolled",
+    "press 2",
+    "wait 2",
+    "shot selected",
+    "press 4",
+    "press 4",
+    "shot next"
+  ],
+  "clock": true
+}
