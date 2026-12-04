@@ -98,7 +98,10 @@ int main(void)
     assert(scene.view == MAP_VIEW && app_setting_is("ports", "EXAA"));
     airport_reply("EXAA");
     int airport_polls = standin()->polls_run[AIRPORT_EN];
+    /* OK opens the list from the map, as UP and DOWN do. */
     app_on_button(BTN_OK_PRESSED);
+    assert(scene.view == LIST_VIEW && scene.selected == 0);
+    app_on_back();
     assert(scene.view == MAP_VIEW);
     app_on_button(BTN_DOWN_PRESSED);
     assert(scene.view == LIST_VIEW && scene.selected == 0);

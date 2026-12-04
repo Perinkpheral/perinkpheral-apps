@@ -12,7 +12,7 @@ the city, a map width (200, 400, 600 or 800 km) and a refresh interval
   rectangle have a marker. Five flights per page are highlighted. Aircraft
   within 18 pixels of a marker share it. Under one crosshair the frame shows
   up to two callsigns and the number of remaining flights for a larger group.
-- **List.** Press Up or Down on the map to open the list, ordered by distance
+- **List.** Press OK, Up or Down on the map to open the list, ordered by distance
   from the city. Each row shows the callsign, route and distance. A tilde
   marks an estimated position on the map and an estimated distance in the
   list. A flight with coordinates and no reported distance still appears,

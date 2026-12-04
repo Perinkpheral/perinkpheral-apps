@@ -501,7 +501,9 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
 
 void app_on_button(int32_t event)
 {
-    if (event == BTN_UP_PRESSED || event == BTN_DOWN_PRESSED) {
+    /* OK opens the list from the map, as UP and DOWN do. */
+    if (event == BTN_UP_PRESSED || event == BTN_DOWN_PRESSED ||
+        (event == BTN_OK_PRESSED && scene.view == MAP_VIEW)) {
         bool entering = scene.view == MAP_VIEW;
         int  first = scene.first;
         if (entering) {
