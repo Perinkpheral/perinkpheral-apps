@@ -2,19 +2,5 @@
   "app": "apps/meshcore",
   "at": 1780000000,
   "tz": "Europe/Moscow",
-  "steps": [
-    "wait 2",
-    "shot chats",
-    "press 2",
-    "shot message",
-    "press 4",
-    "press 2L",
-    "shot included",
-    "press 2",
-    "shot marked",
-    "press 4",
-    "shot only-marked",
-    "press 3L",
-    "shot node"
-  ]
+  "steps": ["wait 2", "shot chats", "press 2", "shot message", "press 4", "press 3L", "shot node"]
 }

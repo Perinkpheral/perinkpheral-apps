@@ -8,6 +8,14 @@
   "abi": 3,
   "format": "raw",
   "fullscreen": true,
+  "settings": [
+    {
+      "key": "included",
+      "type": "list",
+      "title": "Included chats",
+      "help": "Chats to watch; empty shows all"
+    }
+  ],
   "icon": [
     ".....#.....",
     "....#.#....",

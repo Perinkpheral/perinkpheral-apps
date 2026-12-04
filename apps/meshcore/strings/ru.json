@@ -1,10 +1,15 @@
 {
   "manifest": {
     "title": "MeshCore",
-    "description": "Пассивный мониторинг чатов MeshCore"
+    "description": "Пассивный мониторинг чатов MeshCore",
+    "settings": {
+      "included": {
+        "title": "Включённые чаты",
+        "help": "Чаты для просмотра, пустой список показывает все"
+      }
+    }
   },
   "title": "MeshCore",
-  "included": "Включённые",
   "no_messages": "Пока нет сообщений",
   "back": "Назад",
   "direct": "напрямую",

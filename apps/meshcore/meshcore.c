@@ -4,10 +4,11 @@
  *
  * A passive watch of MeshCore chats: the messages the node hears, newest
  * first, each with its channel and its author. OK opens a message; long UP
- * and DOWN switch between the messages and the node's state; long OK chooses
- * the chats to watch; BACK leaves a page, then the node page, and out of the
- * app from the message list. The messages and the node facts below are stubs
- * until the node answers.
+ * and DOWN switch between the messages and the node's state; BACK leaves a
+ * page, then the node page, and out of the app from the message list. Which
+ * chats are watched is a setting, kept on the device's web page; with none
+ * marked, all of them are shown. The messages and the node facts below are
+ * stubs until the node answers.
  */
 #include <stdbool.h>
 #include <stddef.h>
@@ -25,11 +26,14 @@
 #define REDRAW          HOST_REDRAW_NO_BLINK
 #define MARGIN          HOST_UI_MARGIN
 #define DOT             " \xC2\xB7 " /* the middot between the facts of one line */
+#define SLASH           " / "        /* between a channel and its sender */
 #define VIEW_MESSAGE    1
-#define VIEW_INCLUDED   2
 #define CHATS_MAX       8
 #define LINES_MAX       8
 #define LINE_BYTES      104
+#define WATCH_BYTES     256
+#define SENDER_GAP      18 /* the distance between the facts and the sender */
+#define BODY_GAP        10 /* between the sender and the centred text */
 
 /* ---- What the node tells us; stubs until the API is wired ---- */
 
@@ -74,41 +78,28 @@ static const fact_t FACTS[] = {
 
 /* ---- Where we are, kept in the session while the app waits in the stack ---- */
 
-static app_nav_t   nav = { .screens = 2 }; /* the messages, then the node */
-static int32_t     selected;               /* the chosen message on the list screen */
-static int32_t     first;                  /* the top message of the list */
-static int32_t     detail;                 /* the message the page shows */
-static int32_t     included_mask;          /* the chats marked to watch; none: all of them */
-static app_list_t  included = { .count = 0, .selected = -1 };
-static const char *chat_names[CHATS_MAX];
-static int32_t     chat_count;
-static app_list_t  facts = { .count = FACT_COUNT, .selected = -1 };
+static app_nav_t  nav = { .screens = 2 }; /* the messages, then the node */
+static int32_t    selected;               /* the chosen message on the list screen */
+static int32_t    first;                  /* the top message of the list */
+static int32_t    detail;                 /* the message the page shows */
+static app_list_t facts = { .count = FACT_COUNT, .selected = -1 };
+
+/* The chats marked to watch, as the setting gives them: names cut from one
+ * buffer at its newlines. None marked: everything is shown. */
+static char        watch_buf[WATCH_BYTES];
+static const char *watch_names[CHATS_MAX];
+static int32_t     watch_count;
 
 typedef struct {
     app_nav_t  nav;
-    int32_t    selected, first, detail, included_mask;
-    app_list_t included, facts;
+    int32_t    selected, first, detail;
+    app_list_t facts;
 } session_t;
 APP_SESSION_FITS(session_t);
 
-void app_on_load(void)
-{
-    chat_count = 0; /* the chats the messages come from, in order of first hearing */
-    for (int32_t i = 0; i < MESSAGE_COUNT && chat_count < CHATS_MAX; i++) {
-        bool seen = false;
-        for (int32_t c = 0; c < chat_count; c++) {
-            seen = seen || chat_names[c] == MESSAGES[i].channel;
-        }
-        if (!seen) {
-            chat_names[chat_count++] = MESSAGES[i].channel;
-        }
-    }
-    included.count = chat_count;
-}
-
 void app_on_blur(void)
 {
-    session_t kept = { nav, selected, first, detail, included_mask, included, facts };
+    session_t kept = { nav, selected, first, detail, facts };
     if (!app_session_save(&kept, sizeof kept)) {
         static const char message[] = "Could not save resume state; returning may reset this screen.";
         log_write(HOST_LOG_WARN, message, sizeof message - 1);
@@ -124,32 +115,47 @@ void app_on_focus(void)
         selected = kept.selected;
         first = kept.first;
         detail = kept.detail;
-        included_mask = kept.included_mask;
-        included = kept.included;
         facts = kept.facts;
+    }
+    /* The setting is read again on every focus: the web page may change it. */
+    watch_count = 0;
+    int32_t len = app_setting("included", watch_buf, sizeof watch_buf);
+    for (int32_t i = 0; i < len && watch_count < CHATS_MAX;) {
+        int32_t j = i;
+        while (j < len && watch_buf[j] != '\n') {
+            j++;
+        }
+        watch_buf[j] = '\0';
+        if (j > i) {
+            watch_names[watch_count++] = &watch_buf[i];
+        }
+        i = j + 1;
     }
     screen_redraw(HOST_REDRAW_NORMAL);
 }
 
 /* ---- Which messages are shown ---- */
 
-static int32_t chat_of(const char *channel)
+static bool same_text(const char *a, const char *b)
 {
-    for (int32_t c = 0; c < chat_count; c++) {
-        if (chat_names[c] == channel) {
-            return c;
-        }
+    while (*a != '\0' && *a == *b) {
+        a++;
+        b++;
     }
-    return -1;
+    return *a == *b;
 }
 
 static bool watched(const message_t *m)
 {
-    if (included_mask == 0) {
+    if (watch_count == 0) {
         return true; /* nothing marked: everything is shown */
     }
-    int32_t c = chat_of(m->channel);
-    return c >= 0 && (included_mask & (1 << c)) != 0;
+    for (int32_t c = 0; c < watch_count; c++) {
+        if (same_text(watch_names[c], m->channel)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 static int32_t shown_count(void)
@@ -184,15 +190,6 @@ void app_on_button(int32_t event)
         screen_redraw(REDRAW);
         return;
     }
-    if (app_nav_view(&nav) == VIEW_INCLUDED) {
-        if (event == BTN_OK_PRESSED && included.selected >= 0 && included.selected < chat_count) {
-            included_mask ^= 1 << included.selected;
-            screen_redraw(REDRAW);
-        } else if (app_list_button(&included, event) != APP_UI_IGNORED) {
-            screen_redraw(REDRAW);
-        }
-        return;
-    }
     if (nav.depth) {
         return; /* the message page: only BACK moves it, and that is above */
     }
@@ -205,12 +202,6 @@ void app_on_button(int32_t event)
         } else if (event == BTN_OK_PRESSED && shown > 0) {
             detail = shown_at(selected);
             app_nav_open(&nav, VIEW_MESSAGE);
-            screen_redraw(REDRAW);
-        } else if (event == BTN_OK_LONG_PRESSED) {
-            app_nav_open(&nav, VIEW_INCLUDED);
-            if (included.count > 0 && (included.selected < 0 || included.selected >= included.count)) {
-                included.selected = 0; /* a list without a selection would only scroll */
-            }
             screen_redraw(REDRAW);
         }
     } else if (app_list_button(&facts, event) != APP_UI_IGNORED) {
@@ -269,9 +260,9 @@ static void snr_text(int32_t snr_x4, char *buf, int32_t size)
 
 /* ---- The screens ---- */
 
-/* The messages: two small lines each - the channel and the author with the
- * time, then the text, cut with "..." at the edge. The chosen message sits
- * on an inverted bar. */
+/* The messages: two small lines each - the channel and the author, then the
+ * text, cut with "..." at the edge. The chosen message sits on an inverted
+ * bar. */
 static void draw_chats(void)
 {
     int32_t width = gfx_width(), height = gfx_height();
@@ -316,12 +307,12 @@ static void draw_chats(void)
             gfx_draw_rect(MARGIN - 8, y - 2, width - 2 * (MARGIN - 8), row_h - 6, HOST_RECT_FILLED);
             gfx_set_color(HOST_PAPER);
         }
-        /* One line: the channel and the author, the time at the right edge. */
+        /* One line: the channel and its sender, the time at the right edge. */
         char       who[96], time_buf[24], fitted[160];
         app_text_t line;
         app_text_start(&line, who, sizeof who);
         app_text_add(&line, m->channel);
-        app_text_add(&line, DOT);
+        app_text_add(&line, SLASH);
         app_text_add(&line, m->author);
         app_time_text(m->at, HOST_TIME_NEAR, time_buf, sizeof time_buf);
         int32_t time_w = app_text_width(HOST_FONT_SMALL, time_buf);
@@ -371,24 +362,24 @@ static int32_t fit_prefix(const char *text, int32_t start, int32_t len, int32_t 
     return lo;
 }
 
-/* The message in full, in the style of the MeshCore chat: the sender with a
- * colon above, then the text centred on the surface; where and when it was
- * said and how far it came in a small line under the sender. */
+/* The message in full, in the style of the MeshCore chat: the channel and
+ * its sender as the heading, then the facts, then the sender with a colon a
+ * little below, then the text centred on the surface between them and the
+ * buttons. */
 static void draw_detail(void)
 {
     const message_t *m = &MESSAGES[detail];
     int32_t          width = gfx_width();
-    char             sender[80];
+    char             heading[96];
     app_text_t       built;
-    app_text_start(&built, sender, sizeof sender);
-    app_text_add(&built, m->author);
-    app_text_add(&built, ":");
-    int32_t top = app_nav_draw_title(&nav, sender, false);
-
-    char meta[192], part[32];
-    app_text_start(&built, meta, sizeof meta);
+    app_text_start(&built, heading, sizeof heading);
     app_text_add(&built, m->channel);
-    app_text_add(&built, DOT);
+    app_text_add(&built, SLASH);
+    app_text_add(&built, m->author);
+    int32_t top = app_nav_draw_title(&nav, heading, false);
+
+    char meta[160], part[32];
+    app_text_start(&built, meta, sizeof meta);
     app_time_text(m->at, HOST_TIME_DATE, part, sizeof part);
     app_text_add(&built, part);
     app_text_add(&built, " ");
@@ -410,12 +401,19 @@ static void draw_detail(void)
         app_text_add(&built, " ");
         app_text_add(&built, app_string(STR_DECIBEL));
     }
+    int32_t meta_h = ui_text_height(HOST_UI_CAPTION);
     ui_draw_text(MARGIN, top, HOST_UI_CAPTION, meta, app_text_length(meta), width - 2 * MARGIN);
 
-    /* The text: wrapped at the margins, each line centred, the block centred
-     * between the small line and the buttons. */
+    /* The sender, a little below the facts; then the text, centred. */
+    int32_t sender_top = top + meta_h + SENDER_GAP;
+    char    sender[80];
+    app_text_start(&built, sender, sizeof sender);
+    app_text_add(&built, m->author);
+    app_text_add(&built, ":");
+    app_draw_text(MARGIN, sender_top, HOST_FONT_TEXT, sender);
+
     int32_t line_h = ui_text_height(HOST_UI_TEXT);
-    int32_t body_top = top + ui_text_height(HOST_UI_CAPTION) + 6;
+    int32_t body_top = sender_top + line_h + BODY_GAP;
     int32_t body_bottom = gfx_height() - HOST_UI_ACTIONS_HEIGHT - 8;
     int32_t max_lines = (body_bottom - body_top) / line_h;
     if (max_lines < 1) {
@@ -480,20 +478,6 @@ static void draw_detail(void)
     app_draw_actions(NULL, app_string(STR_BACK));
 }
 
-/* The chats to watch: a mark on the ones chosen, none marked: all of them. */
-static void draw_included(void)
-{
-    int32_t top = app_nav_draw_title(&nav, app_string(STR_INCLUDED), false);
-    included.top = top;
-    included.height = 0; /* to the bottom */
-    int32_t first_row = app_list_first(&included);
-    int32_t visible = ui_list_visible(&included);
-    for (int32_t i = first_row; i < first_row + visible && i < chat_count; i++) {
-        ui_draw_list_row(&included, i, chat_names[i], app_text_length(chat_names[i]), NULL, 0,
-                         (included_mask & (1 << i)) != 0 ? HOST_ICON_CHECK : HOST_ICON_NONE);
-    }
-}
-
 /* The node: what it is, how it hears, and what is left of it. */
 static void draw_node(void)
 {
@@ -511,11 +495,8 @@ static void draw_node(void)
 
 void app_on_draw(void)
 {
-    int32_t view = app_nav_view(&nav);
-    if (view == VIEW_MESSAGE) {
+    if (app_nav_view(&nav) == VIEW_MESSAGE) {
         draw_detail();
-    } else if (view == VIEW_INCLUDED) {
-        draw_included();
     } else if (nav.screen == 0) {
         draw_chats();
     } else {
