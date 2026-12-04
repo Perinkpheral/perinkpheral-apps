@@ -639,7 +639,10 @@ typedef struct {
 /* A label covers no other label, no marker and not the home icon. */
 static bool badge_fits(box_t badge, const label_space_t *space)
 {
-    if (badge.x < 1 || badge.x + badge.w >= MAP_W || badge.y < 1 || badge.y + badge.h >= MAP_H) {
+    /* The same paper as a marker keeps between itself and the edge of the map. */
+    const int edge = EDGE_GAP + 1;
+    if (badge.x < edge || badge.x + badge.w > MAP_W - edge || badge.y < edge ||
+        badge.y + badge.h > MAP_H - edge) {
         return false;
     }
     for (int i = 0; i < space->used; i++) {
