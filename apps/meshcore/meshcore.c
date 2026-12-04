@@ -364,9 +364,9 @@ static int32_t fit_prefix(const char *text, int32_t start, int32_t len, int32_t 
 }
 
 /* The message in full, in the style of the MeshCore chat: the channel alone
- * as the header, then the facts, then the sender with a colon a little below
- * in line with the left edge of the text, then the text centred on the
- * surface between them and the buttons. */
+ * as the header, the sender with a colon in line with the left edge of the
+ * text, the text centred on the surface, and the facts at the bottom just
+ * above the buttons. */
 static void draw_detail(void)
 {
     const message_t *m = &MESSAGES[detail];
@@ -398,9 +398,7 @@ static void draw_detail(void)
         app_text_add(&built, app_string(STR_DECIBEL));
     }
     int32_t meta_h = ui_text_height(HOST_UI_CAPTION);
-    int32_t top = 4; /* a little air below the OS header */
-    ui_draw_text(MARGIN, top, HOST_UI_CAPTION, meta, app_text_length(meta), width - 2 * MARGIN);
-
+    int32_t top = 4; /* base margin under the OS header; the sender keeps its place */
     int32_t line_h = ui_text_height(HOST_UI_TEXT);
     int32_t sender_top = top + meta_h + SENDER_GAP;
     int32_t body_top = sender_top + line_h + BODY_GAP;
@@ -474,8 +472,8 @@ static void draw_detail(void)
     app_text_add(&built, ":");
     app_draw_text((width - widest) / 2, sender_top, HOST_FONT_TEXT, sender);
 
-    /* The message itself is centred in the area below the fact line and
-     * above the buttons; a tall message never rises above the sender. */
+    /* The message itself is centred in the area below the sender and above
+     * the buttons; a tall message never rises above the sender. */
     int32_t area_top = top + meta_h + BODY_GAP;
     int32_t block = count * line_h;
     int32_t y = area_top + (body_bottom - area_top - block) / 2;
@@ -486,6 +484,10 @@ static void draw_detail(void)
         app_draw_centered(width / 2, y, HOST_FONT_TEXT, lines[i]);
         y += line_h;
     }
+    /* The facts sit at the bottom, centred, just above the button row; the
+     * caption style is HOST_FONT_SMALL. */
+    int32_t foot = gfx_height() - HOST_UI_ACTIONS_HEIGHT;
+    app_draw_centered(width / 2, foot - meta_h - 6, HOST_FONT_SMALL, meta);
     app_draw_actions(NULL, app_string(STR_BACK));
 }
 
