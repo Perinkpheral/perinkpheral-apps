@@ -761,8 +761,13 @@ static void draw_map(void)
 {
     gfx_draw_map(&map);
     /* Home goes under the aircraft: one flying over it keeps its whole marker. */
+    /* A paper outline one pixel wide keeps the icon readable on the land's dots. */
     gfx_set_color(HOST_PAPER);
-    rect(MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15);
+    for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            gfx_draw_icon(MAP_W / 2 - 5 + dx, MAP_H / 2 - 5 + dy, HOST_ICON_HOME, 1);
+        }
+    }
     gfx_set_color(HOST_INK);
     gfx_draw_icon(MAP_W / 2 - 5, MAP_H / 2 - 5, HOST_ICON_HOME, 1);
     draw_labels();
