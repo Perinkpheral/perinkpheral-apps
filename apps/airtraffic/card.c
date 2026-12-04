@@ -328,7 +328,8 @@ static void draw_metrics(const flight_card_t *card, int footer_y)
 void credit_draw(void)
 {
     const int font = HOST_FONT_SMALL;
-    int       baseline = MAP_H + (gfx_height() - MAP_H + gfx_font_cap_height(font)) / 2;
+    /* One pixel above the centre: the parentheses hang below the line and pull the eye down. */
+    int baseline = MAP_H + (gfx_height() - MAP_H + gfx_font_cap_height(font)) / 2 - 1;
     app_draw_centered(gfx_width() / 2, baseline - gfx_font_ascent(font), font, app_string(STR_FLIGHT_CREDIT));
 }
 

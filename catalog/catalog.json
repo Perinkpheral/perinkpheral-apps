@@ -54,13 +54,13 @@
     {
       "name": "airtraffic",
       "title": "AirTraffic",
-      "version": "0.3.13",
+      "version": "0.3.14",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
           "size": 22618,
-          "sha256": "092887698e19e392fdcda3d6d74cd4d694d93bec505be596123ae52b6f69c1b1"
+          "sha256": "9e81395446fb322b2375500ca3a66426ad283b865b8951e304dc7e2e53ef8dc3"
         },
         {
           "name": "manifest.ru",
@@ -75,7 +75,7 @@
         {
           "name": "manifest.json",
           "size": 2334,
-          "sha256": "61fbddc44a30326cf633e82641378699d8c50dcd19178b1f94a11c679f746439"
+          "sha256": "b3d23ae03fac01acd369548fa27f0519d12ce32214a9ff2c738a65446fd19a13"
         }
       ],
       "author": "Perinkpheral",
