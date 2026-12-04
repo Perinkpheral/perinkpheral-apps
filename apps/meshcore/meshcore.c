@@ -474,8 +474,14 @@ static void draw_detail(void)
     app_text_add(&built, ":");
     app_draw_text((width - widest) / 2, sender_top, HOST_FONT_TEXT, sender);
 
+    /* The message itself is centred in the area below the fact line and
+     * above the buttons; a tall message never rises above the sender. */
+    int32_t area_top = top + meta_h + BODY_GAP;
     int32_t block = count * line_h;
-    int32_t y = body_top + (body_bottom - body_top - block) / 2;
+    int32_t y = area_top + (body_bottom - area_top - block) / 2;
+    if (y < body_top) {
+        y = body_top;
+    }
     for (int32_t i = 0; i < count; i++) {
         app_draw_centered(width / 2, y, HOST_FONT_TEXT, lines[i]);
         y += line_h;
