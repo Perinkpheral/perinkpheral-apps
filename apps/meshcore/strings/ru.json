@@ -3,7 +3,8 @@
     "title": "MeshCore",
     "description": "Пассивный мониторинг чатов MeshCore"
   },
-  "chats": "Чаты",
+  "title": "MeshCore",
+  "included": "Включённые",
   "no_messages": "Пока нет сообщений",
   "back": "Назад",
   "direct": "напрямую",
