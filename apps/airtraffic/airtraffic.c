@@ -15,6 +15,8 @@ enum {
     MAP_LABELS_MAX = 32,
     /* A label stands beside its marker, shifted up or down by this much at most. */
     LABEL_SHIFT_MAX = 24,
+    /* Paper kept between a marker and the edge of the map. */
+    EDGE_GAP = 3,
     CROSSHAIR_RADIUS = 9,
     LAND_SHADE = 1,
     DETAILED_MAP_MAX_KM = 400,
@@ -718,6 +720,11 @@ static __attribute__((noinline)) void draw_labels(void)
     int      count = 0;
     for (int i = 0; i < cache.header.count; i++) {
         host_map_point_t p = flight_point(cache.flights[i]);
+        /* An aircraft at the very edge waits: its marker would be cut by the frame. */
+        const int edge = CROSSHAIR_RADIUS + EDGE_GAP;
+        if (p.x < edge || p.x >= MAP_W - edge || p.y < edge || p.y >= MAP_H - edge) {
+            continue;
+        }
         group_flight(markers, &count, p.x, p.y, i);
     }
 
