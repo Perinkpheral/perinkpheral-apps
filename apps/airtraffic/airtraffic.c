@@ -887,7 +887,7 @@ void app_on_draw(void)
         app_text_add(&title, " ");
     }
     bool gone = scene.view == CARD_VIEW && scene.card.missing;
-    app_text_add(&title, gone ? app_string(STR_GONE) : city);
+    app_text_add(&title, city);
     header_set_text(HOST_HEADER_LEFT, header, app_text_length(header));
     if (scene.view == CARD_VIEW) {
         card_draw(&scene.card, gone ? STR_GONE : STR_LOADING);

@@ -73,7 +73,7 @@ static void test_card_refresh(void)
     sample(now + 4, 0, "");
     standin_draw();
     assert(scene.card.ready && scene.card.missing);
-    assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], app_string(STR_GONE)));
+    assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], "Equator"));
 
     sample(now + 300, 2, changed);
     standin_draw();
@@ -141,8 +141,9 @@ static void test_open_during_refresh(bool ready, bool still_visible)
         assert(scene.card.ready && scene.selected == (ready ? COUNT - 1 : COUNT - 2));
         assert(!strcmp(scene.card.info.hex, ready ? "000000" : last));
     } else {
-        assert(strstr(ready ? standin()->header_text[HOST_HEADER_LEFT] : standin()->draw_text,
-                      app_string(STR_GONE)));
+        /* The header keeps the place; only a card without data names the loss. */
+        assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], "Equator"));
+        assert(ready || strstr(standin()->draw_text, app_string(STR_GONE)));
     }
 }
 

@@ -9,7 +9,7 @@
 
 enum { AIRPORT_EN = 1, AIRPORT_RU, MODEL }; /* Poll order in manifest.json. */
 enum { NAME_COUNT = LIST_ROWS * 2, NAME_CACHE_VERSION = 2 };
-enum { HEADING_BASELINE = 40, ROUTE_TOP = 55 };
+enum { HEADING_BASELINE = 44, ROUTE_TOP = 58 };
 typedef struct {
     uint8_t kind;
     char    code[5], iata[4], name[64];
