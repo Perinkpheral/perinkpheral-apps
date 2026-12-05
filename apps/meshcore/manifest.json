@@ -3,16 +3,42 @@
   "title": "MeshCore",
   "author": "Perinkpheral",
   "description": "Passive monitoring of MeshCore chats",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "raw",
+  "hosts": [
+    "{{node}}"
+  ],
+  "polls": [
+    {
+      "every": "{{every}}"
+    }
+  ],
   "settings": [
+    {
+      "key": "node",
+      "type": "url",
+      "title": "Node address",
+      "help": "tcp://host:port of the MeshCore node",
+      "required": true
+    },
     {
       "key": "included",
       "type": "list",
       "title": "Included chats",
       "help": "Chats to watch; empty shows all"
+    },
+    {
+      "key": "every",
+      "type": "choice",
+      "title": "Refresh",
+      "options": [
+        "15 min",
+        "30 min",
+        "1 h"
+      ],
+      "default": "30 min"
     }
   ],
   "icon": [

@@ -1,0 +1,10 @@
+{
+  "at": 1780000000,
+  "tz": "Europe/Moscow",
+  "store": { "node": "tcp://192.168.1.61:5000" },
+  "mocks": "../../../tests/meshcore/mocks.json",
+  "exceptions": {
+    "store.response": "The last answer is kept in the store as a convenience for the screen after an unload; when the store refuses its write the app shows nothing new and the screen starts over at the next poll."
+  },
+  "valid_responses_reason": "The node answers in binary companion frames, not JSON; the recorded bytes in tests/meshcore/responses.bin are the answers themselves."
+}

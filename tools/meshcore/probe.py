@@ -6,14 +6,20 @@ uint16 little-endian payload length, then the payload; a command goes
 out as 0x3C, uint16 LE length, frame. Bytes without the framing are
 ignored by the firmware, which is why a raw APP_START gets no answer.
 
-Usage: tools/meshcore/probe.py [host] [port]
+Usage: tools/meshcore/probe.py [host] [port] [--messages] [--dump FILE]
+
+By default the probe asks only what changes nothing on the node:
+APP_START, DEVICE_QUERY, GET_CHANNEL and BATTERY. GET_MESSAGE (0x0A)
+takes a message out of the node's queue, so it is sent only with
+--messages, and never while the node may carry messages for its user.
+
+--dump FILE writes every frame the node answers, framed the way it
+arrives (0x3E, the length, the payload), one stream: the bytes to keep
+as a mock file for the simulator.
 """
 import socket
 import sys
 import time
-
-HOST = sys.argv[1] if len(sys.argv) > 1 else "192.168.1.61"
-PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 5000
 
 TYPES = {
     0x00: "OK",
@@ -71,14 +77,34 @@ def describe(kind, frame):
 
 
 def main():
-    sock = socket.create_connection((HOST, PORT), timeout=5)
+    args = sys.argv[1:]
+    with_messages = "--messages" in args
+    args = [a for a in args if a != "--messages"]
+    dump = None
+    if "--dump" in args:
+        at = args.index("--dump")
+        dump = args[at + 1]
+        del args[at : at + 2]
+    host = args[0] if args else "192.168.1.61"
+    port = int(args[1]) if len(args) > 1 else 5000
+
+    sock = None
+    for attempt in range(6):  # the node's radio sleeps; the link comes and goes
+        try:
+            sock = socket.create_connection((host, port), timeout=10)
+            break
+        except OSError:
+            if attempt == 5:
+                raise
+            time.sleep(5)
     buf = b""
+    kept = bytearray()
 
     def send(frame):
         sock.sendall(b"\x3c" + len(frame).to_bytes(2, "little") + frame)
 
     def read(seconds):
-        nonlocal buf
+        nonlocal buf, kept
         sock.settimeout(0.5)
         end = time.time() + seconds
         while time.time() < end:
@@ -109,19 +135,25 @@ def main():
             kind = frame[0]
             print(TYPES.get(kind, hex(kind)), len(frame))
             describe(kind, frame)
+            kept += b"\x3e" + len(frame).to_bytes(2, "little") + frame
 
-    read(1)
+    read(2)
     send(bytes([1, 0, 0, 0, 0, 0, 0, 0]) + b"perinkpheral")  # APP_START
-    read(3)
+    read(6)
     send(bytes([0x16, 0x03]))  # DEVICE_QUERY
-    read(3)
+    read(6)
     send(bytes([0x1F, 0x00]))  # GET_CHANNEL 0
-    read(3)
-    send(bytes([0x0A]))  # GET_MESSAGE
-    read(3)
+    read(6)
+    if with_messages:
+        send(bytes([0x0A]))  # GET_MESSAGE
+        read(6)
     send(bytes([0x14]))  # BATTERY
-    read(3)
+    read(6)
     sock.close()
+    if dump is not None:
+        with open(dump, "wb") as written:
+            written.write(kept)
+        print("dumped", len(kept), "bytes to", dump)
 
 
 if __name__ == "__main__":
