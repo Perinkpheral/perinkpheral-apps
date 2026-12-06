@@ -506,13 +506,13 @@
     {
       "name": "keenetic",
       "title": "Keenetic",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 19995,
-          "sha256": "c63fac44a5b6154e3ddf271b8b24ea32be4d120a7e7a432ed8a33fdf5ddfa698"
+          "size": 20157,
+          "sha256": "5ae4acdf2409afa2a952c78c6d7dd1d242dba5dfb6b3319920adb56b68d864d4"
         },
         {
           "name": "manifest.ru",
@@ -527,7 +527,7 @@
         {
           "name": "manifest.json",
           "size": 3095,
-          "sha256": "188bc8278d942a0dc7d914e8a00134de859560a4adf74af0c33581f9f59325b3"
+          "sha256": "85c2b4b89836f9f7453b4f0ec6b90415a932140772082f8a15e000459aca8c61"
         }
       ],
       "author": "Perinkpheral",

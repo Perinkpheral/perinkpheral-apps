@@ -3,7 +3,7 @@
   "title": "Keenetic",
   "author": "Perinkpheral",
   "description": "Router traffic, system, network and devices",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "json",

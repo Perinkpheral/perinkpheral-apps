@@ -26,6 +26,7 @@ typedef struct {
     int32_t  version, epoch, blocked, renewing, auth;
     uint32_t boot;
     int64_t  retry_at;
+    int32_t  refused; /* the login of this round was refused once and is being repeated */
 } control_t;
 typedef struct {
     int32_t            version, has_data;
@@ -187,8 +188,11 @@ static void save_checkpoint(void)
 }
 static void clear_cookie(void)
 {
-    cookie[0] = 0;
-    app_state_forget("session");
+    /* Nothing kept is nothing to write: a blocked login is tried again every quarter of an hour. */
+    if (cookie[0]) {
+        cookie[0] = 0;
+        app_state_forget("session");
+    }
 }
 static void save_control(void)
 {
@@ -339,9 +343,7 @@ static void                           finish(int32_t status)
                                         : scene.page == 2 && (poll == INTERFACES || poll == LINKS);
     scene.pending = 0;
     receiving = false;
-    if (status == 401 || status == 403) {
-        control.blocked = 1;
-    }
+    /* Only a refused login blocks, and app_on_data() says so: a poll's 401 or 403 is a failed read. */
     if (!detail || control.blocked) {
         scene.status = status;
     }
@@ -355,8 +357,13 @@ static void                           finish(int32_t status)
             }
         }
     }
-    if (control.auth) {
-        control.auth = 0;
+    if (control.auth || control.renewing || control.refused) {
+        /* A login that did not finish leaves a session the router never authorized. A renewal belongs
+         * to its round: one left over would turn the next expired session into a refusal. */
+        if (control.auth) {
+            clear_cookie();
+        }
+        control.auth = control.renewing = control.refused = 0;
         save_control();
     }
     alarm_set(WATCHDOG, 0);
@@ -371,8 +378,7 @@ static void                           finish(int32_t status)
         }
     }
     if (control.blocked) {
-        save_control();
-        schedule(0);
+        schedule(CHECKPOINT_SECONDS);
     } else if (!configured()) {
         scene.status = 0;
         schedule(0);
@@ -530,17 +536,18 @@ static void start(bool explicit_retry)
         }
         return;
     }
-    if (cooling_down()) {
+    /* Before the cooldown: a blocked screen change must not bring the timed attempt forward. */
+    if (control.blocked && !explicit_retry) {
         return;
     }
-    if (control.blocked && !explicit_retry) {
+    if (cooling_down()) {
         return;
     }
     scene.details_only = 0;
     scene.refresh_requested = 0;
-    if (explicit_retry && control.blocked) {
-        control.blocked = control.renewing = 0;
-        save_control();
+    if (control.blocked) {
+        /* The login that follows saves the record. */
+        control.blocked = 0;
         clear_cookie();
     }
     if (cookie[0]) {
@@ -749,6 +756,7 @@ void app_on_picked(int32_t poll, int32_t status)
     receive_cooldown(status);
     if (asks_for_login(status)) {
         if (control.renewing) {
+            scene.pending = poll + 1;
             finish(401);
             return;
         }
@@ -860,6 +868,17 @@ void app_on_data(int32_t tag, const uint8_t *data, int32_t length, int32_t flags
         return;
     }
     if (response_status != 200) {
+        if (phase == LOGIN && (response_status == 401 || response_status == 403)) {
+            /* The router refused the name and password. A challenge may have gone stale while the
+             * request waited its turn, so the first refusal of a round gets one fresh challenge. */
+            if (!control.refused && time_uptime_ms() >= control.retry_at) {
+                control.refused = 1;
+                clear_cookie();
+                send_login(AUTH, retry_poll, renewed, "");
+                return;
+            }
+            control.blocked = 1;
+        }
         finish(response_status);
         return;
     }
@@ -867,7 +886,7 @@ void app_on_data(int32_t tag, const uint8_t *data, int32_t length, int32_t flags
         finish(HOST_FAILED_NO_ANSWER);
         return;
     }
-    control.auth = 0;
+    control.auth = control.refused = 0;
     save_control();
     request_poll(retry_poll);
 }
@@ -875,13 +894,16 @@ void app_on_load(void)
 {
     int32_t length = kv_get("control", 7, &control, sizeof control);
     if (length == offsetof(control_t, boot) && control.version == 3) {
-        control.version = 4;
         control.boot = 0;
         control.retry_at = 0;
-    } else if (length != sizeof control || control.version != 4) {
+        control.refused = 0;
+    } else if (length == offsetof(control_t, refused) && control.version == 4) {
+        /* Version 4 blocked on a repeated 401 of any read, which an expired session also gives. */
+        control.blocked = control.renewing = control.refused = 0;
+    } else if (length != sizeof control || control.version != 5) {
         keenetic_clear(&control, sizeof control);
-        control.version = 4;
     }
+    control.version = 5;
     if (control.boot != time_boot_id()) {
         control.boot = time_boot_id();
         control.retry_at = 0;
@@ -964,7 +986,8 @@ void app_on_alarm(int32_t id)
         scene.pending = 0;
         finish(HOST_FAILED_TIMEOUT);
     } else {
-        start(false);
+        /* Blocked is not final: the password may be put right on the router. The timer tries as OK does. */
+        start(control.blocked != 0);
     }
 }
 void app_on_settings(void)
@@ -972,7 +995,7 @@ void app_on_settings(void)
     restore();
     control.epoch = control.epoch < REQUEST_EPOCH_MAX ? control.epoch + 1 : 0;
     scene.epoch = (int32_t)settings_identity(5);
-    control.blocked = control.renewing = control.auth = 0;
+    control.blocked = control.renewing = control.auth = control.refused = 0;
     save_control();
     clear_cookie();
     scene.pending = 0;
@@ -1003,7 +1026,7 @@ void app_on_intent(int32_t intent)
             if (!set_watchdog(1)) {
                 finish(HOST_FAILED_NO_MEMORY);
             }
-        } else if (!control.blocked) {
+        } else {
             schedule(1);
         }
     }
@@ -1014,13 +1037,11 @@ void app_on_installed(void)
 }
 void app_on_updated(void)
 {
-    if (!control.blocked) {
-        schedule(pace());
-        /* The package lost its alarms; a queued request still needs its watchdog. */
-        if (control.auth || (load_scene() && previous.pending)) {
-            if (!set_watchdog(330)) {
-                finish(HOST_FAILED_NO_MEMORY);
-            }
+    schedule(pace());
+    /* The package lost its alarms; a queued request still needs its watchdog. */
+    if (control.auth || (load_scene() && previous.pending)) {
+        if (!set_watchdog(330)) {
+            finish(HOST_FAILED_NO_MEMORY);
         }
     }
 }

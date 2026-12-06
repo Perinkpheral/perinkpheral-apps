@@ -295,6 +295,162 @@ static void logged_in(bool foreground)
     assert(standin_poll_ready(BATCH, -1));
     assert(standin()->polls_run[BATCH] == 1);
 }
+static int cooldown_requests(void);
+/* The router refuses the name and password: the first refusal of a round gets one fresh challenge. */
+static void refused_login(void)
+{
+    for (int attempt = 0; attempt < 2; attempt++) {
+        assert(last_method == HOST_HTTP_GET && !control.blocked && control.refused == attempt);
+        recorded_answer("login-refused-challenge", NULL);
+        assert(last_method == HOST_HTTP_POST);
+        recorded_answer("login-refused", NULL);
+    }
+    assert(control.blocked && !control.auth && !control.refused && !control.renewing && !cookie[0]);
+}
+static void denied_header(void)
+{
+    assert(!strcmp(strchr(standin()->header_text[0], ' ') + 1, word(STR_DENIED)));
+}
+/* Access denied means the login was refused. An expired session beside a network failure, an
+ * unfinished login or a refused read is No contact and retried. */
+static void refusal_only_from_login(void)
+{
+    /* the renewed read fails; the session expires again before the next one */
+    logged_in(true);
+    poll_fixture(BATCH, "v9-batch-sample-a.json");
+    app_on_alarm(REFRESH);
+    picked(BATCH, 401, "");
+    assert(control.renewing);
+    challenge();
+    recorded_answer("login-renewed", NULL);
+    picked(BATCH, HOST_FAILED_TIMEOUT, "");
+    assert(!control.renewing && !control.blocked && cookie[0]);
+    app_on_alarm(REFRESH);
+    picked(BATCH, 401, "");
+    assert(!control.blocked && last_method == HOST_HTTP_GET);
+    challenge();
+    recorded_answer("login-renewed", NULL);
+    poll_fixture(BATCH, "v9-batch-sample-b.json");
+    assert(!control.blocked && scene.status == 200 && !strcmp(standin()->header_text[0], "1/4 Keenetic"));
+    /* the login breaks off after the challenge: its session is not authorized and is not kept */
+    for (int watchdog = 0; watchdog < 2; watchdog++) {
+        logged_in(true);
+        poll_fixture(BATCH, "v9-batch-sample-a.json");
+        app_on_alarm(REFRESH);
+        picked(BATCH, 401, "");
+        challenge();
+        assert(cookie[0]);
+        if (watchdog) {
+            app_on_alarm(WATCHDOG);
+        } else {
+            app_on_data(last_tag, NULL, 0, HOST_DATA_FAILED, HOST_FAILED_NO_NETWORK);
+        }
+        assert(!cookie[0] && !control.renewing && !control.auth && !control.blocked);
+        assert(!strcmp(strchr(standin()->header_text[0], ' ') + 1, word(STR_NO_CONTACT)));
+        int polls = standin()->polls_run[BATCH];
+        app_on_alarm(REFRESH);
+        assert(standin()->polls_run[BATCH] == polls && last_method == HOST_HTTP_GET);
+        challenge();
+        recorded_answer("login-success", NULL);
+        poll_fixture(BATCH, "v9-batch-sample-b.json");
+        assert(!control.blocked && scene.status == 200);
+    }
+    /* a stale challenge: refused once, accepted with a fresh one */
+    logged_in(true);
+    poll_fixture(BATCH, "v9-batch-sample-a.json");
+    app_on_alarm(REFRESH);
+    picked(BATCH, 401, "");
+    recorded_answer("login-refused-challenge", NULL);
+    recorded_answer("login-refused", NULL);
+    assert(!control.blocked && control.refused && !cookie[0] && last_method == HOST_HTTP_GET);
+    challenge();
+    recorded_answer("login-renewed", NULL);
+    assert(!control.refused && scene.pending == BATCH + 1);
+    poll_fixture(BATCH, "v9-batch-sample-b.json");
+    assert(!control.blocked && scene.status == 200 && !strcmp(standin()->header_text[0], "1/4 Keenetic"));
+    /* refused twice: blocked, and tried again by the timer as OK would */
+    for (int background = 0; background < 2; background++) {
+        reset(!background);
+        refused_login();
+        assert(scene.status == 401 && standin_alarm_left(REFRESH) == 900);
+        if (!background) {
+            denied_header();
+            /* changing the screen or coming back asks nothing */
+            int requests = cooldown_requests();
+            app_on_button(BTN_DOWN_LONG_PRESSED);
+            app_on_button(BTN_UP_LONG_PRESSED);
+            app_on_blur();
+            app_on_focus();
+            assert(cooldown_requests() == requests && control.blocked);
+            denied_header();
+        }
+        app_on_alarm(REFRESH);
+        refused_login();
+        assert(standin_alarm_left(REFRESH) == 900);
+        app_on_alarm(REFRESH);
+        challenge();
+        recorded_answer("login-success", NULL);
+        assert(!control.blocked && scene.pending == BATCH + 1);
+        poll_fixture(BATCH, "v9-batch-sample-a.json");
+        assert(scene.status == 200 && scene.snapshot.has_data);
+        if (!background) {
+            assert(!strcmp(standin()->header_text[0], "1/4 Keenetic"));
+        }
+    }
+    /* new settings in the middle of the repeated login start afresh: two attempts again */
+    reset(true);
+    recorded_answer("login-refused-challenge", NULL);
+    recorded_answer("login-refused", NULL);
+    assert(control.refused && !control.blocked);
+    app_on_settings();
+    assert(!control.refused);
+    refused_login();
+    /* 403 refuses as 401 does */
+    app_on_button(BTN_OK_PRESSED);
+    for (int attempt = 0; attempt < 2; attempt++) {
+        assert(!control.blocked);
+        recorded_answer("login-refused-challenge", NULL);
+        answer(403, "", 1);
+    }
+    assert(control.blocked && !cookie[0] && standin_alarm_left(REFRESH) == 900);
+    /* a refusal with Retry-After is not repeated at once, and a screen change during the cooldown
+     * neither asks nor brings the timed attempt forward */
+    app_on_button(BTN_OK_PRESSED);
+    recorded_answer("login-refused-challenge", NULL);
+    standin_pair_t wait[] = { { "Retry-After", "30" } };
+    standin_answer_headers(wait, 1);
+    answer(401, "", 1);
+    standin_answer_headers(NULL, 0);
+    assert(control.blocked && !control.refused && standin_alarm_left(REFRESH) == 900);
+    int asked = cooldown_requests(), saved = writes;
+    app_on_button(BTN_DOWN_LONG_PRESSED);
+    assert(cooldown_requests() == asked && writes == saved && standin_alarm_left(REFRESH) == 900);
+    uptime_ms += 30000;
+    /* a restart or an update forgets the alarm of a blocked application too */
+    reset(true);
+    refused_login();
+    alarm_set(REFRESH, 0);
+    app_on_intent(HOST_INTENT_STARTED);
+    assert(standin_alarm_left(REFRESH) == 1);
+    alarm_set(REFRESH, 0);
+    app_on_updated();
+    assert(standin_alarm_left(REFRESH) && control.blocked);
+    /* version 4 blocked on the second 401 of any read: that verdict is not carried over */
+    reset(true);
+    control_t old = { .version = 4,
+                      .epoch = 7,
+                      .blocked = 1,
+                      .renewing = 1,
+                      .auth = 9,
+                      .boot = time_boot_id(),
+                      .retry_at = 77 };
+    assert(kv_set("control", 7, &old, offsetof(control_t, refused)) == HOST_OK);
+    app_on_load();
+    assert(control.version == 5 && control.epoch == 7 && !control.blocked && !control.renewing &&
+           !control.refused && scene.status != 401 && control.auth == 9 && control.retry_at == 77);
+    puts("keenetic: only a twice-refused login blocks; stale renewals, unfinished logins and one stale "
+         "challenge recover; a blocked login is retried by the timer");
+}
 static void protocol(void)
 {
     logged_in(true);
@@ -357,15 +513,15 @@ static void protocol(void)
     challenge();
     recorded_answer("login-success", NULL);
     assert(scene.pending == INTERFACES + 1);
+    /* a read refused straight after a renewal is a failed read, not a refused login */
     picked(INTERFACES, 401, "");
-    assert(control.blocked && !standin_alarm_left(REFRESH));
+    assert(!control.blocked && !control.renewing && standin_alarm_left(REFRESH) >= 120);
+    assert(strcmp(strchr(standin()->header_text[0], ' ') + 1, word(STR_DENIED)) != 0);
     requests = sends;
-    app_on_alarm(REFRESH);
-    assert(sends == requests);
     app_on_button(BTN_OK_PRESSED);
-    challenge();
-    recorded_answer("login-refused", NULL);
-    assert(control.blocked && sends == requests + 2);
+    picked(BATCH, 401, "");
+    refused_login();
+    assert(sends == requests + 4);
     app_on_settings();
     assert(!control.blocked);
     int stale = last_tag;
@@ -1552,9 +1708,9 @@ static void detail_failures(void)
         }
         logged_in(true);
         poll_fixture(BATCH, "v9-batch-sample-a.json");
+        /* a read the router forbids fails alone: the login itself was accepted */
         picked(poll, 403, "");
-        assert(control.blocked && !strncmp(standin()->header_text[0], "1/4 ", 4) &&
-               !strcmp(standin()->header_text[0] + 4, word(STR_DENIED)));
+        assert(!control.blocked && scene.status == 200 && !strcmp(standin()->header_text[0], "1/4 Keenetic"));
     }
     logged_in(true);
     poll_fixture(BATCH, "v9-batch-sample-a.json");
@@ -1569,7 +1725,7 @@ static void detail_failures(void)
     picked(HOSTS, 599, "");
     draw_recorded();
     assert(!strcmp(drawn_text[0].value, word(STR_NO_CONTACT)));
-    puts("keenetic: unsolicited detail failures preserve header/rates/history, blocked precedence and stale "
+    puts("keenetic: unsolicited detail failures preserve header/rates/history, a forbidden detail and stale "
          "Devices warning passed");
 }
 static void long_host_cut(void)
@@ -2081,9 +2237,8 @@ static void blocked_navigation(void)
                 in_scene = false;
                 app_on_load();
             }
-            control.renewing = 1;
             picked(page == 3 ? HOSTS : INTERFACES, 401, "{}");
-            assert(control.blocked);
+            refused_login();
             if (!background) {
                 app_on_blur();
             }
@@ -2101,7 +2256,7 @@ static void blocked_navigation(void)
                 assert(!memcmp(hosts.rows + device_first, saved.details.viewport.rows,
                                sizeof saved.details.viewport.rows));
             }
-            assert(cooldown_requests() == requests && !standin_alarm_left(REFRESH));
+            assert(cooldown_requests() == requests && standin_alarm_left(REFRESH));
         }
     }
     puts("keenetic: authentication refusal preserves Network details and Devices viewport across resume");
@@ -2113,7 +2268,8 @@ static void cooldown_and_sessions(void)
     control_t old = { .version = 3, .epoch = 7, .blocked = 1 };
     assert(kv_set("control", 7, &old, offsetof(control_t, boot)) == HOST_OK);
     app_on_load();
-    assert(control.version == 4 && control.epoch == 7 && control.blocked && !control.retry_at);
+    assert(control.version == 5 && control.epoch == 7 && control.blocked && !control.retry_at &&
+           !control.refused);
     for (int raw = 0; raw < 2; raw++) {
         reset(true);
         if (!raw) {
@@ -2252,6 +2408,7 @@ int main(void)
     unconfigured_scrolling();
     offscreen_settings_interval();
     blocked_navigation();
+    refusal_only_from_login();
     cooldown_and_sessions();
     timeout_scene();
     chart_neighbours();
