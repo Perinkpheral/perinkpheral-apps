@@ -62,7 +62,9 @@ bool pair_is_crypto(const pair_t *pair)
 
 int32_t crypto_request_id(int32_t base_leg, int32_t quote_leg)
 {
-    return HOST_REQUEST_FIRST + 2 * (FIAT_TAG_MAX + 64 * base_leg + quote_leg);
+    /* The +1 on each leg keeps an unknown leg (-1) inside the crypto space
+     * too, so no crypto tag ever lands among the fiat tags. */
+    return HOST_REQUEST_FIRST + 2 * (FIAT_TAG_MAX + 64 * (base_leg + 1) + quote_leg + 1);
 }
 
 void crypto_leg_url(char *url, int32_t size, int32_t leg)
@@ -220,10 +222,10 @@ void crypto_leg_constant(history_t *result, const history_t *span)
     }
 }
 
-bool crypto_combine(const history_t *base, const history_t *quote, history_t *result)
+int32_t crypto_combine(const history_t *base, const history_t *quote, history_t *result)
 {
     if (base->count < 1 || base->count != quote->count || base->day != quote->day) {
-        return false;
+        return 0; /* the two legs do not span one window yet */
     }
     int64_t ratios[HISTORY_DAYS];
     int64_t max_abs = 0;
@@ -232,7 +234,7 @@ bool crypto_combine(const history_t *base, const history_t *quote, history_t *re
         int64_t whole = app_fixed_rescale(quote->values[i], quote->decimals, 8);
         int64_t ratio = app_fixed_ratio(part, whole, 8);
         if (ratio <= 0) {
-            return false;
+            return -1; /* the rate rounds to nothing: too small for eight decimals */
         }
         ratios[i] = ratio;
         if (ratio > max_abs) {
@@ -240,9 +242,12 @@ bool crypto_combine(const history_t *base, const history_t *quote, history_t *re
         }
     }
     int32_t decimals = fit_decimals(max_abs);
+    if (max_abs / pow10(8 - decimals) > INT32_MAX) {
+        return -1; /* the rate is too large for the int32 storage */
+    }
     *result = (history_t){ .day = base->day, .decimals = decimals, .count = base->count };
     for (int32_t i = 0; i < base->count; i++) {
         result->values[i] = (int32_t)app_fixed_rescale(ratios[i], 8, decimals);
     }
-    return true;
+    return 1;
 }

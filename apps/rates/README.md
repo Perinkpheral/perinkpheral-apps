@@ -40,8 +40,8 @@ ADA, DOGE, TRX, DOT, LINK, AVAX, LTC, ETC, XLM, UNI, ATOM, APT, ARB, NEAR, TON,
 SHIB, PEPE, FIL, ICP, SUI, TIA, POL, BCH, XMR, DASH. USD and USDT are the
 anchor; the codes EUR, GBP and AUD have candles of their own. A pair of two
 anchors such as `USD/USDT`, a side the source has no candles of such as
-`RUB/BTC`, and a cross too small for eight decimals such as `PEPE/BTC` show
-the no-rate message.
+`RUB/BTC`, and a cross too small or too large for eight decimals such as
+`PEPE/BTC` or `BTC/SHIB` show the no-rate message.
 
 Each side of a crypto pair is priced against the USD anchor from one source,
 and the app divides the two series point by point, so the chart holds the

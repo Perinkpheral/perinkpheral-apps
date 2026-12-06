@@ -56,8 +56,10 @@ static cooldown_t cooldown;
 static bool       cooldown_ready, cooldown_dirty;
 
 /* One response has a header and at most 30 short daily observations: a CSV
- * line or a candles candle. The OS delivers one stream at a time. Only LAST
- * can commit it. */
+ * line or a candles candle. A real 30-candle candles answer is about 5.6 KB,
+ * so the room above it covers longer quotes; an answer too large for the
+ * buffer is refused whole, never read truncated. The OS delivers one stream
+ * at a time. Only LAST can commit it. */
 static char    body[6144];
 static int32_t body_length = -1, body_status, body_request;
 
@@ -180,8 +182,8 @@ static void note_cooldown(int32_t status)
 }
 
 /* The two legs of one crypto pair, kept until both arrive: a candles answer
- * per leg against the USD anchor. Lost with the instance; the next poll
- * asks again. */
+ * per leg against the USD anchor. A reload or a settings edit drops them;
+ * the next poll asks again. */
 typedef struct {
     history_t base, quote;
     uint8_t   ready[2]; /* 0 missing, 1 ready, 2 failed */
@@ -212,7 +214,11 @@ static void try_combine(int32_t index)
         quote = state->quote;
     }
     quote_t fresh = { .id = selected->id };
-    if (!crypto_combine(&base, &quote, &fresh.history)) {
+    int32_t combined = crypto_combine(&base, &quote, &fresh.history);
+    if (combined < 0) {
+        /* No candles can change the size of this rate: a permanent no-rate. */
+        fresh.status = 404;
+    } else if (combined == 0) {
         fresh.status = HOST_FAILED_NO_ANSWER;
     }
     store_quote(&fresh);
@@ -341,7 +347,8 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
         history_t parsed = { 0 };
         if ((flags & HOST_DATA_FAILED) == 0 && status >= 200 && status < 300 && body_length >= 0) {
             body[body_length] = 0;
-            if (crypto_leg_parse(body, &parsed)) {
+            int32_t today = (int32_t)(time_now() / 86400);
+            if (crypto_leg_parse(body, &parsed) && (today <= 0 || parsed.day <= today)) {
                 if (leg == 0) {
                     leg_states[index].base = parsed;
                 } else {
@@ -502,6 +509,10 @@ void app_on_blur(void)
 void app_on_settings(void)
 {
     body_request = 0;
+    /* A late answer of the old list must not meet the legs of a new one. */
+    for (int i = 0; i < PAIRS_MAX; i++) {
+        leg_states[i] = (legs_t){ 0 };
+    }
     load_pairs();
     if (navigation.index >= pair_count) {
         navigation.index = 0;

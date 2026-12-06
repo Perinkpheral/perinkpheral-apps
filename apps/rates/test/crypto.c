@@ -7,10 +7,28 @@ static const char candles[] = "[[1796169600000,\"40000.0\",\"41000.0\",\"39000.0
                               "[1796256000000,\"41000.0\",\"42000.0\",\"40000.0\",\"41000.00000000\","
                               "\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"]]";
 
+/* The same two days at other closes: a quote leg, and a base leg far above
+ * the tiny ones, for the crosses no fixed-point window can hold. */
+static const char candles_quote[] =
+    "[[1796169600000,\"2000.0\",\"2000.0\",\"2000.0\",\"2000.00000000\",\"1\"],"
+    "[1796256000000,\"2100.0\",\"2100.0\",\"2100.0\",\"2100.00000000\",\"1\"]]";
+static const char candles_high[] =
+    "[[1796169600000,\"85000.0\",\"85000.0\",\"85000.0\",\"85000.00000000\",\"1\"],"
+    "[1796256000000,\"86000.0\",\"86000.0\",\"86000.0\",\"86000.00000000\",\"1\"]]";
+static const char candles_low[] =
+    "[[1796169600000,\"0.00001\",\"0.00001\",\"0.00001\",\"0.00001000\",\"1\"],"
+    "[1796256000000,\"0.000011\",\"0.000011\",\"0.000011\",\"0.00001100\",\"1\"]]";
+
 static void expect_screen(const char *text)
 {
     standin_draw();
     assert(strstr(standin()->draw_text, text));
+}
+
+static void expect_not_screen(const char *text)
+{
+    standin_draw();
+    assert(!strstr(standin()->draw_text, text));
 }
 
 static void test_parse(void)
@@ -33,6 +51,9 @@ static void test_parse(void)
     assert(pair_parse("USD/BTC", &pair) && pair_request_id(&pair) == crypto_request_id(0, 1));
     assert(pair_parse("USDT/BTC", &pair) && crypto_leg(pair.base) == 0);
     assert(pair_parse("RUB/BTC", &pair) && pair_is_crypto(&pair) && crypto_leg(pair.base) < 0);
+    /* An unknown leg stays above the fiat tag space, not inside it. */
+    assert(pair_request_id(&pair) > HOST_REQUEST_FIRST + 2 * FIAT_TAG_MAX);
+    assert(pair_parse("ZZZ/ZXP", &pair) && pair_request_id(&pair) < HOST_REQUEST_FIRST + 2 * FIAT_TAG_MAX);
     assert(pair_parse("EUR/BTC", &pair) && crypto_leg(pair.base) == 1 + CRYPTO_SYMBOLS_MAX);
 }
 
@@ -59,13 +80,24 @@ static void test_leg(void)
     assert(constant.values[0] == 100000000);
 
     history_t rate;
-    assert(crypto_combine(&history, &constant, &rate));
+    assert(crypto_combine(&history, &constant, &rate) == 1);
     assert(rate.day == 20790 && rate.count == 2 && rate.decimals == 4);
     assert(rate.values[0] == 400000000 && rate.values[1] == 410000000);
 
     history_t wrong = history;
     wrong.count = 1;
-    assert(!crypto_combine(&wrong, &constant, &rate));
+    assert(crypto_combine(&wrong, &constant, &rate) == 0);
+
+    /* Crosses beyond the int32 window are refused, not wrapped: 85000 over
+     * 0.00001 reads as a rate near 8.5e9, eight decimals cannot hold it. */
+    history_t high, low;
+    char      body_high[sizeof candles_high], body_low[sizeof candles_low];
+    strcpy(body_high, candles_high);
+    strcpy(body_low, candles_low);
+    assert(crypto_leg_parse(body_high, &high));
+    assert(crypto_leg_parse(body_low, &low));
+    assert(crypto_combine(&high, &low, &rate) == -1);
+    assert(crypto_combine(&low, &high, &rate) == -1);
 }
 
 int main(void)
@@ -74,6 +106,7 @@ int main(void)
     test_leg();
 
     standin_reset();
+    standin_clock(1796342400LL); /* a clock after the candles below */
     standin_handlers.on_draw = app_on_draw;
     standin_set("codes", "BTC/USD\nRUB/BTC\nEUR/BTC\nUSD/USDT\nUSD/JPY");
     app_on_load();
@@ -106,5 +139,27 @@ int main(void)
 
     app_on_button(BTN_DOWN_PRESSED);
     expect_screen("USD / JPY");
+
+    /* A settings edit while legs are in flight must drop the old legs: the
+     * late answer of the old list may not meet the legs of a new pair. */
+    standin_reset();
+    standin_clock(1796342400LL);
+    standin_handlers.on_draw = app_on_draw;
+    standin_set("codes", "EUR/BTC\nETH/USD");
+    app_on_load();
+    app_on_focus();
+    app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
+    deliver(pairs[0].id, candles, 200);
+    deliver(pairs[0].id + 1, candles_quote, 200);
+    expect_screen("20.00000000");
+
+    standin_set("codes", "ETH/USD\nEUR/BTC");
+    app_on_settings();
+    deliver(pairs[0].id, candles_high, 200);
+    expect_screen("ETH / USD");
+    expect_not_screen("42.5"); /* the stale EUR quote leg is gone */
+    app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
+    deliver(pairs[0].id, candles_high, 200);
+    expect_screen("85000.0000");
     return 0;
 }

@@ -29,5 +29,7 @@ void    crypto_leg_url(char *url, int32_t size, int32_t leg);
 bool crypto_leg_parse(char *body, history_t *result);
 /* The USD leg over the days another leg spans. */
 void crypto_leg_constant(history_t *result, const history_t *span);
-/* part / whole, day by day, into one series. Both legs must span one window. */
-bool crypto_combine(const history_t *base, const history_t *quote, history_t *result);
+/* part / whole, day by day, into one series. Both legs must span one window.
+ * 1 combined; 0 the windows do not match yet, ask again; -1 the rate never
+ * fits the fixed-point range, the pair has no rate at all. */
+int32_t crypto_combine(const history_t *base, const history_t *quote, history_t *result);

@@ -54,7 +54,8 @@ bool pair_parse(const char *item, pair_t *pair)
 }
 
 /* Fiat pairs keep their six base-26 digits; crypto pairs take a tag space
- * above them, so saved quotes of one kind never collide with the other. */
+ * above them for every leg, unknown ones included, so saved quotes of one
+ * kind never collide with the other. */
 int32_t pair_request_id(const pair_t *pair)
 {
     if (pair_is_crypto(pair)) {
