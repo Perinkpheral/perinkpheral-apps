@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <string.h>
 #include "../history.c"
+#include "../crypto.c"
 
 static const pair_t yen_yuan = { "JPY", "CNY" };
 static const char   header[] = "date,base,quote,rate\r\n";

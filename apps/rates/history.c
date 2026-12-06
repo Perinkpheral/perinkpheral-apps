@@ -3,22 +3,29 @@
 #include "app_days.h"
 #include "app_fixed.h"
 #include "app_values.h"
+#include "crypto.h"
 #include "host_api.h"
 
-static bool currency(const char *text, char code[4])
+/* Three to six letters, uppercased, or -1. Longer codes only exist for
+ * crypto symbols, which the table in crypto.c must know. */
+static int32_t code(const char *text, char out[CODE_MAX + 1])
 {
-    for (int i = 0; i < 3; i++) {
-        char c = text[i];
+    int32_t length = 0;
+    for (;;) {
+        char c = text[length];
         if (c >= 'a' && c <= 'z') {
             c += 'A' - 'a';
         }
-        if (c < 'A' || c > 'Z') {
-            return false;
+        if (c < 'A' || c > 'Z' || length >= CODE_MAX) {
+            break;
         }
-        code[i] = c;
+        out[length++] = c;
     }
-    code[3] = 0;
-    return true;
+    out[length] = 0;
+    if (length < 3 || (length > 3 && !crypto_known(out))) {
+        return -1;
+    }
+    return length;
 }
 
 static const char *skip_spaces(const char *text)
@@ -32,21 +39,28 @@ static const char *skip_spaces(const char *text)
 bool pair_parse(const char *item, pair_t *pair)
 {
     item = skip_spaces(item);
-    if (!currency(item, pair->base)) {
+    int32_t base_length = code(item, pair->base);
+    if (base_length < 0) {
         return false;
     }
-    item = skip_spaces(item + 3);
+    item = skip_spaces(item + base_length);
     if (*item != '/') {
         return false;
     }
     item = skip_spaces(item + 1);
-    return currency(item, pair->quote) && *skip_spaces(item + 3) == '\0' &&
+    int32_t quote_length = code(item, pair->quote);
+    return quote_length > 0 && *skip_spaces(item + quote_length) == '\0' &&
            !app_text_equal(pair->base, pair->quote);
 }
 
-/* Six base-26 digits identify a request even after an unload or settings edit. */
+/* Fiat pairs keep their six base-26 digits; crypto pairs take a tag space
+ * above them for every leg, unknown ones included, so saved quotes of one
+ * kind never collide with the other. */
 int32_t pair_request_id(const pair_t *pair)
 {
+    if (pair_is_crypto(pair)) {
+        return crypto_request_id(crypto_leg(pair->base), crypto_leg(pair->quote));
+    }
     int32_t value = 0;
     for (int i = 0; i < 3; i++) {
         value = value * 26 + (pair->base[i] - 'A');

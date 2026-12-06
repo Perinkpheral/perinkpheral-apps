@@ -1,0 +1,17 @@
+{
+  "app": "apps/rates",
+  "at": 1796227200,
+  "tz": "Europe/Moscow",
+  "store": {
+    "codes": "BTC/USD\nEUR/BTC\nUSDT/BTC"
+  },
+  "mocks": "../../apps/rates/test/mocks.json",
+  "steps": [
+    "wait 3",
+    "shot btc-usd",
+    "press 3",
+    "shot eur-btc",
+    "press 3",
+    "shot usdt-btc"
+  ]
+}

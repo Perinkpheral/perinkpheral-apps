@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: MIT */
-#include "app_days.h"
 #include "app_nav.h"
 #include "app_state.h"
 #include "app_ui.h"
 #include "history.h"
+#include "crypto.h"
 #include <stddef.h>
 #include "strings.h"
 #include "chart.h"
@@ -14,6 +14,8 @@
 typedef struct {
     pair_t  pair;
     int32_t id;
+    bool    crypto;
+    int32_t base_leg, quote_leg;
 } configured_pair_t;
 static configured_pair_t pairs[PAIRS_MAX];
 static int32_t           pair_count;
@@ -52,9 +54,12 @@ typedef struct {
 static cooldown_t cooldown;
 static bool       cooldown_ready, cooldown_dirty;
 
-/* One CSV response has a header and at most 30 short daily observations.
- * The OS delivers one stream at a time. Only LAST can commit it. */
-static char    body[2048];
+/* One response has a header and at most 30 short daily observations: a CSV
+ * line or a candles candle. A real 30-candle candles answer is about 5.6 KB,
+ * so the room above it covers longer quotes; an answer too large for the
+ * buffer is refused whole, never read truncated. The OS delivers one stream
+ * at a time. Only LAST can commit it. */
+static char    body[6144];
 static int32_t body_length = -1, body_status, body_request;
 
 static int32_t pair_index(int32_t id)
@@ -78,7 +83,14 @@ static void load_pairs(void)
         if (pair_parse(item, &next.pair)) {
             next.id = pair_request_id(&next.pair);
             if (pair_index(next.id) >= 0) {
+                /* Two lines ending at one request id are one pair; the
+                 * second line loses its screen. */
                 continue;
+            }
+            if (pair_is_crypto(&next.pair)) {
+                next.crypto = true;
+                next.base_leg = crypto_leg(next.pair.base);
+                next.quote_leg = crypto_leg(next.pair.quote);
             }
         }
         pairs[pair_count++] = next;
@@ -170,6 +182,87 @@ static void note_cooldown(int32_t status)
     }
 }
 
+/* The two legs of one crypto pair, kept until both arrive: a candles answer
+ * per leg against the USD anchor. A reload or a settings edit drops them;
+ * the next poll asks again. */
+typedef struct {
+    history_t base, quote;
+    uint8_t   ready[2]; /* 0 missing, 1 ready, 2 failed */
+    int32_t   failed[2];
+} legs_t;
+static legs_t leg_states[PAIRS_MAX];
+
+static void try_combine(int32_t index)
+{
+    const configured_pair_t *selected = &pairs[index];
+    const legs_t            *state = &leg_states[index];
+    if (state->ready[0] != 1 || state->ready[1] != 1) {
+        if (state->ready[0] == 2 || state->ready[1] == 2) {
+            int32_t status = state->ready[0] == 2 ? state->failed[0] : state->failed[1];
+            store_quote(&(quote_t){ .id = selected->id, .status = status });
+        }
+        return;
+    }
+    history_t base = { 0 }, quote = { 0 };
+    if (selected->base_leg == 0) {
+        crypto_leg_constant(&base, &state->quote);
+    } else {
+        base = state->base;
+    }
+    if (selected->quote_leg == 0) {
+        crypto_leg_constant(&quote, &state->base);
+    } else {
+        quote = state->quote;
+    }
+    quote_t fresh = { .id = selected->id };
+    int32_t combined = crypto_combine(&base, &quote, &fresh.history);
+    if (combined < 0) {
+        /* No candles can change the size of this rate: a permanent no-rate. */
+        fresh.status = 404;
+    } else if (combined == 0) {
+        fresh.status = HOST_FAILED_NO_ANSWER;
+    }
+    store_quote(&fresh);
+}
+
+static void fail_leg(int32_t index, int32_t leg, int32_t status)
+{
+    leg_states[index].ready[leg] = 2;
+    leg_states[index].failed[leg] = status;
+    try_combine(index);
+}
+
+static void refresh_crypto(int32_t index)
+{
+    const configured_pair_t *selected = &pairs[index];
+    leg_states[index] = (legs_t){ 0 };
+    if (selected->base_leg < 0 || selected->quote_leg < 0 ||
+        (selected->base_leg == 0 && selected->quote_leg == 0)) {
+        /* The source knows no candles of this combination, and two anchors
+         * share one: there is nothing to ask for. */
+        store_quote(&(quote_t){ .id = selected->id, .status = 404 });
+        return;
+    }
+    if (selected->base_leg == 0) {
+        leg_states[index].ready[0] = 1;
+    }
+    if (selected->quote_leg == 0) {
+        leg_states[index].ready[1] = 1;
+    }
+    for (int32_t leg = 0; leg < 2; leg++) {
+        int32_t symbol = leg == 0 ? selected->base_leg : selected->quote_leg;
+        if (symbol == 0) {
+            continue;
+        }
+        char url[96];
+        crypto_leg_url(url, sizeof url, symbol);
+        if (http_send(selected->id + leg, HOST_HTTP_GET, url, app_text_length(url), "", 0, "", 0) !=
+            HOST_OK) {
+            fail_leg(index, leg, HOST_FAILED_NO_ANSWER);
+        }
+    }
+}
+
 static void request_pair(const configured_pair_t *selected, int32_t day)
 {
     char url[128];
@@ -192,7 +285,11 @@ static void refresh(int32_t status)
         if (status < 0) {
             store_quote(&(quote_t){ .id = pairs[i].id, .status = status });
         } else if (!cooling_down()) {
-            request_pair(&pairs[i], day);
+            if (pairs[i].crypto) {
+                refresh_crypto(i);
+            } else {
+                request_pair(&pairs[i], day);
+            }
         }
     }
 }
@@ -244,6 +341,47 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
     body_request = 0;
     int32_t index = pair_index(request & ~1);
     if (index < 0) {
+        return;
+    }
+    if (pairs[index].crypto) {
+        int32_t   leg = request & 1;
+        history_t parsed = { 0 };
+        int32_t   stale = 0;
+        if ((flags & HOST_DATA_FAILED) == 0 && status >= 200 && status < 300 && body_length >= 0) {
+            body[body_length] = 0;
+            int32_t today = (int32_t)(time_now() / 86400);
+            if (crypto_leg_parse(body, &parsed) && (today <= 0 || parsed.day <= today)) {
+                /* A listed market publishes a candle every UTC day; one
+                 * older than a couple of days means the source stopped
+                 * pricing this side. */
+                if (today > 0 && parsed.day + 2 < today) {
+                    stale = 1;
+                } else if (leg == 0) {
+                    leg_states[index].base = parsed;
+                    leg_states[index].ready[leg] = 1;
+                } else {
+                    leg_states[index].quote = parsed;
+                    leg_states[index].ready[leg] = 1;
+                }
+            }
+        }
+        if (leg_states[index].ready[leg] != 1) {
+            /* A completed but unparseable body is a server problem, not a
+             * property of the pair: the transient message, as the fiat path
+             * gives it. A stopped leg is permanent instead. */
+            int32_t failure;
+            if (stale) {
+                failure = 404;
+            } else if (status >= 200 && status < 300) {
+                failure = HOST_FAILED_NO_ANSWER;
+            } else {
+                failure = status;
+            }
+            fail_leg(index, leg, failure > 0 ? failure : HOST_FAILED_NO_ANSWER);
+        } else {
+            try_combine(index);
+        }
+        screen_redraw(HOST_REDRAW_NORMAL);
         return;
     }
     quote_t fresh = { .id = pairs[index].id, .status = status };
@@ -341,6 +479,9 @@ void app_on_load(void)
     saved_rotating = rotating;
     navigation = (navigation_t){ 0 };
     body_request = 0;
+    for (int i = 0; i < PAIRS_MAX; i++) {
+        leg_states[i] = (legs_t){ 0 };
+    }
 }
 
 void app_on_terminate(void)
@@ -387,6 +528,10 @@ void app_on_blur(void)
 void app_on_settings(void)
 {
     body_request = 0;
+    /* A late answer of the old list must not meet the legs of a new one. */
+    for (int i = 0; i < PAIRS_MAX; i++) {
+        leg_states[i] = (legs_t){ 0 };
+    }
     load_pairs();
     if (navigation.index >= pair_count) {
         navigation.index = 0;
@@ -437,7 +582,7 @@ static void draw_centered(int32_t center, int32_t y, int32_t font, const char *t
 
 static void draw_pair_title(const pair_t *pair)
 {
-    char       title[sizeof "USD / EUR"];
+    char       title[sizeof "XXXXXX / YYYYYY"];
     app_text_t text;
     app_text_start(&text, title, sizeof title);
     app_text_add(&text, pair->base);
@@ -500,17 +645,6 @@ void app_on_draw(void)
     } else {
         draw_centered(width / 2, chart_top + 30, HOST_FONT_SMALL, app_string(STR_NO_HISTORY));
     }
-    char    caption[64];
-    int32_t year, month, day;
-    app_date_from_days(history->day, &year, &month, &day);
-    app_text_t text;
-    app_text_start(&text, caption, sizeof caption);
-    app_text_add(&text, app_string(STR_PERIOD));
-    app_text_add(&text, " · ");
-    app_text_add_number(&text, day);
-    app_text_add(&text, "/");
-    app_text_add_number(&text, month);
-    app_text_add(&text, "/");
-    app_text_add_number(&text, year);
-    draw_centered(width / 2, height - caption_height - 4, HOST_FONT_SMALL, caption);
+    draw_centered(width / 2, height - caption_height - 4, HOST_FONT_SMALL,
+                  app_string(selected->crypto ? STR_SOURCE_CRYPTO : STR_SOURCE_FIAT));
 }

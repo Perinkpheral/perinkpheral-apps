@@ -798,28 +798,28 @@
     {
       "name": "rates",
       "title": "Exchange rates",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 11365,
-          "sha256": "7d155a8adee1a36f7ed1ffe59551bff5d9d663cc4d07647072605721c713f285"
+          "size": 14972,
+          "sha256": "b16ebf999e2137ebd45ec79d638d4d9ee88dff2d8dafb0155b2de7ed7bd3c970"
         },
         {
           "name": "manifest.ru",
-          "size": 447,
-          "sha256": "ac1ea98e538cd38d7153c33404597a2b5d2ce934c1328ba1bc80cfefc4a38704"
+          "size": 477,
+          "sha256": "5944ae7655d8de1e52e11d961946e977e79b6da0747d5ed8fd4d03ef48224be0"
         },
         {
           "name": "strings.ru",
-          "size": 189,
-          "sha256": "5b1f268bbf5f4e55998ac66c377cde902c67860f76bddacc14f0b339168c9336"
+          "size": 199,
+          "sha256": "d8fc6dc727ef57a98a3168c8225a6a79be134bc1e8c5f03b76451c284920a3a4"
         },
         {
           "name": "manifest.json",
-          "size": 1191,
-          "sha256": "04778dd9ebfb73b9488ef7805d5badde6f9899f756e41749d43322412851e921"
+          "size": 1236,
+          "sha256": "3c81f531064d0e5326db947c650872f70b7f15fc70eb3cb82dc4a2b55edc758d"
         }
       ],
       "author": "Perinkpheral",
@@ -837,11 +837,11 @@
         ".....#.....",
         "..........."
       ],
-      "description": "Exchange rates from the ECB and MNB via Frankfurter",
+      "description": "Exchange rates from Frankfurter (ECB, MNB) and Binance",
       "translations": {
         "ru": {
           "title": "\u041a\u0443\u0440\u0441\u044b \u0432\u0430\u043b\u044e\u0442",
-          "description": "\u041a\u0443\u0440\u0441\u044b \u0415\u0426\u0411 \u0438 \u041d\u0430\u0446\u0431\u0430\u043d\u043a\u0430 \u0412\u0435\u043d\u0433\u0440\u0438\u0438 \u0447\u0435\u0440\u0435\u0437 Frankfurter"
+          "description": "\u041a\u0443\u0440\u0441\u044b \u0415\u0426\u0411 \u0438 \u041d\u0430\u0446\u0431\u0430\u043d\u043a\u0430 \u0412\u0435\u043d\u0433\u0440\u0438\u0438 \u0447\u0435\u0440\u0435\u0437 Frankfurter \u0438 Binance"
         }
       }
     },

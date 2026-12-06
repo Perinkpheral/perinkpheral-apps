@@ -28,7 +28,7 @@ int main(void)
     expect_title("USD / EUR");
     assert(strstr(standin()->draw_text, "0.9212"));
     assert(strstr(standin()->draw_text, app_string(STR_SAVE_FAILED)));
-    assert(strstr(standin()->draw_text, "2/12/2026"));
+    assert(strstr(standin()->draw_text, app_string(STR_SOURCE_FIAT)));
     app_on_button(BTN_UP_PRESSED);
     app_on_button(BTN_UP_PRESSED);
     expect_title("EUR / RUB");
