@@ -4,6 +4,7 @@
 #include <string.h>
 #include "../rates.c"
 #include "../history.c"
+#include "../crypto.c"
 #include "standin.h"
 
 #define CSV_HEADER "date,base,quote,rate\n"

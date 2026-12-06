@@ -4,6 +4,7 @@
 #include "app_state.h"
 #include "app_ui.h"
 #include "history.h"
+#include "crypto.h"
 #include <stddef.h>
 #include "strings.h"
 #include "chart.h"
@@ -14,6 +15,8 @@
 typedef struct {
     pair_t  pair;
     int32_t id;
+    bool    crypto;
+    int32_t base_leg, quote_leg;
 } configured_pair_t;
 static configured_pair_t pairs[PAIRS_MAX];
 static int32_t           pair_count;
@@ -52,9 +55,10 @@ typedef struct {
 static cooldown_t cooldown;
 static bool       cooldown_ready, cooldown_dirty;
 
-/* One CSV response has a header and at most 30 short daily observations.
- * The OS delivers one stream at a time. Only LAST can commit it. */
-static char    body[2048];
+/* One response has a header and at most 30 short daily observations: a CSV
+ * line or a candles candle. The OS delivers one stream at a time. Only LAST
+ * can commit it. */
+static char    body[6144];
 static int32_t body_length = -1, body_status, body_request;
 
 static int32_t pair_index(int32_t id)
@@ -79,6 +83,11 @@ static void load_pairs(void)
             next.id = pair_request_id(&next.pair);
             if (pair_index(next.id) >= 0) {
                 continue;
+            }
+            if (pair_is_crypto(&next.pair)) {
+                next.crypto = true;
+                next.base_leg = crypto_leg(next.pair.base);
+                next.quote_leg = crypto_leg(next.pair.quote);
             }
         }
         pairs[pair_count++] = next;
@@ -170,6 +179,82 @@ static void note_cooldown(int32_t status)
     }
 }
 
+/* The two legs of one crypto pair, kept until both arrive: a candles answer
+ * per leg against the USD anchor. Lost with the instance; the next poll
+ * asks again. */
+typedef struct {
+    int32_t   id;
+    history_t base, quote;
+    uint8_t   ready[2]; /* 0 missing, 1 ready, 2 failed */
+    int32_t   failed[2];
+} legs_t;
+static legs_t leg_states[PAIRS_MAX];
+
+static void try_combine(int32_t index)
+{
+    const configured_pair_t *selected = &pairs[index];
+    const legs_t            *state = &leg_states[index];
+    if (state->ready[0] != 1 || state->ready[1] != 1) {
+        if (state->ready[0] == 2 || state->ready[1] == 2) {
+            int32_t status = state->ready[0] == 2 ? state->failed[0] : state->failed[1];
+            store_quote(&(quote_t){ .id = selected->id, .status = status });
+        }
+        return;
+    }
+    history_t base = { 0 }, quote = { 0 };
+    if (selected->base_leg == 0) {
+        crypto_leg_constant(&base, &state->quote);
+    } else {
+        base = state->base;
+    }
+    if (selected->quote_leg == 0) {
+        crypto_leg_constant(&quote, &state->base);
+    } else {
+        quote = state->quote;
+    }
+    quote_t fresh = { .id = selected->id };
+    if (!crypto_combine(&base, &quote, &fresh.history)) {
+        fresh.status = HOST_FAILED_NO_ANSWER;
+    }
+    store_quote(&fresh);
+}
+
+static void fail_leg(int32_t index, int32_t leg, int32_t status)
+{
+    leg_states[index].ready[leg] = 2;
+    leg_states[index].failed[leg] = status;
+    try_combine(index);
+}
+
+static void refresh_crypto(int32_t index)
+{
+    const configured_pair_t *selected = &pairs[index];
+    leg_states[index] = (legs_t){ .id = selected->id };
+    if (selected->base_leg < 0 || selected->quote_leg < 0) {
+        /* The source knows no candles of this combination. */
+        store_quote(&(quote_t){ .id = selected->id, .status = 404 });
+        return;
+    }
+    if (selected->base_leg == 0) {
+        leg_states[index].ready[0] = 1;
+    }
+    if (selected->quote_leg == 0) {
+        leg_states[index].ready[1] = 1;
+    }
+    for (int32_t leg = 0; leg < 2; leg++) {
+        int32_t symbol = leg == 0 ? selected->base_leg : selected->quote_leg;
+        if (symbol == 0) {
+            continue;
+        }
+        char url[96];
+        crypto_leg_url(url, sizeof url, symbol);
+        if (http_send(selected->id + leg, HOST_HTTP_GET, url, app_text_length(url), "", 0, "", 0) !=
+            HOST_OK) {
+            fail_leg(index, leg, HOST_FAILED_NO_ANSWER);
+        }
+    }
+}
+
 static void request_pair(const configured_pair_t *selected, int32_t day)
 {
     char url[128];
@@ -192,7 +277,11 @@ static void refresh(int32_t status)
         if (status < 0) {
             store_quote(&(quote_t){ .id = pairs[i].id, .status = status });
         } else if (!cooling_down()) {
-            request_pair(&pairs[i], day);
+            if (pairs[i].crypto) {
+                refresh_crypto(i);
+            } else {
+                request_pair(&pairs[i], day);
+            }
         }
     }
 }
@@ -244,6 +333,28 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
     body_request = 0;
     int32_t index = pair_index(request & ~1);
     if (index < 0) {
+        return;
+    }
+    if (pairs[index].crypto) {
+        int32_t   leg = request & 1;
+        history_t parsed = { 0 };
+        if ((flags & HOST_DATA_FAILED) == 0 && status >= 200 && status < 300 && body_length >= 0) {
+            body[body_length] = 0;
+            if (crypto_leg_parse(body, &parsed)) {
+                if (leg == 0) {
+                    leg_states[index].base = parsed;
+                } else {
+                    leg_states[index].quote = parsed;
+                }
+                leg_states[index].ready[leg] = 1;
+            }
+        }
+        if (leg_states[index].ready[leg] != 1) {
+            fail_leg(index, leg, status > 0 ? status : HOST_FAILED_NO_ANSWER);
+        } else {
+            try_combine(index);
+        }
+        screen_redraw(HOST_REDRAW_NORMAL);
         return;
     }
     quote_t fresh = { .id = pairs[index].id, .status = status };
@@ -341,6 +452,9 @@ void app_on_load(void)
     saved_rotating = rotating;
     navigation = (navigation_t){ 0 };
     body_request = 0;
+    for (int i = 0; i < PAIRS_MAX; i++) {
+        leg_states[i] = (legs_t){ 0 };
+    }
 }
 
 void app_on_terminate(void)
@@ -437,7 +551,7 @@ static void draw_centered(int32_t center, int32_t y, int32_t font, const char *t
 
 static void draw_pair_title(const pair_t *pair)
 {
-    char       title[sizeof "USD / EUR"];
+    char       title[sizeof "XXXXXX / YYYYYY"];
     app_text_t text;
     app_text_start(&text, title, sizeof title);
     app_text_add(&text, pair->base);

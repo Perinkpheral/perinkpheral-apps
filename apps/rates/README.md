@@ -27,10 +27,24 @@ GBP/CHF
 ```
 
 `JPY/CNY` shows yuan per yen. Reverse the codes to see yen per yuan. Use two
-different three-letter currency codes. Lowercase letters and spaces around
+different currency codes. Lowercase letters and spaces around
 the slash are accepted, so `eur / usd` and `EUR/USD` share one screen.
 The app shows up to eight entries. A malformed entry
 shows the expected format on its screen.
+
+## Crypto pairs
+
+A pair is a crypto pair when one of its codes is a crypto symbol: `BTC/USD`,
+`USDT/BTC`, `ETH/USD` and so on. Symbols: BTC, ETH, USDT, USDC, BNB, SOL, XRP,
+ADA, DOGE, TRX, DOT, LINK, AVAX, LTC, ETC, XLM, UNI, ATOM, APT, ARB, NEAR, TON,
+SHIB, PEPE, FIL, ICP, SUI, TIA, POL, BCH, XMR, DASH. USD and USDT are the
+anchor; the codes EUR, GBP and AUD have candles of their own; any other
+combination shows the no-rate message.
+
+Each side of a crypto pair is priced against the USD anchor from one source,
+and the app divides the two series point by point, so the chart holds the
+rate of the pair you chose. Values are daily closes, the same daily rhythm
+the fiat screens keep. Fiat pairs stay on Frankfurter exactly as before.
 
 The default list is `EUR/USD`, `GBP/USD` and `USD/RUB`, in that order.
 Replace any saved single code with a full pair. Saving the list schedules a refresh.

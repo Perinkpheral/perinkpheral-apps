@@ -2,14 +2,15 @@
   "name": "rates",
   "title": "Exchange rates",
   "author": "Perinkpheral",
-  "description": "Exchange rates from the ECB and MNB via Frankfurter",
-  "version": "0.2.4",
+  "description": "Exchange rates from Frankfurter (ECB, MNB) and Binance",
+  "version": "0.2.5",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "raw",
   "fullscreen": false,
   "hosts": [
-    "api.frankfurter.dev"
+    "api.frankfurter.dev",
+    "api.binance.com"
   ],
   "polls": [
     {
@@ -21,7 +22,7 @@
       "key": "codes",
       "type": "list",
       "title": "Currency pairs",
-      "help": "Example: EUR/USD",
+      "help": "Example: EUR/USD, BTC/USD, USDT/BTC",
       "default": [
         "EUR/USD",
         "GBP/USD",

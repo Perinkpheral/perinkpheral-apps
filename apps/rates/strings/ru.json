@@ -1,11 +1,11 @@
 {
   "manifest": {
     "title": "Курсы валют",
-    "description": "Курсы ЕЦБ и Нацбанка Венгрии через Frankfurter",
+    "description": "Курсы ЕЦБ и Нацбанка Венгрии через Frankfurter и Binance",
     "settings": {
       "codes": {
         "title": "Валютные пары",
-        "help": "Пример: EUR/USD"
+        "help": "Пример: EUR/USD, BTC/USD, USDT/BTC"
       },
       "every": {
         "title": "Обновление",

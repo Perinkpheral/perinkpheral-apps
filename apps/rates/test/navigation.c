@@ -3,6 +3,7 @@
 #include <string.h>
 #include "../rates.c"
 #include "../history.c"
+#include "../crypto.c"
 #include "standin.h"
 static void headers_and_wrap(void)
 {
