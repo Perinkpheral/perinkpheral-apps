@@ -6,8 +6,8 @@
 
 /* Crypto pairs come from one source: Binance daily candles of SYMBOL-USDT.
  * Every side of a crypto pair becomes a leg against that anchor: a known
- * symbol is its own candle series, USD is the constant 1, and a few fiat
- * currencies have candles of their own. Legs are combined point by point
+ * symbol is its own candle series, the anchor USD and USDT are the constant
+ * 1, and a few fiat currencies have candles of their own. Legs are combined point by point
  * into the rate of the pair, so any supported combination works. */
 
 #define CRYPTO_SYMBOLS_MAX 32
