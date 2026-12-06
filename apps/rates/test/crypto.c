@@ -128,6 +128,105 @@ static void test_leg(void)
     assert(rate.count == 1 && rate.values[0] == 102500000);
 }
 
+static void start(const char *codes)
+{
+    standin_reset();
+    standin_clock(1796342400LL);
+    standin_handlers.on_draw = app_on_draw;
+    standin_set("codes", codes);
+    app_on_load();
+    app_on_focus();
+}
+
+/* Any delivery to another application unloads this one, on the screen too:
+ * the instance that reads an answer is not the one that asked. */
+static void reload(void)
+{
+    app_on_blur();
+    app_on_terminate();
+    app_on_load();
+    app_on_focus();
+}
+
+static bool asked(int32_t tag)
+{
+    for (int32_t i = 0; i < standin()->request_count; i++) {
+        if (standin()->requests[i].tag == tag) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void reloaded_between_answers(void)
+{
+    /* One leg and the anchor: the anchor is known from the pair itself. */
+    start("BTC/USD\nUSD/BTC");
+    app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
+    assert(standin()->request_count == 2 && asked(pairs[0].id) && asked(pairs[1].id + 1));
+    reload();
+    deliver(pairs[0].id, candles, 200);
+    expect_screen("41000.0000");
+    reload();
+    deliver(pairs[1].id + 1, candles, 200);
+    assert(find_quote(pairs[1].id)->history.count == 2);
+    /* 1 / 41000, the last close. */
+    assert(find_quote(pairs[1].id)->history.values[1] == 2439);
+
+    /* Two legs: the base leg waits in the store for the quote leg, and the
+     * pairs take turns, so one kept leg serves them all. */
+    start("EUR/BTC\nETH/BTC\nBTC/USD");
+    app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
+    assert(standin()->request_count == 2 && asked(pairs[0].id) && asked(pairs[2].id));
+    reload();
+    deliver(pairs[0].id, candles, 200);
+    assert(standin()->request_count == 3 && asked(pairs[0].id + 1) && !find_quote(pairs[0].id));
+    reload();
+    deliver(pairs[0].id + 1, candles_quote, 200);
+    /* The price is the last close of both legs, 41000 over 2100. */
+    expect_screen("19.52380952");
+    assert(find_quote(pairs[0].id)->history.values[1] == 1952380952);
+    /* The first pair is whole: the second one starts. */
+    assert(standin()->request_count == 4 && asked(pairs[1].id));
+    reload();
+    deliver(pairs[1].id, candles_high, 200);
+    reload();
+    deliver(pairs[1].id + 1, candles, 200);
+    /* 86000 over 41000. */
+    assert(find_quote(pairs[1].id)->history.values[1] == 209756098);
+    assert(find_quote(pairs[0].id)->history.values[1] == 1952380952);
+
+    /* A failed base leg ends its pair with the failure and lets the next
+     * pair go; no quote leg is asked for. */
+    start("EUR/BTC\nETH/BTC");
+    app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
+    reload();
+    app_on_data(pairs[0].id, NULL, 0, HOST_DATA_FAILED, HOST_FAILED_TIMEOUT);
+    assert(find_quote(pairs[0].id)->status == HOST_FAILED_NO_ANSWER);
+    assert(!asked(pairs[0].id + 1) && asked(pairs[1].id));
+}
+
+static void kept_leg_of_another_pair(void)
+{
+    /* A late quote leg of a pair whose base leg is not the kept one must
+     * not be divided against a stranger's: a failure, never a price. */
+    start("EUR/BTC\nETH/BTC");
+    app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
+    deliver(pairs[0].id, candles, 200);
+    reload();
+    deliver(pairs[1].id + 1, candles_quote, 200);
+    assert(find_quote(pairs[1].id)->status == HOST_FAILED_NO_ANSWER);
+    assert(!find_quote(pairs[1].id)->history.count);
+    /* The first pair still ends with its own kept leg. */
+    deliver(pairs[0].id + 1, candles_quote, 200);
+    assert(find_quote(pairs[0].id)->history.values[1] == 1952380952);
+
+    /* An answer under a tag no request of the pair uses changes nothing. */
+    start("BTC/USD");
+    deliver(pairs[0].id + 1, candles, 200);
+    assert(!find_quote(pairs[0].id));
+}
+
 int main(void)
 {
     test_parse();
@@ -178,30 +277,7 @@ int main(void)
     app_on_button(BTN_DOWN_PRESSED);
     expect_screen("USD / JPY");
 
-    /* A settings edit while legs are in flight must drop the old legs: the
-     * late answer of the old list may not meet the legs of a new pair. */
-    standin_reset();
-    standin_clock(1796342400LL);
-    standin_handlers.on_draw = app_on_draw;
-    standin_set("codes", "EUR/BTC\nETH/USD");
-    app_on_load();
-    app_on_focus();
-    app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
-    deliver(pairs[0].id, candles, 200);
-    deliver(pairs[0].id + 1, candles_quote, 200);
-    /* The price is the last close of both legs, 41000 over 2100. */
-    expect_screen("19.52380952");
-    assert(find_quote(pairs[0].id)->history.values[1] == 1952380952);
-
-    standin_set("codes", "ETH/USD\nEUR/BTC");
-    app_on_settings();
-    deliver(pairs[0].id, candles_high, 200);
-    expect_screen("ETH / USD");
-    /* The stale EUR quote leg is gone: nothing was combined and stored. */
-    assert(!find_quote(pairs[0].id));
-    app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
-    deliver(pairs[0].id, candles_high, 200);
-    expect_screen("85000.0000");
-    assert(find_quote(pairs[0].id)->history.values[1] == 860000000);
+    reloaded_between_answers();
+    kept_leg_of_another_pair();
     return 0;
 }

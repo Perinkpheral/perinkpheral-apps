@@ -15,6 +15,8 @@ static void upgrade_legacy_store(void)
     app_on_load();
     app_on_updated();
     assert(cache_ready && rotating && pair_count == 2);
+    /* The rotation preference moved into the shared value; its old key is gone. */
+    assert(!standin_value("rotating", NULL) && cooldown.rotating && !cooldown_dirty);
     assert(!standin_value("requests", NULL) && !standin_value("status", NULL));
     assert(!pairs[0].id && !pairs[1].id);
     refresh(0);
@@ -52,8 +54,9 @@ int main(void)
     app_on_load();
     assert(find_quote(id)->history.values[1] == 9212);
 
-    /* Both groups, full settings, rotation and a server cooldown share 2 KiB. */
-    char settings[256] = "USD/EUR\nJPY/CNY\nEUR/RUB\nCNY/RUB\nUSD/RUB\nCHF/JPY\nGBP/CHF\nAUD/CAD";
+    /* Both groups, full settings, rotation, a server cooldown and the kept
+     * leg of a two-leg crypto pair share 2 KiB. */
+    char settings[256] = "USD/EUR\nJPY/CNY\nEUR/RUB\nCNY/RUB\nUSD/RUB\nCHF/JPY\nGBP/CHF\nETH/BTC";
     while (strlen(settings) < sizeof settings - 1) {
         size_t at = strlen(settings);
         settings[at] = at % 8 == 7 ? '\n' : 'A';
@@ -67,6 +70,7 @@ int main(void)
     }
     app_on_button(BTN_OK_PRESSED);
     assert(pair_count == 8 && !dirty[0] && !dirty[1] && !cooldown_dirty);
+    assert(rotating == saved_rotating && cooldown.rotating == rotating);
     assert(standin_store_bytes() <= HOST_KV_TOTAL_MAX);
     app_on_load();
     for (int i = 0; i < pair_count; i++) {
