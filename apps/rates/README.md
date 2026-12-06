@@ -51,6 +51,11 @@ and the app divides the two series point by point, so the chart holds the
 rate of the pair you chose. Values are daily closes, the same daily rhythm
 the fiat screens keep. Fiat pairs stay on Frankfurter exactly as before.
 
+A pair with two priced sides, such as `ETH/BTC` or `BTC/EUR`, takes two
+requests. The app keeps the first answer in its store until the second
+arrives, and such pairs load one after another, so their screens fill in
+turn after a refresh.
+
 The default list is `EUR/USD`, `GBP/USD` and `USD/RUB`, in that order.
 Replace any saved single code with a full pair. Saving the list schedules a refresh.
 

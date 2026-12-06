@@ -46,11 +46,21 @@ static navigation_t navigation;
 static int32_t      rotating, saved_rotating;
 static bool         rotating_ready;
 
+/* What must outlive an instance beside the charts: the server's cooldown,
+ * the rotation preference, and the base leg of the one two-leg crypto pair
+ * in flight. Any delivery to another application unloads this one, on the
+ * screen too, so the first leg cannot wait for the second in memory. One
+ * value holds all three: a key for each would not fit the store beside
+ * eight saved charts and the settings at their longest. */
 typedef struct {
-    int32_t  version;
-    uint32_t boot;
-    int64_t  until;
+    int32_t   version;
+    uint32_t  boot;
+    int64_t   until;
+    int32_t   rotating;
+    int32_t   leg_id; /* the pair whose base leg is kept; 0 for none */
+    history_t leg;
 } cooldown_t;
+#define COOLDOWN_VERSION 2
 static cooldown_t cooldown;
 static bool       cooldown_ready, cooldown_dirty;
 
@@ -59,7 +69,7 @@ static bool       cooldown_ready, cooldown_dirty;
  * so the room above it covers longer quotes; an answer too large for the
  * buffer is refused whole, never read truncated. The OS delivers one stream
  * at a time. Only LAST can commit it. */
-static char    body[6144];
+static char    body[8192];
 static int32_t body_length = -1, body_status, body_request;
 
 static int32_t pair_index(int32_t id)
@@ -159,6 +169,18 @@ static void save_cooldown(void)
 {
     if (cooldown_dirty && cooldown_ready) {
         cooldown_dirty = !app_state_save("cooldown", &cooldown, sizeof cooldown);
+        if (!cooldown_dirty) {
+            saved_rotating = cooldown.rotating;
+        }
+    }
+}
+
+static void save_rotating(void)
+{
+    if (rotating_ready && rotating != saved_rotating) {
+        cooldown.rotating = rotating;
+        cooldown_dirty = true;
+        save_cooldown();
     }
 }
 
@@ -175,47 +197,41 @@ static void note_cooldown(int32_t status)
     if (delay > 0) {
         int64_t until = time_uptime_ms() + (int64_t)delay * 1000;
         if (cooldown.boot != time_boot_id() || until > cooldown.until) {
-            cooldown = (cooldown_t){ .version = 1, .boot = time_boot_id(), .until = until };
+            cooldown.boot = time_boot_id();
+            cooldown.until = until;
             cooldown_dirty = true;
             save_cooldown();
         }
     }
 }
 
-/* The two legs of one crypto pair, kept until both arrive: a candles answer
- * per leg against the USD anchor. A reload or a settings edit drops them;
- * the next poll asks again. */
-typedef struct {
-    history_t base, quote;
-    uint8_t   ready[2]; /* 0 missing, 1 ready, 2 failed */
-    int32_t   failed[2];
-} legs_t;
-static legs_t leg_states[PAIRS_MAX];
-
-static void try_combine(int32_t index)
+/* Each side of a crypto pair is a candles answer against the USD anchor, and
+ * the anchor itself is the constant 1 with nothing to ask for. A pair with
+ * one leg is whole in its one answer. A pair with two asks for the base leg,
+ * keeps it in the store, then asks for the quote leg; such pairs go one
+ * after another, so one kept leg is enough. Every answer is read with what
+ * the store holds: the instance that asked may be gone by then. */
+static bool two_legs(const configured_pair_t *selected)
 {
-    const configured_pair_t *selected = &pairs[index];
-    const legs_t            *state = &leg_states[index];
-    if (state->ready[0] != 1 || state->ready[1] != 1) {
-        if (state->ready[0] == 2 || state->ready[1] == 2) {
-            int32_t status = state->ready[0] == 2 ? state->failed[0] : state->failed[1];
-            store_quote(&(quote_t){ .id = selected->id, .status = status });
-        }
-        return;
-    }
-    history_t base = { 0 }, quote = { 0 };
-    if (selected->base_leg == 0) {
-        crypto_leg_constant(&base, &state->quote);
-    } else {
-        base = state->base;
-    }
-    if (selected->quote_leg == 0) {
-        crypto_leg_constant(&quote, &state->base);
-    } else {
-        quote = state->quote;
-    }
-    quote_t fresh = { .id = selected->id };
-    int32_t combined = crypto_combine(&base, &quote, &fresh.history);
+    return selected->crypto && selected->base_leg > 0 && selected->quote_leg > 0;
+}
+
+static bool send_leg(const configured_pair_t *selected, int32_t leg)
+{
+    char url[96];
+    crypto_leg_url(url, sizeof url, leg == 0 ? selected->base_leg : selected->quote_leg);
+    return http_send(selected->id + leg, HOST_HTTP_GET, url, app_text_length(url), "", 0, "", 0) == HOST_OK;
+}
+
+static void fail_pair(int32_t index, int32_t status)
+{
+    store_quote(&(quote_t){ .id = pairs[index].id, .status = status });
+}
+
+static void store_combined(int32_t index, const history_t *base, const history_t *quote)
+{
+    quote_t fresh = { .id = pairs[index].id };
+    int32_t combined = crypto_combine(base, quote, &fresh.history);
     if (combined < 0) {
         /* No candles can change the size of this rate: a permanent no-rate. */
         fresh.status = 404;
@@ -225,42 +241,72 @@ static void try_combine(int32_t index)
     store_quote(&fresh);
 }
 
-static void fail_leg(int32_t index, int32_t leg, int32_t status)
+/* Asks for the base leg of the first two-leg pair from `from` on. A pair
+ * whose request cannot be queued fails and the next one takes its turn. */
+static void start_two_legs(int32_t from)
 {
-    leg_states[index].ready[leg] = 2;
-    leg_states[index].failed[leg] = status;
-    try_combine(index);
+    for (int32_t i = from; i < pair_count; i++) {
+        if (!pairs[i].id || !two_legs(&pairs[i])) {
+            continue;
+        }
+        if (cooling_down() || send_leg(&pairs[i], 0)) {
+            return;
+        }
+        fail_pair(i, HOST_FAILED_NO_ANSWER);
+    }
 }
 
 static void refresh_crypto(int32_t index)
 {
     const configured_pair_t *selected = &pairs[index];
-    leg_states[index] = (legs_t){ 0 };
     if (selected->base_leg < 0 || selected->quote_leg < 0 ||
         (selected->base_leg == 0 && selected->quote_leg == 0)) {
         /* The source knows no candles of this combination, and two anchors
          * share one: there is nothing to ask for. */
-        store_quote(&(quote_t){ .id = selected->id, .status = 404 });
+        fail_pair(index, 404);
         return;
     }
-    if (selected->base_leg == 0) {
-        leg_states[index].ready[0] = 1;
+    /* Two-leg pairs wait for their turn in start_two_legs(). */
+    if (!two_legs(selected) && !send_leg(selected, selected->base_leg == 0)) {
+        fail_pair(index, HOST_FAILED_NO_ANSWER);
     }
-    if (selected->quote_leg == 0) {
-        leg_states[index].ready[1] = 1;
+}
+
+/* One whole candles answer of a crypto pair, or its failure. */
+static void crypto_answer(int32_t index, int32_t leg, const history_t *parsed, int32_t failure)
+{
+    const configured_pair_t *selected = &pairs[index];
+    if ((leg == 0 ? selected->base_leg : selected->quote_leg) <= 0) {
+        return; /* no request goes out under this tag */
     }
-    for (int32_t leg = 0; leg < 2; leg++) {
-        int32_t symbol = leg == 0 ? selected->base_leg : selected->quote_leg;
-        if (symbol == 0) {
-            continue;
+    if (!two_legs(selected)) {
+        if (failure) {
+            fail_pair(index, failure);
+            return;
         }
-        char url[96];
-        crypto_leg_url(url, sizeof url, symbol);
-        if (http_send(selected->id + leg, HOST_HTTP_GET, url, app_text_length(url), "", 0, "", 0) !=
-            HOST_OK) {
-            fail_leg(index, leg, HOST_FAILED_NO_ANSWER);
-        }
+        history_t anchor;
+        crypto_leg_constant(&anchor, parsed);
+        store_combined(index, leg == 0 ? parsed : &anchor, leg == 0 ? &anchor : parsed);
+        return;
     }
+    if (failure) {
+        fail_pair(index, failure);
+    } else if (leg == 0) {
+        cooldown.leg_id = selected->id;
+        cooldown.leg = *parsed;
+        cooldown_dirty = true;
+        save_cooldown();
+        if (!cooling_down() && send_leg(selected, 1)) {
+            return; /* the pair ends with its quote leg */
+        }
+        fail_pair(index, HOST_FAILED_NO_ANSWER);
+    } else if (cooldown.leg_id == selected->id) {
+        store_combined(index, &cooldown.leg, parsed);
+    } else {
+        /* The kept leg is another pair's or was never saved. */
+        fail_pair(index, HOST_FAILED_NO_ANSWER);
+    }
+    start_two_legs(index + 1);
 }
 
 static void request_pair(const configured_pair_t *selected, int32_t day)
@@ -291,6 +337,9 @@ static void refresh(int32_t status)
                 request_pair(&pairs[i], day);
             }
         }
+    }
+    if (status >= 0) {
+        start_two_legs(0);
     }
 }
 
@@ -347,6 +396,7 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
         int32_t   leg = request & 1;
         history_t parsed = { 0 };
         int32_t   stale = 0;
+        bool      ready = false;
         if ((flags & HOST_DATA_FAILED) == 0 && status >= 200 && status < 300 && body_length >= 0) {
             body[body_length] = 0;
             int32_t today = (int32_t)(time_now() / 86400);
@@ -356,31 +406,25 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
                  * pricing this side. */
                 if (today > 0 && parsed.day + 2 < today) {
                     stale = 1;
-                } else if (leg == 0) {
-                    leg_states[index].base = parsed;
-                    leg_states[index].ready[leg] = 1;
                 } else {
-                    leg_states[index].quote = parsed;
-                    leg_states[index].ready[leg] = 1;
+                    ready = true;
                 }
             }
         }
-        if (leg_states[index].ready[leg] != 1) {
-            /* A completed but unparseable body is a server problem, not a
-             * property of the pair: the transient message, as the fiat path
-             * gives it. A stopped leg is permanent instead. */
-            int32_t failure;
+        /* A completed but unparseable body is a server problem, not a
+         * property of the pair: the transient message, as the fiat path
+         * gives it. A stopped leg is permanent instead. */
+        int32_t failure = 0;
+        if (!ready) {
             if (stale) {
                 failure = 404;
             } else if (status >= 200 && status < 300) {
                 failure = HOST_FAILED_NO_ANSWER;
             } else {
-                failure = status;
+                failure = status > 0 ? status : HOST_FAILED_NO_ANSWER;
             }
-            fail_leg(index, leg, failure > 0 ? failure : HOST_FAILED_NO_ANSWER);
-        } else {
-            try_combine(index);
         }
+        crypto_answer(index, leg, &parsed, failure);
         screen_redraw(HOST_REDRAW_NORMAL);
         return;
     }
@@ -465,33 +509,36 @@ void app_on_load(void)
         }
         dirty[i] = false;
     }
-    int32_t result = app_state_load("cooldown", &cooldown, sizeof cooldown, 1);
+    int32_t result = app_state_load("cooldown", &cooldown, sizeof cooldown, COOLDOWN_VERSION);
     cooldown_ready = result == HOST_OK || result == HOST_ERR_NOT_FOUND;
     if (result != HOST_OK) {
-        cooldown = (cooldown_t){ .version = 1 };
+        cooldown = (cooldown_t){ .version = COOLDOWN_VERSION };
     }
     cooldown_dirty = false;
-    result = kv_get("rotating", 8, &rotating, sizeof rotating);
-    rotating_ready = result >= 0 || result == HOST_ERR_NOT_FOUND || result == HOST_ERR_NO_SPACE;
-    if (result != sizeof rotating) {
-        rotating = 0;
+    /* Versions before 0.2.6 kept the rotation preference under a key of its
+     * own. It moves into the shared value once; its room goes to the kept leg. */
+    int32_t old_rotating = 0;
+    int32_t old = kv_get("rotating", 8, &old_rotating, sizeof old_rotating);
+    rotating_ready = cooldown_ready && (old >= 0 || old == HOST_ERR_NOT_FOUND || old == HOST_ERR_NO_SPACE);
+    if (result != HOST_OK && old == sizeof old_rotating) {
+        cooldown.rotating = old_rotating;
     }
+    rotating = cooldown.rotating != 0;
     saved_rotating = rotating;
+    if (rotating_ready && old != HOST_ERR_NOT_FOUND && app_state_forget("rotating")) {
+        cooldown.rotating = rotating;
+        cooldown_dirty = true;
+        save_cooldown();
+    }
     navigation = (navigation_t){ 0 };
     body_request = 0;
-    for (int i = 0; i < PAIRS_MAX; i++) {
-        leg_states[i] = (legs_t){ 0 };
-    }
 }
 
 void app_on_terminate(void)
 {
     save_quotes();
+    save_rotating();
     save_cooldown();
-    if (rotating_ready && rotating != saved_rotating &&
-        app_state_save("rotating", &rotating, sizeof rotating)) {
-        saved_rotating = rotating;
-    }
 }
 
 void app_on_updated(void)
@@ -528,10 +575,6 @@ void app_on_blur(void)
 void app_on_settings(void)
 {
     body_request = 0;
-    /* A late answer of the old list must not meet the legs of a new one. */
-    for (int i = 0; i < PAIRS_MAX; i++) {
-        leg_states[i] = (legs_t){ 0 };
-    }
     load_pairs();
     if (navigation.index >= pair_count) {
         navigation.index = 0;
@@ -549,9 +592,7 @@ void app_on_button(int32_t event)
         select_pair(1);
     } else if (event == BTN_OK_PRESSED) {
         rotating = !rotating;
-        if (rotating_ready && app_state_save("rotating", &rotating, sizeof rotating)) {
-            saved_rotating = rotating;
-        }
+        save_rotating();
         update_header();
     } else {
         return;

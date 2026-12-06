@@ -3,7 +3,7 @@
   "title": "Exchange rates",
   "author": "Perinkpheral",
   "description": "Exchange rates from Frankfurter (ECB, MNB) and Binance",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "raw",
