@@ -9,7 +9,9 @@ currency, the 30-day chart and the date of the latest published observation.
 On the device web page, open the app catalog and select **Update** on
 **Exchange rates**. The switch to `api.frankfurter.dev` requires one manual
 update because the firmware asks users to approve a new network destination.
-Your saved currency list and refresh and rotation settings carry over.
+The crypto pairs of 0.2.5 bring a second one, `api.binance.com`, and the
+firmware asks you to approve it once as well. Your saved currency list and
+refresh and rotation settings carry over.
 
 ## Set up currency pairs
 

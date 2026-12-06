@@ -84,8 +84,8 @@ static void load_pairs(void)
         if (pair_parse(item, &next.pair)) {
             next.id = pair_request_id(&next.pair);
             if (pair_index(next.id) >= 0) {
-                /* Two lines naming the same legs are one pair; the second
-                 * line loses its screen. */
+                /* Two lines ending at one request id are one pair; the
+                 * second line loses its screen. */
                 continue;
             }
             if (pair_is_crypto(&next.pair)) {

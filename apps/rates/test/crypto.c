@@ -29,12 +29,6 @@ static void expect_screen(const char *text)
     assert(strstr(standin()->draw_text, text));
 }
 
-static void expect_not_screen(const char *text)
-{
-    standin_draw();
-    assert(!strstr(standin()->draw_text, text));
-}
-
 static void test_parse(void)
 {
     pair_t pair;
@@ -193,15 +187,19 @@ int main(void)
     app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
     deliver(pairs[0].id, candles, 200);
     deliver(pairs[0].id + 1, candles_quote, 200);
-    expect_screen("20.00000000");
+    /* The price is the last close of both legs, 41000 over 2100. */
+    expect_screen("19.52380952");
+    assert(find_quote(pairs[0].id)->history.values[1] == 1952380952);
 
     standin_set("codes", "ETH/USD\nEUR/BTC");
     app_on_settings();
     deliver(pairs[0].id, candles_high, 200);
     expect_screen("ETH / USD");
-    expect_not_screen("42.5"); /* the stale EUR quote leg is gone */
+    /* The stale EUR quote leg is gone: nothing was combined and stored. */
+    assert(!find_quote(pairs[0].id));
     app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
     deliver(pairs[0].id, candles_high, 200);
     expect_screen("85000.0000");
+    assert(find_quote(pairs[0].id)->history.values[1] == 860000000);
     return 0;
 }

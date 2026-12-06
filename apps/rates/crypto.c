@@ -28,7 +28,9 @@ static const char *leg_symbol(int32_t leg)
 
 int32_t crypto_leg(const char *code)
 {
-    /* USD and USDT are the anchor: one unit, no candles to ask for. */
+    /* USD and USDT are the anchor: one unit, no candles to ask for. USDT
+     * also sits in the symbol table so pairs naming it classify as crypto,
+     * so its own leg number stays unused. */
     if (app_text_equal(code, "USD") || app_text_equal(code, "USDT")) {
         return 0;
     }
