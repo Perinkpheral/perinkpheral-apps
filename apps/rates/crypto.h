@@ -7,11 +7,12 @@
 /* Crypto pairs come from one source: Binance daily candles of SYMBOL-USDT.
  * Every side of a crypto pair becomes a leg against that anchor: a known
  * symbol is its own candle series, the anchor USD and USDT are the constant
- * 1, and a few fiat currencies have candles of their own. Legs are combined point by point
- * into the rate of the pair, so any supported combination works. */
+ * 1, and EUR has candles of its own. Legs are combined over the days they
+ * share, so a combination works while the source still publishes both
+ * sides. */
 
-#define CRYPTO_SYMBOLS_MAX 32
-#define CRYPTO_FIAT_MAX    3
+#define CRYPTO_SYMBOLS_MAX 30
+#define CRYPTO_FIAT_MAX    1
 #define CRYPTO_LEGS_MAX    (1 + CRYPTO_SYMBOLS_MAX + CRYPTO_FIAT_MAX)
 
 /* 0 for the anchor (USD and USDT), 1..CRYPTO_SYMBOLS_MAX for a symbol, above
@@ -29,7 +30,7 @@ void    crypto_leg_url(char *url, int32_t size, int32_t leg);
 bool crypto_leg_parse(char *body, history_t *result);
 /* The USD leg over the days another leg spans. */
 void crypto_leg_constant(history_t *result, const history_t *span);
-/* part / whole, day by day, into one series. Both legs must span one window.
- * 1 combined; 0 the windows do not match yet, ask again; -1 the rate never
- * fits the fixed-point range, the pair has no rate at all. */
+/* part / whole, day by day, into one series over the days both legs span.
+ * 1 combined; 0 the legs do not end on one day yet, ask again; -1 the rate
+ * never fits the fixed-point range, the pair has no rate at all. */
 int32_t crypto_combine(const history_t *base, const history_t *quote, history_t *result);

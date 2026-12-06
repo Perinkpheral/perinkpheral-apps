@@ -6,14 +6,14 @@
 #include <stddef.h>
 
 static const char *const crypto_symbols[CRYPTO_SYMBOLS_MAX] = {
-    "BTC",  "ETH",  "USDT", "USDC", "BNB", "SOL", "XRP",  "ADA", "DOGE", "TRX",  "DOT",
-    "LINK", "AVAX", "LTC",  "ETC",  "XLM", "UNI", "ATOM", "APT", "ARB",  "NEAR", "TON",
-    "SHIB", "PEPE", "FIL",  "ICP",  "SUI", "TIA", "POL",  "BCH", "XMR",  "DASH",
+    "BTC",  "ETH",  "USDT", "USDC", "BNB", "SOL", "XRP", "ADA",  "DOGE", "TRX",
+    "DOT",  "LINK", "AVAX", "LTC",  "ETC", "XLM", "UNI", "ATOM", "APT",  "ARB",
+    "NEAR", "SHIB", "PEPE", "FIL",  "ICP", "SUI", "TIA", "POL",  "BCH",  "DASH",
 };
 
-/* Fiat currencies with candles of their own on the same source. USD needs
+/* The one fiat currency with candles of its own on the same source. USD needs
  * none: it is the anchor every leg is measured against. */
-static const char *const source_fiat[CRYPTO_FIAT_MAX] = { "EUR", "GBP", "AUD" };
+static const char *const source_fiat[CRYPTO_FIAT_MAX] = { "EUR" };
 
 static const char *leg_symbol(int32_t leg)
 {
@@ -183,7 +183,9 @@ bool crypto_leg_parse(char *body, history_t *result)
             return false;
         }
         day = (int32_t)(stamp / 86400000);
-        if (day <= last || day <= 0 || count >= HISTORY_DAYS) {
+        /* Daily candles are contiguous: a gap means the leg is not one
+         * window and must not be divided against another. */
+        if (day <= last || day <= 0 || count >= HISTORY_DAYS || (count && day != last + 1)) {
             return false;
         }
         last = day;
@@ -232,14 +234,18 @@ void crypto_leg_constant(history_t *result, const history_t *span)
 
 int32_t crypto_combine(const history_t *base, const history_t *quote, history_t *result)
 {
-    if (base->count < 1 || base->count != quote->count || base->day != quote->day) {
-        return 0; /* the two legs do not span one window yet */
+    if (base->count < 1 || base->day != quote->day) {
+        return 0; /* the two legs do not end on one day yet */
     }
+    /* The younger leg decides the window: both series end on the same day
+     * and each is contiguous, so counting back from the last value aligns
+     * them by date. */
+    int32_t count = base->count < quote->count ? base->count : quote->count;
     int64_t ratios[HISTORY_DAYS];
     int64_t max_abs = 0;
-    for (int32_t i = 0; i < base->count; i++) {
-        int64_t part = app_fixed_rescale(base->values[i], base->decimals, 8);
-        int64_t whole = app_fixed_rescale(quote->values[i], quote->decimals, 8);
+    for (int32_t i = 0; i < count; i++) {
+        int64_t part = app_fixed_rescale(base->values[base->count - 1 - i], base->decimals, 8);
+        int64_t whole = app_fixed_rescale(quote->values[quote->count - 1 - i], quote->decimals, 8);
         int64_t ratio = app_fixed_ratio(part, whole, 8);
         if (ratio <= 0) {
             return -1; /* the rate rounds to nothing: too small for eight decimals */
@@ -253,9 +259,9 @@ int32_t crypto_combine(const history_t *base, const history_t *quote, history_t 
     if (app_fixed_rescale(max_abs, 8, decimals) > INT32_MAX) {
         return -1; /* the rate is too large for the int32 storage */
     }
-    *result = (history_t){ .day = base->day, .decimals = decimals, .count = base->count };
-    for (int32_t i = 0; i < base->count; i++) {
-        result->values[i] = (int32_t)app_fixed_rescale(ratios[i], 8, decimals);
+    *result = (history_t){ .day = base->day, .decimals = decimals, .count = count };
+    for (int32_t i = 0; i < count; i++) {
+        result->values[count - 1 - i] = (int32_t)app_fixed_rescale(ratios[i], 8, decimals);
     }
     return 1;
 }

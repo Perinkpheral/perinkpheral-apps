@@ -347,23 +347,37 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
     if (pairs[index].crypto) {
         int32_t   leg = request & 1;
         history_t parsed = { 0 };
+        int32_t   stale = 0;
         if ((flags & HOST_DATA_FAILED) == 0 && status >= 200 && status < 300 && body_length >= 0) {
             body[body_length] = 0;
             int32_t today = (int32_t)(time_now() / 86400);
             if (crypto_leg_parse(body, &parsed) && (today <= 0 || parsed.day <= today)) {
-                if (leg == 0) {
+                /* A listed market publishes a candle every UTC day; one
+                 * older than a couple of days means the source stopped
+                 * pricing this side. */
+                if (today > 0 && parsed.day + 2 < today) {
+                    stale = 1;
+                } else if (leg == 0) {
                     leg_states[index].base = parsed;
+                    leg_states[index].ready[leg] = 1;
                 } else {
                     leg_states[index].quote = parsed;
+                    leg_states[index].ready[leg] = 1;
                 }
-                leg_states[index].ready[leg] = 1;
             }
         }
         if (leg_states[index].ready[leg] != 1) {
             /* A completed but unparseable body is a server problem, not a
              * property of the pair: the transient message, as the fiat path
-             * gives it. */
-            int32_t failure = status >= 200 && status < 300 ? HOST_FAILED_NO_ANSWER : status;
+             * gives it. A stopped leg is permanent instead. */
+            int32_t failure;
+            if (stale) {
+                failure = 404;
+            } else if (status >= 200 && status < 300) {
+                failure = HOST_FAILED_NO_ANSWER;
+            } else {
+                failure = status;
+            }
             fail_leg(index, leg, failure > 0 ? failure : HOST_FAILED_NO_ANSWER);
         } else {
             try_combine(index);

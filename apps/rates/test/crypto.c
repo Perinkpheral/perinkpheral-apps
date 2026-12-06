@@ -18,6 +18,10 @@ static const char candles_high[] =
 static const char candles_low[] =
     "[[1796169600000,\"0.00001\",\"0.00001\",\"0.00001\",\"0.00001000\",\"1\"],"
     "[1796256000000,\"0.000011\",\"0.000011\",\"0.000011\",\"0.00001100\",\"1\"]]";
+/* Days the source no longer publishes: two days before the test clock. */
+static const char candles_stale[] =
+    "[[1795305600000,\"30000.0\",\"30000.0\",\"30000.0\",\"30000.00000000\",\"1\"],"
+    "[1795392000000,\"31000.0\",\"31000.0\",\"31000.0\",\"31000.00000000\",\"1\"]]";
 
 static void expect_screen(const char *text)
 {
@@ -85,7 +89,7 @@ static void test_leg(void)
     assert(rate.values[0] == 400000000 && rate.values[1] == 410000000);
 
     history_t wrong = history;
-    wrong.count = 1;
+    wrong.day = 20789; /* the two legs must end on one day */
     assert(crypto_combine(&wrong, &constant, &rate) == 0);
 
     /* Crosses beyond the int32 window are refused, not wrapped: 85000 over
@@ -114,6 +118,20 @@ static void test_leg(void)
     /* A stamp past the year 2100 horizon is malformed, like the rest. */
     strcpy(edge, "[[4102444800000,\"1\",\"2\",\"3\",\"4\"]]");
     assert(!crypto_leg_parse(edge, &history));
+
+    /* A gap in the days means the leg is not one window. */
+    strcpy(edge, "[[1796169600000,\"1\",\"1\",\"1\",\"40000.00000000\",\"1\"],"
+                 "[1796342400000,\"1\",\"1\",\"1\",\"40000.00000000\",\"1\"]]");
+    assert(!crypto_leg_parse(edge, &history));
+
+    /* A younger leg shortens the window to the days both span. */
+    history_t old;
+    char      body_old[sizeof candles];
+    strcpy(body_old, candles);
+    assert(crypto_leg_parse(body_old, &old));
+    history_t young = { .day = 20790, .decimals = 4, .count = 1, .values = { 400000000 } };
+    assert(crypto_combine(&old, &young, &rate) == 1);
+    assert(rate.count == 1 && rate.values[0] == 102500000);
 }
 
 int main(void)
@@ -147,6 +165,9 @@ int main(void)
 
     app_on_button(BTN_DOWN_PRESSED);
     expect_screen("EUR / BTC");
+    /* A leg the source stopped publishing is a permanent no-rate. */
+    deliver(pairs[2].id, candles_stale, 200);
+    assert(find_quote(pairs[2].id)->status == 404);
     deliver(pairs[2].id, candles, 200);
     deliver(pairs[2].id + 1, candles, 200);
     /* The same candles on both legs read as a rate of one. */
