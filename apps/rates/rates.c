@@ -84,6 +84,8 @@ static void load_pairs(void)
         if (pair_parse(item, &next.pair)) {
             next.id = pair_request_id(&next.pair);
             if (pair_index(next.id) >= 0) {
+                /* Two lines naming the same legs are one pair; the second
+                 * line loses its screen. */
                 continue;
             }
             if (pair_is_crypto(&next.pair)) {
@@ -358,7 +360,11 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             }
         }
         if (leg_states[index].ready[leg] != 1) {
-            fail_leg(index, leg, status > 0 ? status : HOST_FAILED_NO_ANSWER);
+            /* A completed but unparseable body is a server problem, not a
+             * property of the pair: the transient message, as the fiat path
+             * gives it. */
+            int32_t failure = status >= 200 && status < 300 ? HOST_FAILED_NO_ANSWER : status;
+            fail_leg(index, leg, failure > 0 ? failure : HOST_FAILED_NO_ANSWER);
         } else {
             try_combine(index);
         }

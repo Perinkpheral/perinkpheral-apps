@@ -98,6 +98,22 @@ static void test_leg(void)
     assert(crypto_leg_parse(body_low, &low));
     assert(crypto_combine(&high, &low, &rate) == -1);
     assert(crypto_combine(&low, &high, &rate) == -1);
+
+    /* The stored value rounds, so the band just above INT32_MAX is refused
+     * too, while the exact bound stays. */
+    char edge[sizeof candles];
+    strcpy(edge, "[[1796169600000,\"1\",\"1\",\"1\",\"2147483647.50000000\",\"1\"]]");
+    assert(!crypto_leg_parse(edge, &history));
+    strcpy(edge, "[[1796169600000,\"1\",\"1\",\"1\",\"2147483647.00000000\",\"1\"]]");
+    assert(crypto_leg_parse(edge, &history));
+    assert(history.count == 1 && history.decimals == 0 && history.values[0] == 2147483647);
+    history_t band_base = { .day = 20790, .decimals = 7, .count = 2, .values = { 1717986918, 1717986918 } };
+    history_t band_quote = { .day = 20790, .decimals = 8, .count = 2, .values = { 8, 8 } };
+    assert(crypto_combine(&band_base, &band_quote, &rate) == -1);
+
+    /* A stamp past the year 2100 horizon is malformed, like the rest. */
+    strcpy(edge, "[[4102444800000,\"1\",\"2\",\"3\",\"4\"]]");
+    assert(!crypto_leg_parse(edge, &history));
 }
 
 int main(void)
@@ -116,6 +132,11 @@ int main(void)
      * combination it knows no candles of. */
     app_on_data(0, NULL, 0, HOST_DATA_FIRST | HOST_DATA_LAST, 0);
     expect_screen("BTC / USD");
+
+    /* A completed but unparseable body is a server problem: the transient
+     * failure status, not the permanent no-rate one, as the fiat path. */
+    deliver(pairs[0].id, "not candles", 200);
+    assert(find_quote(pairs[0].id)->status == HOST_FAILED_NO_ANSWER);
 
     deliver(pairs[0].id, candles, 200);
     expect_screen("41000.0000");

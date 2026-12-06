@@ -803,8 +803,8 @@
       "files": [
         {
           "name": "app.wasm",
-          "size": 15127,
-          "sha256": "8e7af1abd35b0820fe04f9fce555305748995377dc03e08d234622b01ff21a7e"
+          "size": 15154,
+          "sha256": "e837e085bbd347227618ac9e6f1ae776a23d4cbd96ded906ff53e7faed745729"
         },
         {
           "name": "manifest.ru",

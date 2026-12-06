@@ -74,4 +74,9 @@ current ruble coverage. These are daily reference prices.
 [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) ·
 [MNB daily rates](https://www.mnb.hu/en/arfolyam-lekerdezes)
 
+Crypto pairs use a second keyless public API: the daily candles of Binance
+(`api.binance.com`, SYMBOL-USDT markets), closing prices in UTC days. The
+manifest lists it beside Frankfurter as an approved host; a firmware that
+approves Frankfurter approves nothing else by itself.
+
 [Simulator screenshots](test/simulator/six-pairs/) · [Running the tests](test/README.md)

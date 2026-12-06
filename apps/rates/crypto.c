@@ -76,7 +76,7 @@ void crypto_leg_url(char *url, int32_t size, int32_t leg)
     app_text_add(&text, "USDT&interval=1d&limit=30");
 }
 
-static int64_t pow10(int32_t exponent)
+static int64_t ten_pow(int32_t exponent)
 {
     int64_t value = 1;
     while (exponent-- > 0) {
@@ -89,7 +89,7 @@ static int64_t pow10(int32_t exponent)
 static int32_t fit_decimals(int64_t max_abs)
 {
     for (int32_t decimals = 8; decimals >= 0; decimals--) {
-        if (max_abs / pow10(8 - decimals) <= INT32_MAX) {
+        if (max_abs / ten_pow(8 - decimals) <= INT32_MAX) {
             return decimals;
         }
     }
@@ -156,10 +156,13 @@ bool crypto_leg_parse(char *body, history_t *result)
             return false;
         }
         while (*p >= '0' && *p <= '9') {
-            if (stamp > 100000000000000) { /* more than the year 5138 */
+            if (stamp > 100000000000000LL) { /* keeps the multiply inside int64 */
                 return false;
             }
             stamp = stamp * 10 + (*p++ - '0');
+        }
+        if (stamp >= 4102444800000LL) { /* past the year 2100, like HOST_TIME_MAX */
+            return false;
         }
         if (*p != ',') {
             return false;
@@ -203,10 +206,15 @@ bool crypto_leg_parse(char *body, history_t *result)
             break;
         }
     }
-    if (!count || max_abs / pow10(8) > INT32_MAX) {
+    if (!count) {
         return false;
     }
     int32_t decimals = fit_decimals(max_abs);
+    /* The stored value rounds, so bound the rounded magnitude: the band of
+     * values just above INT32_MAX would wrap to a negative rate. */
+    if (app_fixed_rescale(max_abs, 8, decimals) > INT32_MAX) {
+        return false;
+    }
     *result = (history_t){ .day = last, .decimals = decimals, .count = count };
     for (int32_t i = 0; i < count; i++) {
         result->values[i] = (int32_t)app_fixed_rescale(values[i], 8, decimals);
@@ -218,7 +226,7 @@ void crypto_leg_constant(history_t *result, const history_t *span)
 {
     *result = (history_t){ .day = span->day, .decimals = 8, .count = span->count };
     for (int32_t i = 0; i < span->count; i++) {
-        result->values[i] = pow10(8);
+        result->values[i] = ten_pow(8);
     }
 }
 
@@ -242,7 +250,7 @@ int32_t crypto_combine(const history_t *base, const history_t *quote, history_t 
         }
     }
     int32_t decimals = fit_decimals(max_abs);
-    if (max_abs / pow10(8 - decimals) > INT32_MAX) {
+    if (app_fixed_rescale(max_abs, 8, decimals) > INT32_MAX) {
         return -1; /* the rate is too large for the int32 storage */
     }
     *result = (history_t){ .day = base->day, .decimals = decimals, .count = base->count };
