@@ -83,7 +83,7 @@ static int64_t pow10(int32_t exponent)
     return value;
 }
 
-/* The largest decimal count that keeps a 8-decimal magnitude inside int32_t. */
+/* The largest decimal count that keeps an 8-decimal magnitude inside int32_t. */
 static int32_t fit_decimals(int64_t max_abs)
 {
     for (int32_t decimals = 8; decimals >= 0; decimals--) {
@@ -94,6 +94,8 @@ static int32_t fit_decimals(int64_t max_abs)
     return 0;
 }
 
+/* One quoted field. A field longer than the buffer is a malformed answer,
+ * not a value to truncate and read. */
 static bool quoted(const char **cursor, char *text, int32_t size)
 {
     const char *p = *cursor;
@@ -103,9 +105,10 @@ static bool quoted(const char **cursor, char *text, int32_t size)
     p++;
     int32_t length = 0;
     while (*p && *p != '"') {
-        if (length < size - 1) {
-            text[length++] = *p;
+        if (length >= size - 1) {
+            return false;
         }
+        text[length++] = *p;
         p++;
     }
     if (*p != '"') {
@@ -151,6 +154,9 @@ bool crypto_leg_parse(char *body, history_t *result)
             return false;
         }
         while (*p >= '0' && *p <= '9') {
+            if (stamp > 100000000000000) { /* more than the year 5138 */
+                return false;
+            }
             stamp = stamp * 10 + (*p++ - '0');
         }
         if (*p != ',') {

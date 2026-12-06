@@ -75,7 +75,7 @@ int main(void)
 
     standin_reset();
     standin_handlers.on_draw = app_on_draw;
-    standin_set("codes", "BTC/USD\nRUB/BTC\nEUR/BTC\nUSD/JPY");
+    standin_set("codes", "BTC/USD\nRUB/BTC\nEUR/BTC\nUSD/USDT\nUSD/JPY");
     app_on_load();
     app_on_focus();
 
@@ -97,6 +97,12 @@ int main(void)
     deliver(pairs[2].id + 1, candles, 200);
     /* The same candles on both legs read as a rate of one. */
     expect_screen("1.00000000");
+
+    app_on_button(BTN_DOWN_PRESSED);
+    /* Both sides are the anchor: no candles exist, the screen says so at
+     * once instead of loading forever. */
+    expect_screen("USD / USDT");
+    expect_screen(app_string(STR_UNAVAILABLE));
 
     app_on_button(BTN_DOWN_PRESSED);
     expect_screen("USD / JPY");

@@ -14,8 +14,8 @@
 #define CRYPTO_FIAT_MAX    3
 #define CRYPTO_LEGS_MAX    (1 + CRYPTO_SYMBOLS_MAX + CRYPTO_FIAT_MAX)
 
-/* 0 for USD, 1..CRYPTO_SYMBOLS_MAX for a symbol, above that the fiat legs.
- * -1 when the source knows no such code. */
+/* 0 for the anchor (USD and USDT), 1..CRYPTO_SYMBOLS_MAX for a symbol, above
+ * that the fiat legs. -1 when the source knows no such code. */
 int32_t crypto_leg(const char *code);
 bool    crypto_known(const char *code);
 bool    pair_is_crypto(const pair_t *pair);

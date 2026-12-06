@@ -183,7 +183,6 @@ static void note_cooldown(int32_t status)
  * per leg against the USD anchor. Lost with the instance; the next poll
  * asks again. */
 typedef struct {
-    int32_t   id;
     history_t base, quote;
     uint8_t   ready[2]; /* 0 missing, 1 ready, 2 failed */
     int32_t   failed[2];
@@ -229,9 +228,11 @@ static void fail_leg(int32_t index, int32_t leg, int32_t status)
 static void refresh_crypto(int32_t index)
 {
     const configured_pair_t *selected = &pairs[index];
-    leg_states[index] = (legs_t){ .id = selected->id };
-    if (selected->base_leg < 0 || selected->quote_leg < 0) {
-        /* The source knows no candles of this combination. */
+    leg_states[index] = (legs_t){ 0 };
+    if (selected->base_leg < 0 || selected->quote_leg < 0 ||
+        (selected->base_leg == 0 && selected->quote_leg == 0)) {
+        /* The source knows no candles of this combination, and two anchors
+         * share one: there is nothing to ask for. */
         store_quote(&(quote_t){ .id = selected->id, .status = 404 });
         return;
     }
