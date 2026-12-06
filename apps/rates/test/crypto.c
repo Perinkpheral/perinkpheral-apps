@@ -152,6 +152,8 @@ int main(void)
 
     deliver(pairs[0].id, candles, 200);
     expect_screen("41000.0000");
+    /* The caption names the crypto source, not the fiat one. */
+    assert(strstr(standin()->draw_text, app_string(STR_SOURCE_CRYPTO)));
 
     app_on_button(BTN_DOWN_PRESSED);
     expect_screen("RUB / BTC");

@@ -2,7 +2,8 @@
 
 Each screen shows the selected pair as `BASE / QUOTE`, including while rates
 load or are unavailable. Below it are the price of one unit of the base
-currency, the 30-day chart and the date of the latest published observation.
+currency and the 30-day chart; at the bottom, the data source: Frankfurter
+for fiat pairs, Binance for crypto pairs.
 
 ## Update from 0.2.2
 
@@ -60,10 +61,10 @@ Replace any saved single code with a full pair. Saving the list schedules a refr
 - **Refresh** checks for new publications every hour, every six hours or once a day. The
   default is six hours. The chart contains the observations published within
   the last 30 calendar days. Weekends and holidays can have no observation.
-- A network failure leaves the last successful quote and its date on screen.
+- A network failure leaves the last successful quote on screen.
   A pair without a published rate has its own unavailable-data message.
-- When storage is full, the current screen can still show a received rate,
-  its chart and its date. A storage warning indicates that saving failed.
+- When storage is full, the current screen can still show a received rate
+  and its chart. A storage warning indicates that saving failed.
 
 ## Data source
 

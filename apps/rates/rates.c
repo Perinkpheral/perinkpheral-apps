@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: MIT */
-#include "app_days.h"
 #include "app_nav.h"
 #include "app_state.h"
 #include "app_ui.h"
@@ -646,17 +645,6 @@ void app_on_draw(void)
     } else {
         draw_centered(width / 2, chart_top + 30, HOST_FONT_SMALL, app_string(STR_NO_HISTORY));
     }
-    char    caption[64];
-    int32_t year, month, day;
-    app_date_from_days(history->day, &year, &month, &day);
-    app_text_t text;
-    app_text_start(&text, caption, sizeof caption);
-    app_text_add(&text, app_string(STR_PERIOD));
-    app_text_add(&text, " · ");
-    app_text_add_number(&text, day);
-    app_text_add(&text, "/");
-    app_text_add_number(&text, month);
-    app_text_add(&text, "/");
-    app_text_add_number(&text, year);
-    draw_centered(width / 2, height - caption_height - 4, HOST_FONT_SMALL, caption);
+    draw_centered(width / 2, height - caption_height - 4, HOST_FONT_SMALL,
+                  app_string(selected->crypto ? STR_SOURCE_CRYPTO : STR_SOURCE_FIAT));
 }

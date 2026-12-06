@@ -27,7 +27,8 @@
     }
   },
   "auto": "Авто",
-  "period": "30 дней",
+  "source_fiat": "Frankfurter",
+  "source_crypto": "Binance",
   "no_history": "Истории пока нет",
   "decimal_point": ",",
   "save_failed": "Ошибка хранилища.",

@@ -1,6 +1,7 @@
 {
   "auto": "Auto",
-  "period": "30 days",
+  "source_fiat": "Frankfurter",
+  "source_crypto": "Binance",
   "no_history": "No history yet",
   "decimal_point": ".",
   "save_failed": "Storage error.",
