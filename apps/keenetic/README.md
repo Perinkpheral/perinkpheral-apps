@@ -37,10 +37,11 @@ supported; IPoE uses the batch gateway when the interface has no PPP peer.
 
 Pending fields show Loading; completed missing fields show `-`.
 
-The header reports login and the main batch: Access denied when blocked, No contact
-on a login or batch failure, No Internet when the batch succeeds but the Internet is
-down, Keenetic otherwise. A failed detail request affects its own screen only. A
-failed device refresh shows No contact / Нет связи even with cached devices visible.
+The header reports login and the main batch: Access denied when the router refused the
+name and password, No contact on any other login or batch failure, No Internet when the
+batch succeeds but the Internet is down, Keenetic otherwise. A failed detail request
+affects its own screen only, a forbidden one (403) included. A failed device refresh
+shows No contact / Нет связи even with cached devices visible.
 
 ## Traffic chart
 
@@ -64,8 +65,16 @@ failed device refresh shows No contact / Нет связи even with cached devi
 - Background refresh runs every 15 minutes. The router may expire its session after
   about five idle minutes, so the 5- and 15-minute choices can need a login on each
   refresh.
-- After 401 the application logs in again. A repeated refusal blocks further attempts
-  until OK or a settings change. Interrupted logins recover after a restart.
+- After 401 the application logs in again, once per refresh. A read still refused after
+  that login, or a login that did not finish, is No contact and is retried at the next
+  refresh; an unfinished login's session is not kept.
+- Only a refused login blocks. The first refusal gets one fresh challenge, as a
+  challenge can go stale while the request waits; the second one shows Access denied,
+  and so does a first one that comes with Retry-After.
+- A blocked application tries the login again every 15 minutes or after a longer
+  Retry-After, after a restart or an update, on OK and on a settings change: two attempts
+  each time. Changing the screen or reopening asks nothing. Interrupted logins recover
+  after a restart.
 - An unconfigured application schedules no recurring refresh.
 - Retry-After gates login and reads across OK, settings changes and new instances. The
   deadline is kept in uptime, so a clock change cannot waive it. Perinkpheral OS
