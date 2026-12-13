@@ -18,7 +18,9 @@ enum {
     LABEL_SHIFT_MAX = 24,
     /* Paper kept between a marker and the edge of the map. */
     EDGE_GAP = 3,
-    CROSSHAIR_RADIUS = 9,
+    /* The paper a marker stands on reaches this far from its centre; labels keep
+     * clear of it and the edge of the map keeps this much more. */
+    MARKER_RADIUS = 8,
     LAND_SHADE = 1,
     SMALL = HOST_FONT_SMALL
 };
@@ -41,7 +43,7 @@ _Static_assert(sizeof(snapshot_t) <= 4096, "one flash block per snapshot");
 /* The directions of the kept flights, one byte each as traffic.h defines them, kept in
  * a file bank of its own beside the two flight snapshots. The pair is held together
  * by serial, time and count: a headings file that does not match the flights reads
- * as no directions at all, and the map falls back to crosshairs. */
+ * as no directions at all, and the map falls back to rings. */
 typedef struct {
     uint32_t checksum, version, serial;
     int64_t  at;
@@ -159,7 +161,7 @@ static void save_snapshot(void)
     cache.header.checksum = snapshot_checksum(&cache, bytes);
     /* The directions go first, into the bank the flights have not moved to yet: a
      * power loss between the two writes leaves a pair that does not match, which
-     * reads as crosshairs until the next sample, never as directions of another. */
+     * reads as rings until the next sample, never as directions of another. */
     headings_file_t headings = { .version = SNAPSHOT_VERSION,
                                  .serial = cache.header.serial,
                                  .at = cache.header.at,
@@ -602,21 +604,6 @@ static void rect(int x, int y, int w, int h)
     gfx_draw_rect(x, y, w, h, HOST_RECT_FILLED);
 }
 
-/* Same nine-pixel sight and four arms as the ISS marker. */
-static void crosshair(int x, int y)
-{
-    static const uint8_t ring[] = { 0x1c, 0,    0x22, 0,    0x41, 0,    0x80, 0x80, 0x88,
-                                    0x80, 0x80, 0x80, 0x41, 0,    0x22, 0,    0x1c, 0 };
-    gfx_set_color(HOST_PAPER);
-    rect(x - 5, y - 5, 11, 11);
-    gfx_set_color(HOST_INK);
-    gfx_draw_bitmap(x - 4, y - 4, 9, 9, ring);
-    rect(x - CROSSHAIR_RADIUS, y - 1, 5, 3);
-    rect(x + 5, y - 1, 5, 3);
-    rect(x - 1, y - CROSSHAIR_RADIUS, 3, 5);
-    rect(x - 1, y + 5, 3, 5);
-}
-
 typedef struct {
     int x, y, w, h;
 } box_t;
@@ -634,7 +621,7 @@ typedef struct {
 
 static void group_flight(marker_t *markers, int *count, int x, int y, int index)
 {
-    int nearest = -1, best = (2 * CROSSHAIR_RADIUS) * (2 * CROSSHAIR_RADIUS) + 1;
+    int nearest = -1, best = (2 * MARKER_RADIUS) * (2 * MARKER_RADIUS) + 1;
     for (int i = 0; i < *count; i++) {
         int dx = x - markers[i].x, dy = y - markers[i].y;
         int distance = dx * dx + dy * dy;
@@ -656,19 +643,25 @@ static void group_flight(marker_t *markers, int *count, int x, int y, int index)
 }
 
 /* The marker of a group: the plane turned to the track of the flight that anchors
- * it, where the provider gave one, and the crosshair where it did not. Both stand
- * on the same paper, so a marker reads the same against the land's dots. */
+ * it, where the provider gave one; a ring where it did not, a position without a
+ * direction. Both stand on the same paper, so a marker reads the same against the
+ * land's dots. */
 static void marker_draw(const marker_t *m)
 {
-    uint8_t heading = headings_valid ? headings_data[m->names[0]] : PLANE_UNKNOWN;
-    if (heading >= PLANE_COUNT) {
-        crosshair(m->x, m->y);
-        return;
-    }
+    /* The ring of a flight without a track: eleven pixels, never turned, so its
+     * one-pixel stroke stays whole. */
+    static const uint8_t ring[] = { 0x1f, 0x00, 0x20, 0x80, 0x40, 0x40, 0x40, 0x40, 0x80, 0x20, 0x80,
+                                    0x20, 0x80, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x80, 0x1f, 0x00 };
+    uint8_t              heading = headings_valid ? headings_data[m->names[0]] : PLANE_UNKNOWN;
     gfx_set_color(HOST_PAPER);
-    rect(m->x - 5, m->y - 5, 11, 11);
+    rect(m->x - MARKER_RADIUS, m->y - MARKER_RADIUS, 2 * MARKER_RADIUS, 2 * MARKER_RADIUS);
     gfx_set_color(HOST_INK);
-    gfx_draw_bitmap(m->x - 5, m->y - 5, 11, 11, planes[heading]);
+    if (heading < PLANE_COUNT) {
+        gfx_draw_bitmap(m->x - MARKER_RADIUS, m->y - MARKER_RADIUS, 2 * MARKER_RADIUS, 2 * MARKER_RADIUS,
+                        planes[heading]);
+    } else {
+        gfx_draw_bitmap(m->x - 5, m->y - 5, 11, 11, ring);
+    }
 }
 
 static int label_lines(const marker_t *m, char lines[3][48])
@@ -723,7 +716,7 @@ static bool badge_fits(box_t badge, const label_space_t *space)
             return false;
         }
     }
-    const int r = CROSSHAIR_RADIUS;
+    const int r = MARKER_RADIUS;
     for (int i = 0; i < space->count; i++) {
         const marker_t *m = &space->markers[i];
         if (overlaps(badge, (box_t){ m->x - r, m->y - r, 2 * r + 1, 2 * r + 1 })) {
@@ -733,11 +726,11 @@ static bool badge_fits(box_t badge, const label_space_t *space)
     return true;
 }
 
-/* Beside the crosshair, right or left, as near its height as the neighbours allow. An empty
+/* Beside the marker, right or left, as near its height as the neighbours allow. An empty
  * box: the label does not fit and the marker stays without one. */
 static box_t place_badge(const marker_t *m, int w, int h, const label_space_t *space)
 {
-    int columns[] = { m->x + CROSSHAIR_RADIUS + 3, m->x - CROSSHAIR_RADIUS - 3 - w };
+    int columns[] = { m->x + MARKER_RADIUS + 3, m->x - MARKER_RADIUS - 3 - w };
     for (int step = 0; step <= 2 * LABEL_SHIFT_MAX; step++) {
         int dy = (step + 1) / 2 * (step % 2 ? -1 : 1);
         for (int side = 0; side < 2; side++) {
@@ -797,7 +790,7 @@ static __attribute__((noinline)) void draw_labels(void)
     for (int i = 0; i < cache.header.count; i++) {
         host_map_point_t p = flight_point(cache.flights[i]);
         /* An aircraft at the very edge waits: its marker would be cut by the frame. */
-        const int edge = CROSSHAIR_RADIUS + EDGE_GAP;
+        const int edge = MARKER_RADIUS + EDGE_GAP;
         if (p.x < edge || p.x >= MAP_W - edge || p.y < edge || p.y >= MAP_H - edge) {
             continue;
         }
@@ -808,7 +801,7 @@ static __attribute__((noinline)) void draw_labels(void)
                             .count = count,
                             .used = 1,
                             .occupied = { { MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15 } } };
-    /* Nearest first, as many labels as fit. Leaders go behind the crosshairs and the text. */
+    /* Nearest first, as many labels as fit. Leaders go behind the markers and the text. */
     int16_t labelled[MAP_LABELS_MAX];
     badge_t badge;
     int     shown = 0;

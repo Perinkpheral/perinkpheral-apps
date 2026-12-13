@@ -167,7 +167,7 @@ void traffic_begin(const host_map_t *map, packed_flight_t *flights, uint8_t *dir
 }
 
 /* The provider's track becomes one of the sixteen turns of plane.h; without a
- * track the flight keeps PLANE_UNKNOWN and the map draws it as a crosshair. */
+ * track the flight keeps PLANE_UNKNOWN and the map draws it as a ring. */
 static uint8_t flight_heading(const flight_detail_t *detail)
 {
     if (detail->track == UNKNOWN_METRIC) {
