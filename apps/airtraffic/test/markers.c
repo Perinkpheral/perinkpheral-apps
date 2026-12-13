@@ -41,5 +41,19 @@ int main(void)
                 "{\"lat\":0.5,\"lon\":0.51,\"onGround\":false}");
     test_frame("Equator");
     test_text("No callsign\nNo callsign\n");
+
+    /* The marker bitmap follows the directions of the anchor flight: the plane of
+     * its turn while they are known, the ring while they are not. */
+    marker_t anchor = { .x = 200, .y = 120, .count = 1, .names = { 0, -1 } };
+    int      size = 0;
+    test_sample(4, 1, TEST_FLIGHT); /* track 42: the third turn of plane.h */
+    assert(headings_valid);
+    assert(marker_bits(&anchor, &size) == planes[2] && size == 2 * MARKER_RADIUS);
+    headings_valid = false; /* the directions of the kept sample are not in memory */
+    assert(marker_bits(&anchor, &size) == ring && size == RING_SIZE);
+    headings_valid = true;
+    test_sample(5, 1, "{\"lat\":0.5,\"lon\":0.5,\"onGround\":false,\"callsign\":\"ONE\"}");
+    assert(headings_valid);
+    assert(marker_bits(&anchor, &size) == ring && size == RING_SIZE);
     return 0;
 }

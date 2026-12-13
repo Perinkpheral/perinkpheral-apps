@@ -22,6 +22,9 @@ enum {
      * reaches one pixel past that; labels keep clear of it, and the edge of the
      * map keeps this much more. */
     MARKER_RADIUS = 8,
+    /* The ring of a flight without directions: never turned, so its one-pixel
+     * stroke stays whole at this size. */
+    RING_SIZE = 11,
     LAND_SHADE = 1,
     SMALL = HOST_FONT_SMALL
 };
@@ -643,22 +646,34 @@ static void group_flight(marker_t *markers, int *count, int x, int y, int index)
     }
 }
 
-/* The marker of a group: the plane turned to the track of the flight that anchors
- * it, where the provider gave one; a ring where it did not, a position without a
- * direction. */
+/* The ring of a flight without directions: never turned, so its one-pixel stroke
+ * stays whole at RING_SIZE pixels. */
+static const uint8_t ring[] = { 0x1f, 0x00, 0x20, 0x80, 0x40, 0x40, 0x40, 0x40, 0x80, 0x20, 0x80,
+                                0x20, 0x80, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x80, 0x1f, 0x00 };
+
+/* The bitmap a marker draws and its size: the plane turned to the track of the
+ * flight that anchors the group, where the directions of the kept sample are
+ * known; the ring where they are not. */
+static const uint8_t *marker_bits(const marker_t *m, int *size)
+{
+    uint8_t heading = headings_valid ? headings_data[m->names[0]] : PLANE_UNKNOWN;
+    if (heading < PLANE_COUNT) {
+        *size = 2 * MARKER_RADIUS;
+        return planes[heading];
+    }
+    *size = RING_SIZE;
+    return ring;
+}
+
+/* The marker of a group, on a paper outline one pixel wide as around the home
+ * icon: it keeps the marker readable on the land's dots without a paper square
+ * over the map. */
 static void marker_draw(const marker_t *m)
 {
-    /* The ring of a flight without a track: eleven pixels, never turned, so its
-     * one-pixel stroke stays whole. */
-    static const uint8_t ring[] = { 0x1f, 0x00, 0x20, 0x80, 0x40, 0x40, 0x40, 0x40, 0x80, 0x20, 0x80,
-                                    0x20, 0x80, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x80, 0x1f, 0x00 };
-    uint8_t              heading = headings_valid ? headings_data[m->names[0]] : PLANE_UNKNOWN;
-    const uint8_t       *bits = heading < PLANE_COUNT ? planes[heading] : ring;
-    const int            size = heading < PLANE_COUNT ? 2 * MARKER_RADIUS : 11;
-    const int            x = m->x - size / 2;
-    const int            y = m->y - size / 2;
-    /* A paper outline one pixel wide, as around the home icon: it keeps the marker
-     * readable on the land's dots without a paper square over the map. */
+    int            size;
+    const uint8_t *bits = marker_bits(m, &size);
+    const int      x = m->x - size / 2;
+    const int      y = m->y - size / 2;
     gfx_set_color(HOST_PAPER);
     for (int dy = -1; dy <= 1; dy++) {
         for (int dx = -1; dx <= 1; dx++) {
