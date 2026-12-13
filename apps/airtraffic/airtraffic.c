@@ -18,8 +18,9 @@ enum {
     LABEL_SHIFT_MAX = 24,
     /* Paper kept between a marker and the edge of the map. */
     EDGE_GAP = 3,
-    /* The paper a marker stands on reaches this far from its centre; labels keep
-     * clear of it and the edge of the map keeps this much more. */
+    /* The plane marker spans twice this from its centre and its paper outline
+     * reaches one pixel past that; labels keep clear of it, and the edge of the
+     * map keeps this much more. */
     MARKER_RADIUS = 8,
     LAND_SHADE = 1,
     SMALL = HOST_FONT_SMALL
@@ -644,8 +645,7 @@ static void group_flight(marker_t *markers, int *count, int x, int y, int index)
 
 /* The marker of a group: the plane turned to the track of the flight that anchors
  * it, where the provider gave one; a ring where it did not, a position without a
- * direction. Both stand on the same paper, so a marker reads the same against the
- * land's dots. */
+ * direction. */
 static void marker_draw(const marker_t *m)
 {
     /* The ring of a flight without a track: eleven pixels, never turned, so its
@@ -653,15 +653,20 @@ static void marker_draw(const marker_t *m)
     static const uint8_t ring[] = { 0x1f, 0x00, 0x20, 0x80, 0x40, 0x40, 0x40, 0x40, 0x80, 0x20, 0x80,
                                     0x20, 0x80, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x80, 0x1f, 0x00 };
     uint8_t              heading = headings_valid ? headings_data[m->names[0]] : PLANE_UNKNOWN;
+    const uint8_t       *bits = heading < PLANE_COUNT ? planes[heading] : ring;
+    const int            size = heading < PLANE_COUNT ? 2 * MARKER_RADIUS : 11;
+    const int            x = m->x - size / 2;
+    const int            y = m->y - size / 2;
+    /* A paper outline one pixel wide, as around the home icon: it keeps the marker
+     * readable on the land's dots without a paper square over the map. */
     gfx_set_color(HOST_PAPER);
-    rect(m->x - MARKER_RADIUS, m->y - MARKER_RADIUS, 2 * MARKER_RADIUS, 2 * MARKER_RADIUS);
-    gfx_set_color(HOST_INK);
-    if (heading < PLANE_COUNT) {
-        gfx_draw_bitmap(m->x - MARKER_RADIUS, m->y - MARKER_RADIUS, 2 * MARKER_RADIUS, 2 * MARKER_RADIUS,
-                        planes[heading]);
-    } else {
-        gfx_draw_bitmap(m->x - 5, m->y - 5, 11, 11, ring);
+    for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            gfx_draw_bitmap(x + dx, y + dy, size, size, bits);
+        }
     }
+    gfx_set_color(HOST_INK);
+    gfx_draw_bitmap(x, y, size, size, bits);
 }
 
 static int label_lines(const marker_t *m, char lines[3][48])
