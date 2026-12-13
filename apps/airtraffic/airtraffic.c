@@ -6,6 +6,7 @@
 #include "app_values.h"
 #include "strings.h"
 #include "card.h"
+#include "plane.h"
 #include "traffic.h"
 
 enum { MAP_VIEW, LIST_VIEW, CARD_VIEW };
@@ -17,7 +18,13 @@ enum {
     LABEL_SHIFT_MAX = 24,
     /* Paper kept between a marker and the edge of the map. */
     EDGE_GAP = 3,
-    CROSSHAIR_RADIUS = 9,
+    /* The plane marker spans twice this from its centre and its paper outline
+     * reaches one pixel past that; labels keep clear of it, and the edge of the
+     * map keeps this much more. */
+    MARKER_RADIUS = 8,
+    /* The ring of a flight without directions: never turned, so its one-pixel
+     * stroke stays whole at this size. */
+    RING_SIZE = 11,
     LAND_SHADE = 1,
     SMALL = HOST_FONT_SMALL
 };
@@ -37,6 +44,16 @@ typedef struct {
     flight_card_t card;
 } scene_t;
 _Static_assert(sizeof(snapshot_t) <= 4096, "one flash block per snapshot");
+/* The directions of the kept flights, one byte each as traffic.h defines them, kept in
+ * a file bank of its own beside the two flight snapshots. The pair is held together
+ * by serial, time and count: a headings file that does not match the flights reads
+ * as no directions at all, and the map falls back to rings. */
+typedef struct {
+    uint32_t checksum, version, serial;
+    int64_t  at;
+    int      count;
+    uint8_t  headings[FLIGHTS_MAX];
+} headings_file_t;
 APP_SESSION_FITS(scene_t);
 /* Fetch into a separate buffer so an interrupted reply never changes the rows being drawn. */
 static snapshot_t  cache, staging;
@@ -45,12 +62,19 @@ static host_map_t  map;
 static int32_t     width, bank;
 static bool        on_screen, placed, readable, dirty, receiving, reach_ready;
 static bool        watching_card, confirming_card;
+static uint8_t     headings_data[FLIGHTS_MAX], heading_staging[FLIGHTS_MAX];
+static bool        headings_valid;
 static const char *query_radius;
 static char        city[HOST_HEADER_TEXT_MAX + 1];
 
 static const char *bank_file(int slot)
 {
     return slot ? "flights1" : "flights0";
+}
+
+static const char *heading_file(int slot)
+{
+    return slot ? "headings1" : "headings0";
 }
 
 static int snapshot_bytes(int count)
@@ -66,6 +90,33 @@ static uint32_t snapshot_checksum(const snapshot_t *snapshot, int bytes)
         hash = (hash ^ data[i]) * 16777619u;
     }
     return hash;
+}
+
+static uint32_t headings_checksum(const headings_file_t *file)
+{
+    const uint8_t *data = (const uint8_t *)file;
+    uint32_t       hash = 2166136261u;
+    int            bytes = sizeof *file;
+    for (int i = sizeof(file->checksum); i < bytes; i++) {
+        hash = (hash ^ data[i]) * 16777619u;
+    }
+    return hash;
+}
+
+/* Reads the directions of the bank the snapshot has just named. They are kept only
+ * while the file pairs with the flights: same version, serial, time and count, and
+ * a checksum of its own. */
+static bool load_headings(void)
+{
+    headings_file_t file;
+    int             n = file_read(heading_file(bank), 9, 0, &file, sizeof file);
+    if (n != sizeof file || file.version != SNAPSHOT_VERSION || file.serial != cache.header.serial ||
+        file.at != cache.header.at || file.count != cache.header.count ||
+        file.checksum != headings_checksum(&file)) {
+        return false;
+    }
+    __builtin_memcpy(headings_data, file.headings, file.count);
+    return true;
 }
 
 static void load_snapshot(snapshot_t *snapshot)
@@ -112,9 +163,25 @@ static void save_snapshot(void)
     uint32_t previous_checksum = cache.header.checksum;
     cache.header.serial++;
     cache.header.checksum = snapshot_checksum(&cache, bytes);
+    /* The directions go first, into the bank the flights have not moved to yet: a
+     * power loss between the two writes leaves a pair that does not match, which
+     * reads as rings until the next sample, never as directions of another. */
+    headings_file_t headings = { .version = SNAPSHOT_VERSION,
+                                 .serial = cache.header.serial,
+                                 .at = cache.header.at,
+                                 .count = cache.header.count };
+    for (int i = 0; i < headings.count; i++) {
+        headings.headings[i] = headings_valid ? headings_data[i] : PLANE_UNKNOWN;
+    }
+    headings.checksum = headings_checksum(&headings);
+    bool directions_written = file_write(heading_file(1 - bank), 9, 0, &headings, sizeof headings) == HOST_OK;
     if (file_write(bank_file(1 - bank), 8, 0, &cache, bytes) == HOST_OK) {
         bank = 1 - bank;
         dirty = false;
+        if (!directions_written) {
+            log_write(HOST_LOG_WARN, "AirTraffic directions save failed",
+                      sizeof "AirTraffic directions save failed" - 1);
+        }
     } else {
         cache.header.serial--;
         cache.header.checksum = previous_checksum;
@@ -135,6 +202,8 @@ static void retry_snapshot(void)
         cache.header.serial = staging.header.serial;
     } else {
         cache = staging;
+        /* The kept sample is the one on disk: its directions are read with it. */
+        headings_valid = load_headings();
     }
 }
 
@@ -187,6 +256,7 @@ static void settings(void)
                                             .width = width };
         cache.route_first = cache.route_count = 0;
         dirty = false;
+        headings_valid = false;
     }
 }
 
@@ -221,6 +291,7 @@ void app_on_load(void)
     load_snapshot(&cache);
     on_screen = receiving = dirty = confirming_card = false;
     settings();
+    headings_valid = load_headings();
     scene = (scene_t){ .lat = map.lat_e6, .lon = map.lon_e6, .width = width };
 }
 
@@ -440,7 +511,7 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             watching_card = scene.view == CARD_VIEW;
             /* The map keeps the list position it returns to: details are kept around it. */
             traffic_watch(scene.first, selected, hex);
-            traffic_begin(&map, staging.flights);
+            traffic_begin(&map, staging.flights, heading_staging);
             receiving = true;
         }
         if (!receiving) {
@@ -459,6 +530,10 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             traffic_publish();
             follow_selection(next, previous, hex);
             __builtin_memcpy(cache.flights, next->flights, next->count * sizeof(cache.flights[0]));
+            /* The directions of this sample are kept with it; a reply broken mid-way
+             * never reaches here, so the live directions cannot be half replaced. */
+            __builtin_memcpy(headings_data, heading_staging, next->count);
+            headings_valid = true;
             cache.header.limited = next->limited;
             cache.header.count = next->count;
             cache.header.at = next->at;
@@ -533,21 +608,6 @@ static void rect(int x, int y, int w, int h)
     gfx_draw_rect(x, y, w, h, HOST_RECT_FILLED);
 }
 
-/* Same nine-pixel sight and four arms as the ISS marker. */
-static void crosshair(int x, int y)
-{
-    static const uint8_t ring[] = { 0x1c, 0,    0x22, 0,    0x41, 0,    0x80, 0x80, 0x88,
-                                    0x80, 0x80, 0x80, 0x41, 0,    0x22, 0,    0x1c, 0 };
-    gfx_set_color(HOST_PAPER);
-    rect(x - 5, y - 5, 11, 11);
-    gfx_set_color(HOST_INK);
-    gfx_draw_bitmap(x - 4, y - 4, 9, 9, ring);
-    rect(x - CROSSHAIR_RADIUS, y - 1, 5, 3);
-    rect(x + 5, y - 1, 5, 3);
-    rect(x - 1, y - CROSSHAIR_RADIUS, 3, 5);
-    rect(x - 1, y + 5, 3, 5);
-}
-
 typedef struct {
     int x, y, w, h;
 } box_t;
@@ -565,7 +625,7 @@ typedef struct {
 
 static void group_flight(marker_t *markers, int *count, int x, int y, int index)
 {
-    int nearest = -1, best = (2 * CROSSHAIR_RADIUS) * (2 * CROSSHAIR_RADIUS) + 1;
+    int nearest = -1, best = (2 * MARKER_RADIUS) * (2 * MARKER_RADIUS) + 1;
     for (int i = 0; i < *count; i++) {
         int dx = x - markers[i].x, dy = y - markers[i].y;
         int distance = dx * dx + dy * dy;
@@ -584,6 +644,44 @@ static void group_flight(marker_t *markers, int *count, int x, int y, int index)
     if (m->names[1] < 0) {
         m->names[1] = index;
     }
+}
+
+/* The ring of a flight without directions: never turned, so its one-pixel stroke
+ * stays whole at RING_SIZE pixels. */
+static const uint8_t ring[] = { 0x1f, 0x00, 0x20, 0x80, 0x40, 0x40, 0x40, 0x40, 0x80, 0x20, 0x80,
+                                0x20, 0x80, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x80, 0x1f, 0x00 };
+
+/* The bitmap a marker draws and its size: the plane turned to the track of the
+ * flight that anchors the group, where the directions of the kept sample are
+ * known; the ring where they are not. */
+static const uint8_t *marker_bits(const marker_t *m, int *size)
+{
+    uint8_t heading = headings_valid ? headings_data[m->names[0]] : PLANE_UNKNOWN;
+    if (heading < PLANE_COUNT) {
+        *size = 2 * MARKER_RADIUS;
+        return planes[heading];
+    }
+    *size = RING_SIZE;
+    return ring;
+}
+
+/* The marker of a group, on a paper outline one pixel wide as around the home
+ * icon: it keeps the marker readable on the land's dots without a paper square
+ * over the map. */
+static void marker_draw(const marker_t *m)
+{
+    int            size;
+    const uint8_t *bits = marker_bits(m, &size);
+    const int      x = m->x - size / 2;
+    const int      y = m->y - size / 2;
+    gfx_set_color(HOST_PAPER);
+    for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            gfx_draw_bitmap(x + dx, y + dy, size, size, bits);
+        }
+    }
+    gfx_set_color(HOST_INK);
+    gfx_draw_bitmap(x, y, size, size, bits);
 }
 
 static int label_lines(const marker_t *m, char lines[3][48])
@@ -638,7 +736,7 @@ static bool badge_fits(box_t badge, const label_space_t *space)
             return false;
         }
     }
-    const int r = CROSSHAIR_RADIUS;
+    const int r = MARKER_RADIUS;
     for (int i = 0; i < space->count; i++) {
         const marker_t *m = &space->markers[i];
         if (overlaps(badge, (box_t){ m->x - r, m->y - r, 2 * r + 1, 2 * r + 1 })) {
@@ -648,11 +746,11 @@ static bool badge_fits(box_t badge, const label_space_t *space)
     return true;
 }
 
-/* Beside the crosshair, right or left, as near its height as the neighbours allow. An empty
+/* Beside the marker, right or left, as near its height as the neighbours allow. An empty
  * box: the label does not fit and the marker stays without one. */
 static box_t place_badge(const marker_t *m, int w, int h, const label_space_t *space)
 {
-    int columns[] = { m->x + CROSSHAIR_RADIUS + 3, m->x - CROSSHAIR_RADIUS - 3 - w };
+    int columns[] = { m->x + MARKER_RADIUS + 3, m->x - MARKER_RADIUS - 3 - w };
     for (int step = 0; step <= 2 * LABEL_SHIFT_MAX; step++) {
         int dy = (step + 1) / 2 * (step % 2 ? -1 : 1);
         for (int side = 0; side < 2; side++) {
@@ -712,7 +810,7 @@ static __attribute__((noinline)) void draw_labels(void)
     for (int i = 0; i < cache.header.count; i++) {
         host_map_point_t p = flight_point(cache.flights[i]);
         /* An aircraft at the very edge waits: its marker would be cut by the frame. */
-        const int edge = CROSSHAIR_RADIUS + EDGE_GAP;
+        const int edge = MARKER_RADIUS + EDGE_GAP;
         if (p.x < edge || p.x >= MAP_W - edge || p.y < edge || p.y >= MAP_H - edge) {
             continue;
         }
@@ -723,7 +821,7 @@ static __attribute__((noinline)) void draw_labels(void)
                             .count = count,
                             .used = 1,
                             .occupied = { { MAP_W / 2 - 7, MAP_H / 2 - 7, 15, 15 } } };
-    /* Nearest first, as many labels as fit. Leaders go behind the crosshairs and the text. */
+    /* Nearest first, as many labels as fit. Leaders go behind the markers and the text. */
     int16_t labelled[MAP_LABELS_MAX];
     badge_t badge;
     int     shown = 0;
@@ -739,7 +837,7 @@ static __attribute__((noinline)) void draw_labels(void)
         }
     }
     for (int i = 0; i < count; i++) {
-        crosshair(markers[i].x, markers[i].y);
+        marker_draw(&markers[i]);
     }
     for (int i = 0; i < shown; i++) {
         badge.rows = label_lines(&markers[labelled[i]], badge.lines);

@@ -1,0 +1,20 @@
+{
+ "app": "apps/airtraffic",
+ "at": 1773481500,
+ "tz": "Asia/Singapore",
+ "language": "en",
+ "font": "departure",
+ "glyphs": "glyphs",
+ "store": {
+  "place": "Singapore",
+  "lat": "1.3644",
+  "lon": "103.9915",
+  "every": "1 min"
+ },
+ "mocks": "../mocks.json",
+ "steps": [
+  "wait 2",
+  "shot map"
+ ],
+ "clock": true
+}

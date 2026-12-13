@@ -26,11 +26,15 @@ typedef struct {
 
 /* Two alternating 4 KB snapshot files each hold the provider's full response limit. */
 typedef uint64_t packed_flight_t;
+/* One direction byte beside each flight: one of the sixteen turns of plane.h,
+ * or PLANE_UNKNOWN where the provider gave no track. */
+enum { PLANE_COUNT = 16, PLANE_UNKNOWN = 255 };
 typedef struct {
     int64_t          at;
     int              count;
     bool             limited;
     packed_flight_t *flights;
+    uint8_t         *directions;
 } traffic_t;
 
 uint64_t               flight_namecode(packed_flight_t bits);
@@ -42,6 +46,6 @@ const flight_detail_t *traffic_detail(int index, int64_t at);
 void                   traffic_reset(void);
 void                   traffic_watch(int first, packed_flight_t flight, const char *hex);
 void                   traffic_publish(void);
-void                   traffic_begin(const host_map_t *map, packed_flight_t *flights);
+void                   traffic_begin(const host_map_t *map, packed_flight_t *flights, uint8_t *directions);
 void                   traffic_feed(const char *bytes, int32_t length);
 const traffic_t       *traffic_finish(void);
