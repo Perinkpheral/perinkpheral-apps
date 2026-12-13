@@ -13,7 +13,8 @@ static const host_map_t viewport_at_origin = {
 static const traffic_t *parse(const char *json)
 {
     static packed_flight_t storage[FLIGHTS_MAX];
-    traffic_begin(&viewport_at_origin, storage);
+    static uint8_t         directions[FLIGHTS_MAX];
+    traffic_begin(&viewport_at_origin, storage, directions);
     for (; *json; json++) {
         traffic_feed(json, 1);
     }
@@ -59,6 +60,24 @@ int main(void)
     assert(!strcmp(callsign, "LIMIT"));
     flight_callsign(flights->flights[1], callsign);
     assert(!strcmp(callsign, "FRESH"));
+
+    /* Tracks become the sixteen turns of plane.h; a flight without one stays unknown. */
+    const char tracks[] = HEADER
+        "8,\"ac\":["
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"N0\",\"track\":0},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"E0\",\"track\":90},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"S0\",\"track\":180},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"W0\",\"track\":270},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"NW\",\"track\":359},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"NE\",\"track\":22},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"NT\"},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"FT\",\"track\":360}]}";
+    flights = parse(tracks);
+    assert(flights && flights->count == 8 && !flights->limited);
+    const uint8_t expected[] = { 0, 4, 8, 12, 0, 1, PLANE_UNKNOWN, 0 };
+    for (size_t i = 0; i < sizeof expected / sizeof expected[0]; i++) {
+        assert(flights->directions[i] == expected[i]);
+    }
 
     const char *filtered[] = { HEADER "1,\"ac\":[{\"lat\":0,\"lon\":0,\"onGround\":false,\"ageS\":25694}]}",
                                HEADER "1,\"ac\":[{\"lat\":0,\"lon\":0,\"onGround\":true}]}",

@@ -6,6 +6,7 @@
 #include "app_values.h"
 #include "strings.h"
 #include "card.h"
+#include "plane.h"
 #include "traffic.h"
 
 enum { MAP_VIEW, LIST_VIEW, CARD_VIEW };
@@ -37,6 +38,16 @@ typedef struct {
     flight_card_t card;
 } scene_t;
 _Static_assert(sizeof(snapshot_t) <= 4096, "one flash block per snapshot");
+/* The directions of the kept flights, one byte each as traffic.h defines them, kept in
+ * a file bank of its own beside the two flight snapshots. The pair is held together
+ * by serial, time and count: a headings file that does not match the flights reads
+ * as no directions at all, and the map falls back to crosshairs. */
+typedef struct {
+    uint32_t checksum, version, serial;
+    int64_t  at;
+    int      count;
+    uint8_t  headings[FLIGHTS_MAX];
+} headings_file_t;
 APP_SESSION_FITS(scene_t);
 /* Fetch into a separate buffer so an interrupted reply never changes the rows being drawn. */
 static snapshot_t  cache, staging;
@@ -45,12 +56,19 @@ static host_map_t  map;
 static int32_t     width, bank;
 static bool        on_screen, placed, readable, dirty, receiving, reach_ready;
 static bool        watching_card, confirming_card;
+static uint8_t     headings_data[FLIGHTS_MAX], heading_staging[FLIGHTS_MAX];
+static bool        headings_valid;
 static const char *query_radius;
 static char        city[HOST_HEADER_TEXT_MAX + 1];
 
 static const char *bank_file(int slot)
 {
     return slot ? "flights1" : "flights0";
+}
+
+static const char *heading_file(int slot)
+{
+    return slot ? "headings1" : "headings0";
 }
 
 static int snapshot_bytes(int count)
@@ -66,6 +84,33 @@ static uint32_t snapshot_checksum(const snapshot_t *snapshot, int bytes)
         hash = (hash ^ data[i]) * 16777619u;
     }
     return hash;
+}
+
+static uint32_t headings_checksum(const headings_file_t *file)
+{
+    const uint8_t *data = (const uint8_t *)file;
+    uint32_t       hash = 2166136261u;
+    int            bytes = sizeof *file;
+    for (int i = sizeof(file->checksum); i < bytes; i++) {
+        hash = (hash ^ data[i]) * 16777619u;
+    }
+    return hash;
+}
+
+/* Reads the directions of the bank the snapshot has just named. They are kept only
+ * while the file pairs with the flights: same version, serial, time and count, and
+ * a checksum of its own. */
+static bool load_headings(void)
+{
+    headings_file_t file;
+    int             n = file_read(heading_file(bank), 9, 0, &file, sizeof file);
+    if (n != sizeof file || file.version != SNAPSHOT_VERSION || file.serial != cache.header.serial ||
+        file.at != cache.header.at || file.count != cache.header.count ||
+        file.checksum != headings_checksum(&file)) {
+        return false;
+    }
+    __builtin_memcpy(headings_data, file.headings, file.count);
+    return true;
 }
 
 static void load_snapshot(snapshot_t *snapshot)
@@ -112,9 +157,25 @@ static void save_snapshot(void)
     uint32_t previous_checksum = cache.header.checksum;
     cache.header.serial++;
     cache.header.checksum = snapshot_checksum(&cache, bytes);
+    /* The directions go first, into the bank the flights have not moved to yet: a
+     * power loss between the two writes leaves a pair that does not match, which
+     * reads as crosshairs until the next sample, never as directions of another. */
+    headings_file_t headings = { .version = SNAPSHOT_VERSION,
+                                 .serial = cache.header.serial,
+                                 .at = cache.header.at,
+                                 .count = cache.header.count };
+    for (int i = 0; i < headings.count; i++) {
+        headings.headings[i] = headings_valid ? headings_data[i] : PLANE_UNKNOWN;
+    }
+    headings.checksum = headings_checksum(&headings);
+    bool directions_written = file_write(heading_file(1 - bank), 9, 0, &headings, sizeof headings) == HOST_OK;
     if (file_write(bank_file(1 - bank), 8, 0, &cache, bytes) == HOST_OK) {
         bank = 1 - bank;
         dirty = false;
+        if (!directions_written) {
+            log_write(HOST_LOG_WARN, "AirTraffic directions save failed",
+                      sizeof "AirTraffic directions save failed" - 1);
+        }
     } else {
         cache.header.serial--;
         cache.header.checksum = previous_checksum;
@@ -135,6 +196,8 @@ static void retry_snapshot(void)
         cache.header.serial = staging.header.serial;
     } else {
         cache = staging;
+        /* The kept sample is the one on disk: its directions are read with it. */
+        headings_valid = load_headings();
     }
 }
 
@@ -187,6 +250,7 @@ static void settings(void)
                                             .width = width };
         cache.route_first = cache.route_count = 0;
         dirty = false;
+        headings_valid = false;
     }
 }
 
@@ -221,6 +285,7 @@ void app_on_load(void)
     load_snapshot(&cache);
     on_screen = receiving = dirty = confirming_card = false;
     settings();
+    headings_valid = load_headings();
     scene = (scene_t){ .lat = map.lat_e6, .lon = map.lon_e6, .width = width };
 }
 
@@ -440,7 +505,7 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             watching_card = scene.view == CARD_VIEW;
             /* The map keeps the list position it returns to: details are kept around it. */
             traffic_watch(scene.first, selected, hex);
-            traffic_begin(&map, staging.flights);
+            traffic_begin(&map, staging.flights, heading_staging);
             receiving = true;
         }
         if (!receiving) {
@@ -459,6 +524,10 @@ void app_on_data(int32_t request, const uint8_t *data, int32_t length, int32_t f
             traffic_publish();
             follow_selection(next, previous, hex);
             __builtin_memcpy(cache.flights, next->flights, next->count * sizeof(cache.flights[0]));
+            /* The directions of this sample are kept with it; a reply broken mid-way
+             * never reaches here, so the live directions cannot be half replaced. */
+            __builtin_memcpy(headings_data, heading_staging, next->count);
+            headings_valid = true;
             cache.header.limited = next->limited;
             cache.header.count = next->count;
             cache.header.at = next->at;
@@ -584,6 +653,22 @@ static void group_flight(marker_t *markers, int *count, int x, int y, int index)
     if (m->names[1] < 0) {
         m->names[1] = index;
     }
+}
+
+/* The marker of a group: the plane turned to the track of the flight that anchors
+ * it, where the provider gave one, and the crosshair where it did not. Both stand
+ * on the same paper, so a marker reads the same against the land's dots. */
+static void marker_draw(const marker_t *m)
+{
+    uint8_t heading = headings_valid ? headings_data[m->names[0]] : PLANE_UNKNOWN;
+    if (heading >= PLANE_COUNT) {
+        crosshair(m->x, m->y);
+        return;
+    }
+    gfx_set_color(HOST_PAPER);
+    rect(m->x - 5, m->y - 5, 11, 11);
+    gfx_set_color(HOST_INK);
+    gfx_draw_bitmap(m->x - 5, m->y - 5, 11, 11, planes[heading]);
 }
 
 static int label_lines(const marker_t *m, char lines[3][48])
@@ -739,7 +824,7 @@ static __attribute__((noinline)) void draw_labels(void)
         }
     }
     for (int i = 0; i < count; i++) {
-        crosshair(markers[i].x, markers[i].y);
+        marker_draw(&markers[i]);
     }
     for (int i = 0; i < shown; i++) {
         badge.rows = label_lines(&markers[labelled[i]], badge.lines);

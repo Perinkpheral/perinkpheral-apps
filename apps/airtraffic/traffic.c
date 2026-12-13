@@ -150,7 +150,7 @@ flight_t flight_decode(packed_flight_t bits, int metres_per_pixel)
     return f;
 }
 
-void traffic_begin(const host_map_t *map, packed_flight_t *flights)
+void traffic_begin(const host_map_t *map, packed_flight_t *flights, uint8_t *directions)
 {
     batch_t *b = &batch_state;
     int      first = wanted_first > PREFETCH_ROWS ? wanted_first - PREFETCH_ROWS : 0;
@@ -161,8 +161,19 @@ void traffic_begin(const host_map_t *map, packed_flight_t *flights)
     b->rows = 0;
     b->reading_row = b->array = b->saw_array = b->saw_valid_row = b->broken = false;
     pending.flights = flights;
+    pending.directions = directions;
     pending.count = 0;
     viewport = *map;
+}
+
+/* The provider's track becomes one of the sixteen turns of plane.h; without a
+ * track the flight keeps PLANE_UNKNOWN and the map draws it as a crosshair. */
+static uint8_t flight_heading(const flight_detail_t *detail)
+{
+    if (detail->track == UNKNOWN_METRIC) {
+        return PLANE_UNKNOWN;
+    }
+    return (uint8_t)((detail->track * PLANE_COUNT + 180) / 360 % PLANE_COUNT);
 }
 
 static void take_flight(void)
@@ -194,6 +205,7 @@ static void take_flight(void)
             page->pinned = pending.count;
             page->target = b->detail;
         }
+        pending.directions[pending.count] = flight_heading(&b->detail);
         pending.flights[pending.count++] = packed;
     }
 }
