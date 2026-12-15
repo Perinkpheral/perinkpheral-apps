@@ -76,5 +76,8 @@
   },
   "https://map.flights/api/v1/near/51.47/-0.4543/478?limit=500": {
     "file": "london.json"
+  },
+  "https://map.flights/api/v1/near/56.9496/24.1052/478?limit=500": {
+    "file": "riga.json"
   }
 }

@@ -26,9 +26,11 @@ typedef struct {
 
 /* Two alternating 4 KB snapshot files each hold the provider's full response limit. */
 typedef uint64_t packed_flight_t;
-/* One direction byte beside each flight: one of the sixteen turns of plane.h,
- * or PLANE_UNKNOWN where the provider gave no track. */
-enum { PLANE_COUNT = 16, PLANE_UNKNOWN = 255 };
+/* One direction byte beside each flight: its track in steps of TRACK_STEP degrees,
+ * 0..179, or TRACK_UNKNOWN where the provider gave none. The map picks the plane
+ * of plane.h nearest it when it draws, so the stored value does not depend on how
+ * many directions the marker has. */
+enum { TRACK_STEP = 2, TRACK_UNKNOWN = 255 };
 typedef struct {
     int64_t          at;
     int              count;

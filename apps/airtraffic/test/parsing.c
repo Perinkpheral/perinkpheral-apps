@@ -61,7 +61,7 @@ int main(void)
     flight_callsign(flights->flights[1], callsign);
     assert(!strcmp(callsign, "FRESH"));
 
-    /* Tracks become the sixteen turns of plane.h; a flight without one stays unknown. */
+    /* Tracks are kept in steps of two degrees; a flight without one stays unknown. */
     const char tracks[] = HEADER
         "8,\"ac\":["
         "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"N0\",\"track\":0},"
@@ -74,7 +74,7 @@ int main(void)
         "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"FT\",\"track\":360}]}";
     flights = parse(tracks);
     assert(flights && flights->count == 8 && !flights->limited);
-    const uint8_t expected[] = { 0, 4, 8, 12, 0, 1, PLANE_UNKNOWN, 0 };
+    const uint8_t expected[] = { 0, 45, 90, 135, 0, 11, TRACK_UNKNOWN, 0 };
     for (size_t i = 0; i < sizeof expected / sizeof expected[0]; i++) {
         assert(flights->directions[i] == expected[i]);
     }
