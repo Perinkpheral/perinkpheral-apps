@@ -12,6 +12,9 @@
 enum { MAP_VIEW, LIST_VIEW, CARD_VIEW };
 enum {
     SNAPSHOT_VERSION = 5,
+    /* The headings file's own version: 6 since it keeps tracks, not the sixteen
+     * turns of version 5, so an older file reads as no directions. */
+    HEADINGS_VERSION = 6,
     /* Labels the map can hold at once; the nearest aircraft come first. */
     MAP_LABELS_MAX = 32,
     /* A label stands beside its marker, shifted up or down by this much at most. */
@@ -110,7 +113,7 @@ static bool load_headings(void)
 {
     headings_file_t file;
     int             n = file_read(heading_file(bank), 9, 0, &file, sizeof file);
-    if (n != sizeof file || file.version != SNAPSHOT_VERSION || file.serial != cache.header.serial ||
+    if (n != sizeof file || file.version != HEADINGS_VERSION || file.serial != cache.header.serial ||
         file.at != cache.header.at || file.count != cache.header.count ||
         file.checksum != headings_checksum(&file)) {
         return false;
@@ -166,12 +169,12 @@ static void save_snapshot(void)
     /* The directions go first, into the bank the flights have not moved to yet: a
      * power loss between the two writes leaves a pair that does not match, which
      * reads as rings until the next sample, never as directions of another. */
-    headings_file_t headings = { .version = SNAPSHOT_VERSION,
+    headings_file_t headings = { .version = HEADINGS_VERSION,
                                  .serial = cache.header.serial,
                                  .at = cache.header.at,
                                  .count = cache.header.count };
     for (int i = 0; i < headings.count; i++) {
-        headings.headings[i] = headings_valid ? headings_data[i] : PLANE_UNKNOWN;
+        headings.headings[i] = headings_valid ? headings_data[i] : TRACK_UNKNOWN;
     }
     headings.checksum = headings_checksum(&headings);
     bool directions_written = file_write(heading_file(1 - bank), 9, 0, &headings, sizeof headings) == HOST_OK;
@@ -653,13 +656,17 @@ static const uint8_t ring[] = { 0x1f, 0x00, 0x20, 0x80, 0x40, 0x40, 0x40, 0x40, 
 
 /* The bitmap a marker draws and its size: the plane turned to the track of the
  * flight that anchors the group, where the directions of the kept sample are
- * known; the ring where they are not. */
+ * known; the ring where they are not. The plane is turned into one buffer, valid
+ * until the next call. */
+_Static_assert(PLANE_SIZE == 2 * MARKER_RADIUS, "the plane spans the marker");
 static const uint8_t *marker_bits(const marker_t *m, int *size)
 {
-    uint8_t heading = headings_valid ? headings_data[m->names[0]] : PLANE_UNKNOWN;
-    if (heading < PLANE_COUNT) {
-        *size = 2 * MARKER_RADIUS;
-        return planes[heading];
+    static uint8_t plane[PLANE_BYTES];
+    uint8_t        track = headings_valid ? headings_data[m->names[0]] : TRACK_UNKNOWN;
+    if (track != TRACK_UNKNOWN) {
+        plane_turn(plane_direction(track), plane);
+        *size = PLANE_SIZE;
+        return plane;
     }
     *size = RING_SIZE;
     return ring;

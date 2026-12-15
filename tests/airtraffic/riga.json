@@ -1,0 +1,180 @@
+{
+ "now": 1773480000000,
+ "total": 22,
+ "ac": [
+  {
+   "callsign": "DEMO01",
+   "lat": 57.5791,
+   "lon": 24.1052,
+   "onGround": false,
+   "track": 0,
+   "distanceKm": 70
+  },
+  {
+   "callsign": "DEMO09",
+   "lat": 56.1402,
+   "lon": 24.1052,
+   "onGround": false,
+   "track": 180,
+   "distanceKm": 90
+  },
+  {
+   "callsign": "DEMO03",
+   "lat": 57.4442,
+   "lon": 25.676,
+   "onGround": false,
+   "track": 45,
+   "distanceKm": 110
+  },
+  {
+   "callsign": "DEMO07",
+   "lat": 56.1229,
+   "lon": 25.3771,
+   "onGround": false,
+   "track": 135,
+   "distanceKm": 120
+  },
+  {
+   "callsign": "DEMO15",
+   "lat": 57.7763,
+   "lon": 22.5895,
+   "onGround": false,
+   "track": 315,
+   "distanceKm": 130
+  },
+  {
+   "callsign": "DEMO12",
+   "lat": 56.4175,
+   "lon": 22.013,
+   "onGround": false,
+   "track": 248,
+   "distanceKm": 140
+  },
+  {
+   "callsign": "DEMO02",
+   "lat": 58.1178,
+   "lon": 25.3419,
+   "onGround": false,
+   "track": 22,
+   "distanceKm": 150
+  },
+  {
+   "callsign": "DEMO05",
+   "lat": 56.6841,
+   "lon": 26.8658,
+   "onGround": false,
+   "track": 90,
+   "distanceKm": 170
+  },
+  {
+   "callsign": "DEMO10",
+   "lat": 55.344,
+   "lon": 23.0337,
+   "onGround": false,
+   "track": 202,
+   "distanceKm": 190
+  },
+  {
+   "callsign": "DEMO13",
+   "lat": 56.9496,
+   "lon": 20.8074,
+   "onGround": false,
+   "track": 270,
+   "distanceKm": 200
+  },
+  {
+   "callsign": "DEMO08",
+   "lat": 55.0386,
+   "lon": 25.0441,
+   "onGround": false,
+   "track": 158,
+   "distanceKm": 220
+  },
+  {
+   "callsign": "DEMO04",
+   "lat": 57.3088,
+   "lon": 27.8401,
+   "onGround": false,
+   "track": 68,
+   "distanceKm": 230
+  },
+  {
+   "callsign": "DEMO16",
+   "lat": 58.9057,
+   "lon": 22.4327,
+   "onGround": false,
+   "track": 338,
+   "distanceKm": 240
+  },
+  {
+   "callsign": "DEMO11",
+   "lat": 55.2963,
+   "lon": 21.0737,
+   "onGround": false,
+   "track": 225,
+   "distanceKm": 260
+  },
+  {
+   "callsign": "DEMO21",
+   "lat": 58.2907,
+   "lon": 27.6171,
+   "onGround": false,
+   "distanceKm": 260
+  },
+  {
+   "callsign": "DEMO06",
+   "lat": 55.6906,
+   "lon": 28.1036,
+   "onGround": false,
+   "track": 112,
+   "distanceKm": 280
+  },
+  {
+   "callsign": "DEMO14",
+   "lat": 57.8723,
+   "lon": 19.4568,
+   "onGround": false,
+   "track": 292,
+   "distanceKm": 300
+  },
+  {
+   "callsign": "DEMO17",
+   "lat": 59.6538,
+   "lon": 25.9099,
+   "onGround": false,
+   "track": 200,
+   "distanceKm": 320
+  },
+  {
+   "callsign": "DEMO19",
+   "lat": 55.9654,
+   "lon": 19.1469,
+   "onGround": false,
+   "track": 100,
+   "distanceKm": 320
+  },
+  {
+   "callsign": "DEMO20",
+   "lat": 54.2454,
+   "lon": 22.3005,
+   "onGround": false,
+   "distanceKm": 320
+  },
+  {
+   "callsign": "DEMO18",
+   "lat": 55.9346,
+   "lon": 29.2185,
+   "onGround": false,
+   "track": 10,
+   "distanceKm": 330
+  },
+  {
+   "callsign": "DEMO22",
+   "lat": 54.1609,
+   "lon": 25.9663,
+   "onGround": false,
+   "track": 300,
+   "distanceKm": 330
+  }
+ ]
+}

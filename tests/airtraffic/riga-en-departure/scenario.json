@@ -1,0 +1,20 @@
+{
+ "app": "apps/airtraffic",
+ "at": 1773481500,
+ "tz": "Europe/Riga",
+ "language": "en",
+ "font": "departure",
+ "glyphs": "glyphs",
+ "store": {
+  "place": "Riga",
+  "lat": "56.9496",
+  "lon": "24.1052",
+  "every": "1 min"
+ },
+ "mocks": "../mocks.json",
+ "steps": [
+  "wait 2",
+  "shot map"
+ ],
+ "clock": true
+}
