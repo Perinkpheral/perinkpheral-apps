@@ -3,11 +3,23 @@
   "title": "ISS",
   "author": "Perinkpheral",
   "description": "International Space Station over a world map",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "json",
   "fullscreen": false,
+  "settings": [
+    {
+      "key": "every",
+      "type": "choice",
+      "title": "Refresh interval",
+      "options": [
+        "1 min",
+        "5 min"
+      ],
+      "default": "1 min"
+    }
+  ],
   "icon": [
     "...........",
     "##.......##",
@@ -27,7 +39,7 @@
   "polls": [
     {
       "url": "https://api.wheretheiss.at/v1/satellites/25544",
-      "every": 60,
+      "every": "{{every}}",
       "pick": [
         "latitude",
         "longitude",

@@ -34,7 +34,7 @@ enum { TRACK_STEP = 2, TRACK_UNKNOWN = 255 };
 typedef struct {
     int64_t          at;
     int              count;
-    bool             limited;
+    bool             limited; /* more aircraft than the map keeps */
     packed_flight_t *flights;
     uint8_t         *directions;
 } traffic_t;

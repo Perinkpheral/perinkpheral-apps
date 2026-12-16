@@ -8,7 +8,16 @@
   "velocity": "Скорость",
   "manifest": {
     "title": "МКС",
-    "description": "МКС на мировой карте"
+    "description": "МКС на мировой карте",
+    "settings": {
+      "every": {
+        "title": "Частота обновления",
+        "options": {
+          "1 min": "1 мин",
+          "5 min": "5 мин"
+        }
+      }
+    }
   },
   "meters": "м",
   "update_failed": "Не удалось обновить",

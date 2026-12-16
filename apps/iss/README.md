@@ -3,10 +3,14 @@
 The International Space Station's current position and up to 90 minutes of observed
 track over a world map.
 
+## Settings
+
+- Refresh interval: 1 or 5 minutes. Default 1 minute.
+
 ## Updates
 
-- The poll interval is one minute, with a five-minute floor while power saving is
-  active, and subject to server cooldowns.
+- The poll interval follows the Refresh interval setting, with a five-minute floor while
+  power saving is active, and subject to server cooldowns.
 - OK requests an update; Perinkpheral OS queues it until a server cooldown expires.
 
 ## Screen

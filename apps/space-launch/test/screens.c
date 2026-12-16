@@ -176,15 +176,15 @@ static void words(void)
 
 static void header(void)
 {
-    /* The list taken 40 minutes ago or more: the header says when. */
+    /* The list taken 90 minutes ago or more: the header says when. */
     standin()->is_on_screen = true;
     place.nav.screen = place.nav.depth = 0;
-    seen_at = time_now() - 39 * MINUTE;
+    seen_at = time_now() - 89 * MINUTE;
     update_header();
     assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], "1/4"));
-    seen_at = time_now() - 41 * MINUTE;
+    seen_at = time_now() - 91 * MINUTE;
     update_header();
-    assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], "1/4 Updated 19:19"));
+    assert(!strcmp(standin()->header_text[HOST_HEADER_LEFT], "1/4 Updated 18:29"));
 }
 
 static void no_clock(void)

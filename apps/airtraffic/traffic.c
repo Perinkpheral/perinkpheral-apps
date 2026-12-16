@@ -454,7 +454,7 @@ const traffic_t *traffic_finish(void)
         return NULL;
     }
     pending.at = b->now / 1000;
-    pending.limited = b->rows < b->total || b->total > FLIGHTS_MAX;
+    pending.limited = b->total > FLIGHTS_MAX;
     return &pending;
 }
 

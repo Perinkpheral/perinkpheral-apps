@@ -3,7 +3,7 @@
   "title": "Space Launch",
   "author": "Perinkpheral",
   "description": "Space launches, upcoming and past",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "json",
@@ -24,6 +24,17 @@
         "1 h"
       ],
       "default": "Off"
+    },
+    {
+      "key": "every",
+      "type": "choice",
+      "title": "Refresh interval",
+      "options": [
+        "1 min",
+        "5 min",
+        "15 min"
+      ],
+      "default": "5 min"
     }
   ],
   "icon": [
@@ -99,7 +110,7 @@
       "manual": true
     },
     {
-      "every": 300
+      "every": "{{every}}"
     }
   ]
 }
