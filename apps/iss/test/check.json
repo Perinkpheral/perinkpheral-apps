@@ -1,4 +1,7 @@
 {
   "at": 1794955920,
+  "store": {
+    "every": "5 min"
+  },
   "mocks": "../../../tests/iss/mocks.json"
 }

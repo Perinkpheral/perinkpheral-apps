@@ -3,7 +3,7 @@
   "title": "Pomodoro",
   "author": "Perinkpheral",
   "description": "Work and breaks in turns",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "raw",

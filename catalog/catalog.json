@@ -54,13 +54,13 @@
     {
       "name": "airtraffic",
       "title": "AirTraffic",
-      "version": "0.3.20",
+      "version": "0.3.21",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 23619,
-          "sha256": "ffe89af2bb2049973154d2d0435ef831c8e956b37d85448fbfedf9a4efc70f77"
+          "size": 23706,
+          "sha256": "87d24823003bc8916d8352211ef2389f00bed5613b90ff9d40b06da194f6a837"
         },
         {
           "name": "manifest.ru",
@@ -69,13 +69,13 @@
         },
         {
           "name": "strings.ru",
-          "size": 407,
-          "sha256": "51805fd850f5539ba48780cac687992dfd2d8d5edc6553f1abb2dc1a2c745f9e"
+          "size": 444,
+          "sha256": "34138bd3193673076a6b10a4e352541e844488b3e479a17fa557d1e6dd9253b8"
         },
         {
           "name": "manifest.json",
           "size": 2334,
-          "sha256": "e2e94711c0e0541b652afc868754c9d61eaa8b427f90fc7270c697b7f4cd7150"
+          "sha256": "008c62272cd22cb61bb643aa5c40bb9cfc1e752fddd123c864d9236915b8caad"
         }
       ],
       "author": "Perinkpheral",
@@ -156,13 +156,13 @@
     {
       "name": "clock",
       "title": "Clock",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
           "size": 1009,
-          "sha256": "d068d4ef9d61db099cb88890dafda7183dcba7de3102d6f17fbfba67af713884"
+          "sha256": "680b9e1570daedc8b8e958f16c3bb3d71d0beb0d4aa4efd63fe49d6d00a5ad9b"
         },
         {
           "name": "manifest.ru",
@@ -177,7 +177,7 @@
         {
           "name": "manifest.json",
           "size": 478,
-          "sha256": "b7b5afb15e30f1cab168ddfdc2955cd596efad4f842b82b1cde9f74491c7dea8"
+          "sha256": "8f47ebd8c12acbff303efb2616fa9843c82d057d86c605e094f27fdd1f220b6c"
         }
       ],
       "author": "Perinkpheral",
@@ -456,7 +456,7 @@
     {
       "name": "iss",
       "title": "ISS",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
@@ -466,8 +466,8 @@
         },
         {
           "name": "manifest.ru",
-          "size": 72,
-          "sha256": "f7d2fa6a40a02d11b562876ce61ed099c103f9fb753271854d51f6a1e8d4fbd0"
+          "size": 212,
+          "sha256": "522d6b1f4ee92028e8f48dda682511696149bfd1de703718c99349e04f0ec31f"
         },
         {
           "name": "strings.ru",
@@ -476,8 +476,8 @@
         },
         {
           "name": "manifest.json",
-          "size": 736,
-          "sha256": "0169077bc82ba3b2c193a2511946c3d40373f12174c3340321dda9196a531b4c"
+          "size": 963,
+          "sha256": "c11e04a53150339bfad1704c01060f27796dca836b294146c348885b6f84c090"
         }
       ],
       "author": "Perinkpheral",
@@ -714,13 +714,13 @@
     {
       "name": "pomodoro",
       "title": "Pomodoro",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
           "size": 7543,
-          "sha256": "860be2d9d851f6b855e99426239829c9c4418ec21fc128a32b79334db7f59478"
+          "sha256": "9a24f4181c3b4efd69c3e126ad770cf82036d7da0f4ec709b3ae5d1854c26e5f"
         },
         {
           "name": "manifest.ru",
@@ -735,7 +735,7 @@
         {
           "name": "manifest.json",
           "size": 1217,
-          "sha256": "12dac2ca505d7a8a68f7690072c7ca4664c40c29cc10a3242d1858315fb25f8d"
+          "sha256": "c69f81dab1f6947b5561e3f2f8e152f22d191884ec763608ba3e5ff3e0e4ab93"
         }
       ],
       "author": "Perinkpheral",
@@ -848,7 +848,7 @@
     {
       "name": "space-launch",
       "title": "Space Launch",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
@@ -863,8 +863,8 @@
         },
         {
           "name": "manifest.ru",
-          "size": 257,
-          "sha256": "ef7659c681f27c3ddbe6feb47a9725344a14722aeeec6e0ae12a5a3210478d5a"
+          "size": 384,
+          "sha256": "b974412b6cc9030611e66a6eba1824e277eb2c7a8e5b081aede238de325cadc9"
         },
         {
           "name": "strings.ru",
@@ -873,8 +873,8 @@
         },
         {
           "name": "manifest.json",
-          "size": 2578,
-          "sha256": "dc52784b7b9b002fe814afe749d3287ac3734da865976b875b05a552219016fb"
+          "size": 2784,
+          "sha256": "51d17a346b0598fd8634aec869476f909ecf1d5111c424a700f0c121b34a7701"
         }
       ],
       "author": "Perinkpheral",
@@ -1064,13 +1064,13 @@
     {
       "name": "timer",
       "title": "Timer",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
           "size": 5201,
-          "sha256": "3fab00ff8a302597f13cd599dd7128dc35b41eb048124fccf3be96714eaa84c2"
+          "sha256": "0d8d10da7382f40d3cb782db47688745882e30806f9ac3120b12d59f4f2cc58f"
         },
         {
           "name": "manifest.ru",
@@ -1085,7 +1085,7 @@
         {
           "name": "manifest.json",
           "size": 401,
-          "sha256": "e7b95b554e412e452b3923f148113f11e1e198e6d7ca3451a86f3b252eb79c52"
+          "sha256": "f0cb2e4a0d47c1bbe46caa4907868591dc58497781fcca5633e4e9d16f65073c"
         }
       ],
       "author": "Perinkpheral",

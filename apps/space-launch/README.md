@@ -44,16 +44,19 @@ queue is retried once a minute, for up to five minutes after the reminder's
 scheduled time, while the launch remains in the future and the list remains
 fresh. Reminders are set again after a restart, a clock change and an update.
 
+**Refresh interval**: 1, 5 or 15 minutes (five minutes by default) - how often the refresh
+poll below gives the manual endpoints their turns.
+
 ## Requests
 
 All requests go to `ll.thespacedevs.com`, version 2.3.0, through three manual picked
 manifest polls. Perinkpheral OS starts these only when the application calls `poll_run()`;
 startup, settings changes, periodic scheduling and reconnection never start idle polls.
-One persisted binding is outstanding at a time. A fourth, refresh poll every five
-minutes gives the endpoints their turns: when it is due the endpoint that has waited
-longest is asked, and outstanding requested work is resubmitted because a background
-poll that cannot start may have no callback. Installation followed by `started` in
-the same boot retains the queued binding; a new boot clears it. Perinkpheral OS
+One persisted binding is outstanding at a time. A fourth, refresh poll at the chosen
+interval (five minutes by default) gives the endpoints their turns: when it is due the
+endpoint that has waited longest is asked, and outstanding requested work is resubmitted
+because a background poll that cannot start may have no callback. Installation followed by
+`started` in the same boot retains the queued binding; a new boot clears it. Perinkpheral OS
 coalesces pending work, defers it during server cooldowns and brings the refresh poll
 forward after a failure. A failed endpoint stays due: the application holds no
 request back. A complete delayed answer for the last binding is

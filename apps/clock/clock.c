@@ -54,7 +54,8 @@ void app_on_focus(void)
 void app_on_timer(int32_t id)
 {
     (void)id;
-    screen_redraw(HOST_REDRAW_NORMAL);
+    /* SOON bypasses the data-refresh floor; NORMAL would leave the clock stale when min_data_s is raised. */
+    screen_redraw(HOST_REDRAW_SOON);
     schedule_next_frame();
 }
 

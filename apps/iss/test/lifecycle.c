@@ -32,7 +32,8 @@ static void read_stored(void)
     for (int32_t index = 0; index < STANDIN_STORE_VALUES; index++) {
         kept += standin()->values[index].is_stored;
     }
-    assert(kept == 1);
+    /* Two: the "every" setting check.json seeds, plus the application's own "state". */
+    assert(kept == 2);
 }
 
 static void read_live(void)

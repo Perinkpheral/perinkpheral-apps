@@ -13,7 +13,8 @@ Airborne aircraft around a chosen place, from map.flights. Requires Perinkpheral
 
 - Map: aircraft around the place, the nearest with callsigns. Each marker is a
   plane turned to the direction the aircraft flies, where the provider gives a
-  track; without one a ring marks its position.
+  track; without one a ring marks its position. When the provider reports more
+  aircraft than the query keeps, the map notes that more are nearby.
 - OK, UP or DOWN opens the list, ordered by distance.
 - OK on a row opens the flight.
 - The device sends the place's coordinates to map.flights.

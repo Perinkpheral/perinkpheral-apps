@@ -882,6 +882,8 @@ static void draw_notice(bool list)
         notice = app_string(STR_LOCATION);
     } else if (list && !cache.header.count) {
         notice = app_string(STR_CLEAR);
+    } else if (cache.header.limited == 1 && cache.header.count) {
+        notice = app_string(STR_MORE_NEARBY);
     }
     if (!notice) {
         return;
