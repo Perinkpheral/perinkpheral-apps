@@ -206,13 +206,13 @@
     {
       "name": "donut",
       "title": "donut.c",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 6248,
-          "sha256": "4d259479c9642072ff44f3693cf5550b0db68c7a44c57a5330f9f57834d6c591"
+          "size": 6485,
+          "sha256": "f314ab004015ade38651c945c4854a5de1173564131d3530a2ef48a67cacf226"
         },
         {
           "name": "manifest.ru",
@@ -227,7 +227,7 @@
         {
           "name": "manifest.json",
           "size": 702,
-          "sha256": "5c8815613a7ee794f3b8f18bae31eb3bb95f00b1048d41b2cb24666b25eabbed"
+          "sha256": "cb368ea64c35bb949e4c3a677251135ad39943366f51a0688e8f20d696ba2e36"
         }
       ],
       "author": "Perinkpheral",
@@ -606,13 +606,13 @@
     {
       "name": "life",
       "title": "Life",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 6084,
-          "sha256": "fd952bb5b36c6452753979599a476713b470c58f20f310865bfd6f0c1a3dcf0b"
+          "size": 6942,
+          "sha256": "243191045857de39d98d0919d6dbf88194d27377083c16059368e236dd14fa17"
         },
         {
           "name": "manifest.ru",
@@ -627,7 +627,7 @@
         {
           "name": "manifest.json",
           "size": 901,
-          "sha256": "3791cd89084d00459c94c3914b8644bd4cd3a2bc3438b77ed8fc2aaabec20b69"
+          "sha256": "d1d15df8311bd806dc9f8c617250342779189b1821ad7ac55bae398320aee6b6"
         }
       ],
       "author": "Perinkpheral",
