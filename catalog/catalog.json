@@ -206,13 +206,13 @@
     {
       "name": "donut",
       "title": "donut.c",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 6248,
-          "sha256": "4d259479c9642072ff44f3693cf5550b0db68c7a44c57a5330f9f57834d6c591"
+          "size": 6485,
+          "sha256": "f314ab004015ade38651c945c4854a5de1173564131d3530a2ef48a67cacf226"
         },
         {
           "name": "manifest.ru",
@@ -227,7 +227,7 @@
         {
           "name": "manifest.json",
           "size": 702,
-          "sha256": "5c8815613a7ee794f3b8f18bae31eb3bb95f00b1048d41b2cb24666b25eabbed"
+          "sha256": "cb368ea64c35bb949e4c3a677251135ad39943366f51a0688e8f20d696ba2e36"
         }
       ],
       "author": "Perinkpheral",

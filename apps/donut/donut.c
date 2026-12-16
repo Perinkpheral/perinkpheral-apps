@@ -88,9 +88,10 @@ static const uint8_t THRESHOLD[8][8] = {
     { 15, 47, 7, 39, 13, 45, 5, 37 }, { 63, 31, 55, 23, 61, 29, 53, 21 },
 };
 
-/* The same as bitmap bytes: eight pixels of a screen row, by the row's position in the matrix and
- * the level. Built at load. */
-static uint8_t pattern[8][LEVELS + 1];
+/* The same as bitmap bytes, for the two pixel rows of a row of cells: eight pixels of the upper row
+ * in the high byte, of the lower in the low byte, by the cell row's place in the matrix and the
+ * level. Built at load. */
+static uint16_t pattern[8 / CELL][LEVELS + 1];
 
 static void make_patterns(void)
 {
@@ -102,7 +103,7 @@ static void make_patterns(void)
                     ink |= 0x80 >> column;
                 }
             }
-            pattern[row][level] = (uint8_t)ink;
+            pattern[row / CELL][level] |= (uint16_t)(row % CELL ? ink : ink << BITS_PER_BYTE);
         }
     }
 }
@@ -149,7 +150,9 @@ typedef struct {
 static vertex_t mesh[RING_STEPS + 1][TUBE_STEPS + 1];
 /* Offset of the tube's centre from the torus centre at each ring step. */
 static int32_t ring_depth[RING_STEPS + 1];
-static uint8_t bitmap[ROW_BYTES * HEIGHT];
+static uint8_t bitmap[ROW_BYTES * HEIGHT] __attribute__((aligned(4)));
+/* Words of the bitmap, to clear it four bytes at a time. */
+typedef uint32_t __attribute__((may_alias)) bitmap_word_t;
 
 static int32_t dot(const vector_t *a, const vector_t *b)
 {
@@ -224,12 +227,12 @@ static int32_t clamp(int64_t value, int32_t low, int32_t high)
     return value < low ? low : value > high ? high : (int32_t)value;
 }
 
-/* The light over a triangle is a plane: its value at a vertex and its growth per sixteenth of a
- * cell to the right and down, Q16. A triangle seen nearly edge-on has a plane too steep for 32 bits. */
-typedef struct {
-    const vertex_t *at;
-    int64_t         per_x, per_y;
-} light_plane_t;
+/* A cell or row number kept inside 0..high: the same as clamp() for values that fit 32 bits. */
+static int32_t clamp_place(int32_t value, int32_t high)
+{
+    return value < 0 ? 0 : value > high ? high : value;
+}
+
 #define LIGHT_MAX (LEVELS << Q16)
 
 /* An edge followed down the rows: where it crosses the middle of the row (Q4 with 16 more bits)
@@ -250,44 +253,57 @@ static edge_t edge_at_row(const vertex_t *upper, const vertex_t *lower, int32_t 
     return edge;
 }
 
-/* The cells of one row from `column` up to `column_end`: two pixel rows, two bits per cell of both. */
-static void fill_span(int32_t row, int32_t column, int32_t column_end, int32_t light, int32_t light_per_cell)
+/* Both pixel rows of a cell, the bits of its column in both bytes of `pattern`. */
+#define CELL_MASK (CELL_BITS << BITS_PER_BYTE | CELL_BITS)
+
+static void put_cell(uint8_t *upper, int32_t column, uint32_t pixels)
 {
-    uint8_t       *upper = bitmap + row * CELL * ROW_BYTES, *lower = upper + ROW_BYTES;
-    const uint8_t *upper_pattern = pattern[row * CELL % 8], *lower_pattern = pattern[(row * CELL + 1) % 8];
-    for (; column < column_end; ++column) {
-        int32_t level = clamp(light >> Q16, 0, LEVELS);
-        int32_t byte = column / CELLS_PER_BYTE;
-        int32_t mask = CELL_BITS >> (column % CELLS_PER_BYTE * CELL);
-        /* Ink as well as paper: a near slice is drawn over a far one. */
-        upper[byte] = (uint8_t)((upper[byte] & ~mask) | (upper_pattern[level] & mask));
-        lower[byte] = (uint8_t)((lower[byte] & ~mask) | (lower_pattern[level] & mask));
-        light += light_per_cell;
-    }
+    int32_t  byte = column / CELLS_PER_BYTE;
+    uint32_t mask = (uint32_t)CELL_MASK >> (column % CELLS_PER_BYTE * CELL);
+    pixels &= mask;
+    upper[byte] = (uint8_t)((upper[byte] & ~(mask >> BITS_PER_BYTE)) | pixels >> BITS_PER_BYTE);
+    upper[byte + ROW_BYTES] = (uint8_t)((upper[byte + ROW_BYTES] & ~mask) | pixels);
 }
 
-/* The rows from `row` up to `row_end`, between two edges that both cross every one of them. */
-static void fill_rows(int32_t row, int32_t row_end, const vertex_t *upper, const vertex_t *lower,
-                      const vertex_t *other_upper, const vertex_t *other_lower, const light_plane_t *plane)
+/* The cells of one row from `column` up to `column_end`: two pixel rows, two bits per cell of both.
+ * Ink as well as paper: a near slice is drawn over a far one. */
+static void fill_span(int32_t row, int32_t column, int32_t column_end, int32_t light, int32_t light_per_cell)
 {
-    if (row >= row_end) {
+    if (column >= column_end) {
         return;
     }
-    edge_t one = edge_at_row(upper, lower, row), other = edge_at_row(other_upper, other_lower, row);
-    for (; row < row_end; ++row) {
-        int32_t x_one = (int32_t)(one.x >> Q16), x_other = (int32_t)(other.x >> Q16);
-        /* Clamped, so no torus size can write outside the bitmap. */
-        int32_t column = clamp(first_cell(x_one < x_other ? x_one : x_other), 0, COLUMNS);
-        int32_t column_end = clamp(first_cell(x_one < x_other ? x_other : x_one), 0, COLUMNS);
-        int32_t x = column * SUBCELLS + CELL_CENTRE, y = row * SUBCELLS + CELL_CENTRE;
-        int64_t light = plane->at->light * (1 << Q8) + plane->per_x * (x - plane->at->x) +
-                        plane->per_y * (y - plane->at->y);
-        /* Inside the triangle the light is between its vertices' values; bounded for the cell an edge's
-         * rounding lets in, and so a span cannot count past 32 bits. */
-        fill_span(row, column, column_end, clamp(light, 0, LIGHT_MAX),
-                  clamp(plane->per_x * SUBCELLS, -LIGHT_MAX, LIGHT_MAX));
-        one.x += one.per_row;
-        other.x += other.per_row;
+    uint8_t        *upper = bitmap + row * CELL * ROW_BYTES;
+    const uint16_t *pixels = pattern[row % (8 / CELL)];
+    int64_t         last = light + (int64_t)light_per_cell * (column_end - 1 - column);
+    if (last < 0 || last > LIGHT_MAX) {
+        /* The light leaves the levels at the span's end: each cell's is bounded on its own. */
+        for (; column < column_end; ++column) {
+            put_cell(upper, column, pixels[clamp(light >> Q16, 0, LEVELS)]);
+            light += light_per_cell;
+        }
+        return;
+    }
+    /* The light changes evenly, so between two ends inside the levels every cell's is inside too.
+     * Whole bytes are made of their four cells and written once. */
+    for (; column < column_end && column % CELLS_PER_BYTE; ++column) {
+        put_cell(upper, column, pixels[light >> Q16]);
+        light += light_per_cell;
+    }
+    for (; column + CELLS_PER_BYTE <= column_end; column += CELLS_PER_BYTE) {
+        uint32_t byte = pixels[light >> Q16] & (CELL_MASK);
+        light += light_per_cell;
+        byte |= pixels[light >> Q16] & (CELL_MASK >> CELL);
+        light += light_per_cell;
+        byte |= pixels[light >> Q16] & (CELL_MASK >> 2 * CELL);
+        light += light_per_cell;
+        byte |= pixels[light >> Q16] & (CELL_MASK >> 3 * CELL);
+        light += light_per_cell;
+        upper[column / CELLS_PER_BYTE] = (uint8_t)(byte >> BITS_PER_BYTE);
+        upper[column / CELLS_PER_BYTE + ROW_BYTES] = (uint8_t)byte;
+    }
+    for (; column < column_end; ++column) {
+        put_cell(upper, column, pixels[light >> Q16]);
+        light += light_per_cell;
     }
 }
 
@@ -299,12 +315,13 @@ static void fill_triangle(const vertex_t *a, const vertex_t *b, const vertex_t *
         return;
     }
 
-    int64_t       light_ab = b->light - a->light, light_ac = c->light - a->light;
-    light_plane_t plane = {
-        a,
-        (light_ab * (c->y - a->y) - light_ac * (b->y - a->y)) * (1 << Q8) / area,
-        (light_ac * (b->x - a->x) - light_ab * (c->x - a->x)) * (1 << Q8) / area,
-    };
+    /* The light over a triangle is a plane: its value at a vertex and its growth per sixteenth of a
+     * cell to the right and down, Q16. A triangle seen nearly edge-on has a plane too steep for 32
+     * bits. */
+    int64_t         light_ab = b->light - a->light, light_ac = c->light - a->light;
+    int64_t         per_x = (light_ab * (c->y - a->y) - light_ac * (b->y - a->y)) * (1 << Q8) / area;
+    int64_t         per_y = (light_ac * (b->x - a->x) - light_ab * (c->x - a->x)) * (1 << Q8) / area;
+    const vertex_t *at = a;
 
     /* From here a is the top and c the bottom: a to c is the long side, the other two follow each
      * other opposite it. */
@@ -324,11 +341,40 @@ static void fill_triangle(const vertex_t *a, const vertex_t *b, const vertex_t *
         b = c;
         c = swap;
     }
-    int32_t top = clamp(first_cell(a->y), 0, ROWS);
-    int32_t middle = clamp(first_cell(b->y), 0, ROWS);
-    int32_t bottom = clamp(first_cell(c->y), 0, ROWS);
-    fill_rows(top, middle, a, c, a, b, &plane);
-    fill_rows(middle, bottom, a, c, b, c, &plane);
+    int32_t top = clamp_place(first_cell(a->y), ROWS);
+    int32_t middle = clamp_place(first_cell(b->y), ROWS);
+    int32_t bottom = clamp_place(first_cell(c->y), ROWS);
+    if (top >= bottom) {
+        return;
+    }
+
+    /* Both edges cross every row they are followed over; the short one changes at the middle. */
+    edge_t longer = edge_at_row(a, c, top), shorter = longer;
+    if (top < middle) {
+        shorter = edge_at_row(a, b, top);
+    }
+    /* The light at the centre of the row's cell 0, and its growth per cell to the right, unbounded. */
+    int64_t row_light = at->light * (1 << Q8) + per_x * (CELL_CENTRE - at->x) +
+                        per_y * (top * SUBCELLS + CELL_CENTRE - at->y);
+    int64_t light_per_column = per_x * SUBCELLS;
+    /* Bounded, so a span cannot count past 32 bits. */
+    int32_t light_per_cell = clamp(light_per_column, -LIGHT_MAX, LIGHT_MAX);
+    for (int32_t row = top; row < bottom; ++row) {
+        if (row == middle) {
+            shorter = edge_at_row(b, c, row);
+        }
+        int32_t x_one = (int32_t)(longer.x >> Q16), x_other = (int32_t)(shorter.x >> Q16);
+        /* Clamped, so no torus size can write outside the bitmap. */
+        int32_t column = clamp_place(first_cell(x_one < x_other ? x_one : x_other), COLUMNS);
+        int32_t column_end = clamp_place(first_cell(x_one < x_other ? x_other : x_one), COLUMNS);
+        /* Inside the triangle the light is between its vertices' values; bounded for the cell an edge's
+         * rounding lets in. */
+        fill_span(row, column, column_end, clamp(row_light + light_per_column * column, 0, LIGHT_MAX),
+                  light_per_cell);
+        longer.x += longer.per_row;
+        shorter.x += shorter.per_row;
+        row_light += per_y * SUBCELLS;
+    }
 }
 
 /* Step 3: slices, far to near */
@@ -346,8 +392,9 @@ static void fill_slice(int32_t ring)
 static void render_frame(uint32_t frame)
 {
     place_mesh(frame);
-    for (int32_t byte = 0; byte < (int32_t)sizeof bitmap; ++byte) {
-        bitmap[byte] = 0xff;
+    bitmap_word_t *words = (bitmap_word_t *)bitmap;
+    for (int32_t word = 0; word < (int32_t)(sizeof bitmap / sizeof *words); ++word) {
+        words[word] = 0xffffffffu;
     }
 
     /* A slice's distance is that of the tube's centre at its two ends. The tube is round, so where two
