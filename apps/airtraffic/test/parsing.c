@@ -81,6 +81,21 @@ int main(void)
         assert(flights->directions[i] == expected[i]);
     }
 
+    /* A position the provider marks as low accuracy is not shown; false or null keeps it. */
+    const char low_accuracy[] = HEADER
+        "3,\"ac\":["
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"LOW\",\"posLowAcc\":true},"
+        "{\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"EXACT\",\"posLowAcc\":false},"
+        "{\"posLowAcc\":null,\"lat\":0,\"lon\":0,\"onGround\":false,\"callsign\":\"PLAIN\"}]}";
+    flights = parse(low_accuracy);
+    assert(flights && flights->count == 2 && !flights->limited);
+    flight_callsign(flights->flights[0], callsign);
+    assert(!strcmp(callsign, "EXACT"));
+    flight_callsign(flights->flights[1], callsign);
+    assert(!strcmp(callsign, "PLAIN"));
+    flights = parse(HEADER "1,\"ac\":[{\"posLowAcc\":true,\"lat\":0,\"lon\":0,\"onGround\":false}]}");
+    assert(flights && !flights->count && !flights->limited);
+
     const char *filtered[] = { HEADER "1,\"ac\":[{\"lat\":0,\"lon\":0,\"onGround\":false,\"ageS\":25694}]}",
                                HEADER "1,\"ac\":[{\"lat\":0,\"lon\":0,\"onGround\":true}]}",
                                HEADER "2,\"ac\":[null,{\"lat\":40,\"lon\":0,\"onGround\":false}]}" };

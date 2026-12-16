@@ -23,9 +23,13 @@ static int             published, wanted_first;
 static packed_flight_t wanted_flight;
 static char            wanted_hex[8];
 typedef struct {
-    int64_t         now;
-    int             total, rows, ground, lat, lon, age_s;
-    bool            array, saw_array, reading_row, saw_valid_row, broken;
+    int64_t now;
+    int     total, rows, ground, lat, lon, age_s;
+    bool    array, saw_array, reading_row, saw_valid_row, broken;
+    /* posLowAcc: the provider's position is not where the aircraft is. Such rows gather
+     * at one point, several aircraft together, at a ground speed no airliner flies at
+     * its level. */
+    bool            low_accuracy;
     flight_t        flight;
     flight_detail_t detail;
 } batch_t;
@@ -184,7 +188,7 @@ static void take_flight(void)
         return;
     }
     b->saw_valid_row = true;
-    if (b->ground || b->age_s > MAX_OBSERVATION_AGE_S ||
+    if (b->ground || b->low_accuracy || b->age_s > MAX_OBSERVATION_AGE_S ||
         gfx_map_point(&viewport, b->lat, b->lon, &p) != HOST_OK) {
         return;
     }
@@ -317,15 +321,27 @@ static __attribute__((noinline)) void row_value(const char *key, char kind, cons
         GS,
         TRACK,
         REG,
-        AIRLINE
+        AIRLINE,
+        LOW_ACCURACY
     };
-    static const char *const keys[] = {
-        [GROUND] = "onGround", [AGE] = "ageS",    [ESTIMATE] = "est",        [CALLSIGN] = "callsign",
-        [ORIGIN] = "origin",   [DEST] = "dest",   [TYPE] = "typecode",       [HEX] = "hex",
-        [LAT] = "lat",         [LON] = "lon",     [DISTANCE] = "distanceKm", [ALT] = "altBaro",
-        [GS] = "gs",           [TRACK] = "track", [REG] = "registration",    [AIRLINE] = "airlineIcao"
-    };
-    int field = 0;
+    static const char *const keys[] = { [GROUND] = "onGround",
+                                        [AGE] = "ageS",
+                                        [ESTIMATE] = "est",
+                                        [CALLSIGN] = "callsign",
+                                        [ORIGIN] = "origin",
+                                        [DEST] = "dest",
+                                        [TYPE] = "typecode",
+                                        [HEX] = "hex",
+                                        [LAT] = "lat",
+                                        [LON] = "lon",
+                                        [DISTANCE] = "distanceKm",
+                                        [ALT] = "altBaro",
+                                        [GS] = "gs",
+                                        [TRACK] = "track",
+                                        [REG] = "registration",
+                                        [AIRLINE] = "airlineIcao",
+                                        [LOW_ACCURACY] = "posLowAcc" };
+    int                      field = 0;
     while (field < (int)(sizeof keys / sizeof keys[0]) && !app_text_equal(keys[field], key)) {
         field++;
     }
@@ -336,6 +352,8 @@ static __attribute__((noinline)) void row_value(const char *key, char kind, cons
         b->age_s = kind == 'n' ? observation_age(value) : -1;
     } else if (field == ESTIMATE) {
         b->flight.estimated = kind == 't';
+    } else if (field == LOW_ACCURACY) {
+        b->low_accuracy = kind == 't';
     } else if (field == DISTANCE) {
         b->flight.distance_km = kind == 'n' ? number(value, 0, 0, MAX_DISTANCE_KM, -1) : -1;
         b->reading_row = kind == '0' || b->flight.distance_km >= 0;
@@ -428,6 +446,7 @@ static void stream_value(int depth, char kind, const char *value)
                 b->lat = b->lon = INT32_MAX;
                 b->ground = -1;
                 b->age_s = 0;
+                b->low_accuracy = false;
                 b->flight = (flight_t){ .distance_km = -1 };
                 b->detail = (flight_detail_t){ .altitude = UNKNOWN_METRIC,
                                                .speed = UNKNOWN_METRIC,
