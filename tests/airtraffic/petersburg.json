@@ -1,7 +1,19 @@
 {
   "now": 1773480000000,
-  "total": 8,
+  "total": 9,
   "ac": [
+    {
+      "callsign": "DEMO19",
+      "lat": 59.882,
+      "lon": 30.531,
+      "onGround": false,
+      "gs": 63,
+      "track": 188,
+      "posLowAcc": true,
+      "origin": null,
+      "dest": null,
+      "distanceKm": 13.6
+    },
     {
       "callsign": "DEMO11",
       "lat": 60.24,
