@@ -23,7 +23,7 @@ int main(void)
     app_on_button(BTN_DOWN_PRESSED);
     app_on_button(BTN_OK_PRESSED);
     assert(running && generation == 1 && timer_ms() == 600 && cell == 4);
-    uint8_t expected[FIELD_BYTES];
+    row_t expected[ROWS_MAX];
     memcpy(expected, fields[current], sizeof expected);
     uint32_t expected_random = random_state;
     app_on_blur();

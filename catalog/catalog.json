@@ -606,13 +606,13 @@
     {
       "name": "life",
       "title": "Life",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 6084,
-          "sha256": "fd952bb5b36c6452753979599a476713b470c58f20f310865bfd6f0c1a3dcf0b"
+          "size": 6942,
+          "sha256": "243191045857de39d98d0919d6dbf88194d27377083c16059368e236dd14fa17"
         },
         {
           "name": "manifest.ru",
@@ -627,7 +627,7 @@
         {
           "name": "manifest.json",
           "size": 901,
-          "sha256": "3791cd89084d00459c94c3914b8644bd4cd3a2bc3438b77ed8fc2aaabec20b69"
+          "sha256": "d1d15df8311bd806dc9f8c617250342779189b1821ad7ac55bae398320aee6b6"
         }
       ],
       "author": "Perinkpheral",

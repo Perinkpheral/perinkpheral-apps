@@ -9,6 +9,11 @@
 static uint8_t reference[75][100], expected[75][100];
 static int     comparisons;
 
+static bool alive(int32_t x, int32_t y)
+{
+    return cell_bit(fields[current][y], x) != 0;
+}
+
 static int32_t timer_ms(void)
 {
     assert((standin_timers() & ~(1u << STEP_TIMER)) == 0);
@@ -51,12 +56,11 @@ static void compare_step(void)
             assert(alive(x, y) == reference[y][x]);
         }
     }
-    make_bitmap();
-    for (int y = 0; y < HEIGHT; y++) {
+    for (int y = 0; y < rows; y++) {
+        bool drawn = make_line(y);
         for (int x = 0; x < WIDTH; x++) {
-            bool pixel = (bitmap[y * (WIDTH / 8) + x / 8] & (0x80 >> (x % 8))) != 0;
-            bool expected_pixel = y / cell < rows && reference[y / cell][x / cell];
-            assert(pixel == expected_pixel);
+            bool pixel = drawn && (line[x / 8] & (0x80 >> (x % 8))) != 0;
+            assert(pixel == (reference[y][x / cell] != 0));
         }
     }
     comparisons++;

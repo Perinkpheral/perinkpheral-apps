@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 GrakovNe
-/* Conway's Game of Life on a torus. Two packed fields hold the generations. Drawing expands the
- * current field to one screen bitmap with a single host call. Three unpacked rows feed each
- * generation step. The packed field stays in the scene while the instance is unloaded.
+/* Conway's Game of Life on a torus. Two fields hold the generations, each row in 64-bit words
+ * with the leftmost cell in the most significant bit. A generation step counts the neighbours of
+ * 64 cells at once with bitwise adders. Drawing widens one row of cells into one pixel line and
+ * draws that line once per pixel row of the cell; empty rows are skipped. The field, packed bit
+ * by bit, stays in the scene while the instance is unloaded.
  * OK runs or pauses; DOWN steps (held: ten); UP reseeds (held: patterns). */
 #include "app_draw.h"
 #include "app_state.h"
@@ -13,17 +15,21 @@
 #define WIDTH          400
 #define HEIGHT         300
 #define FIELD_BYTES    ((100 * 75 + 7) / 8)
-#define BITMAP_BYTES   (WIDTH / 8 * HEIGHT)
+#define LINE_BYTES     (WIDTH / 8)
 #define STEP_TIMER     0
 #define SCENE_VERSION  2
-#define COLUMNS_MAX    (WIDTH / 4)
+#define ROWS_MAX       (HEIGHT / 4)
+#define WORDS_MAX      ((WIDTH / 4 + 63) / 64)
 #define STATUS_MARGIN  6
 #define STATUS_PADDING 5
 
 enum { PAUSED, EMPTY };
-static uint8_t  fields[2][FIELD_BYTES];
-static uint8_t  bitmap[BITMAP_BYTES];
-static int32_t  current, columns, rows, cell, generation, reason;
+typedef uint64_t row_t[WORDS_MAX];
+static row_t     fields[2][ROWS_MAX];
+/* One pixel line; the slack takes the last, partly used byte of cells widened in whole. */
+static uint8_t  line[LINE_BYTES + 8];
+static uint64_t widened[256];
+static int32_t  current, columns, rows, cell, widened_cell, generation, reason;
 static bool     running;
 static uint32_t random_state;
 
@@ -51,21 +57,34 @@ static uint32_t random_number(void)
     random_state ^= random_state << 5;
     return random_state;
 }
-static bool alive(int32_t x, int32_t y)
+static int32_t words(void)
 {
-    int32_t bit = y * columns + x;
-    return (fields[current][bit / 8] >> (7 - bit % 8) & 1) != 0;
+    return (columns + 63) / 64;
 }
-static void put(uint8_t *field, int32_t x, int32_t y)
+static uint64_t cell_bit(const uint64_t *row, int32_t x)
 {
-    int32_t bit = y * columns + x;
-    field[bit / 8] |= (uint8_t)(0x80u >> (bit % 8));
+    return row[x / 64] >> (63 - x % 64) & 1;
+}
+static void put(row_t *field, int32_t x, int32_t y)
+{
+    field[y][x / 64] |= 1ull << (63 - x % 64);
+}
+/* Eight cells from x = 8 * index on; past the last column they are dead. */
+static uint8_t row_byte(const uint64_t *row, int32_t index)
+{
+    return (uint8_t)(row[index / 8] >> (56 - 8 * (index % 8)));
+}
+static void zero_fields(void)
+{
+    for (int32_t y = 0; y < ROWS_MAX; y++) {
+        for (int32_t k = 0; k < WORDS_MAX; k++) {
+            fields[0][y][k] = fields[1][y][k] = 0;
+        }
+    }
 }
 static void clear_fields(void)
 {
-    for (int32_t i = 0; i < FIELD_BYTES; i++) {
-        fields[0][i] = fields[1][i] = 0;
-    }
+    zero_fields();
     current = generation = 0;
     running = false;
     reason = PAUSED;
@@ -137,61 +156,62 @@ static void pause(int32_t why)
     reason = why;
     timer_set(STEP_TIMER, 0);
 }
-static void unpack_row(uint8_t *output, int32_t row)
+/* out[x] = in[x - 1] and out[x] = in[x + 1] around the torus. The bits past the last column of
+ * `in` are clear; those of an eastward shift are not, and the step masks them. */
+static void shift_east(const uint64_t *in, uint64_t *out)
 {
-    int32_t        bit = row * columns;
-    const uint8_t *source = fields[current] + bit / 8;
-    uint8_t        mask = (uint8_t)(0x80u >> (bit % 8));
-    for (int32_t x = 0; x < columns; x++) {
-        output[x] = (*source & mask) != 0;
-        mask >>= 1;
-        if (!mask) {
-            mask = 0x80;
-            source++;
-        }
+    uint64_t carry = cell_bit(in, columns - 1);
+    for (int32_t k = 0; k < words(); k++) {
+        out[k] = in[k] >> 1 | carry << 63;
+        carry = in[k] & 1;
     }
 }
+static void shift_west(const uint64_t *in, uint64_t *out)
+{
+    int32_t count = words();
+    for (int32_t k = 0; k < count; k++) {
+        out[k] = in[k] << 1 | (k + 1 < count ? in[k + 1] >> 63 : 0);
+    }
+    out[count - 1] |= (in[0] >> 63) << (63 - (columns - 1) % 64);
+}
 
+/* Each column of three cells is summed into two bit planes; the sums of a column and of its two
+ * neighbours make the count of the block of nine, the cell itself included. A cell lives on with a
+ * count of three, or of four when it is alive. */
 static void step(void)
 {
-    uint8_t *next = fields[1 - current];
-    for (int32_t i = 0; i < FIELD_BYTES; i++) {
-        next[i] = 0;
-    }
-    uint8_t  row_data[3][COLUMNS_MAX], sums[COLUMNS_MAX];
-    uint8_t *above = row_data[0], *middle = row_data[1], *below = row_data[2];
-    unpack_row(above, rows - 1);
-    unpack_row(middle, 0);
-    unpack_row(below, 1);
-    int32_t population = 0;
-    int32_t output_byte = 0;
-    uint8_t output_mask = 0x80;
+    row_t   *now = fields[current], *next = fields[1 - current];
+    int32_t  count = words();
+    uint64_t any = 0;
     for (int32_t y = 0; y < rows; y++) {
-        for (int32_t x = 0; x < columns; x++) {
-            sums[x] = above[x] + middle[x] + below[x];
+        const uint64_t *above = now[y ? y - 1 : rows - 1], *middle = now[y],
+                       *below = now[y + 1 < rows ? y + 1 : 0];
+        row_t low = { 0 }, high = { 0 }, low_east, low_west, high_east, high_west;
+        for (int32_t k = 0; k < count; k++) {
+            uint64_t pair = above[k] ^ middle[k];
+            low[k] = pair ^ below[k];
+            high[k] = (above[k] & middle[k]) | (below[k] & pair);
         }
-        int32_t left_sum = sums[columns - 1], middle_sum = sums[0];
-        for (int32_t x = 0; x < columns; x++) {
-            int32_t right_sum = sums[x + 1 == columns ? 0 : x + 1];
-            int32_t neighbours = left_sum + middle_sum + right_sum - middle[x];
-            if (neighbours == 3 || (neighbours == 2 && middle[x])) {
-                next[output_byte] |= output_mask;
-                population++;
+        shift_east(low, low_east);
+        shift_west(low, low_west);
+        shift_east(high, high_east);
+        shift_west(high, high_west);
+        for (int32_t k = 0; k < count; k++) {
+            uint64_t ones = low_east[k] ^ low[k] ^ low_west[k];
+            uint64_t carry = (low_east[k] & low[k]) | (low_west[k] & (low_east[k] ^ low[k]));
+            /* The twos: high_east, high, high_west and carry; how many of them is odd, then whether
+             * the pairs add more. */
+            uint64_t p = high_east[k] ^ high[k], p_both = high_east[k] & high[k];
+            uint64_t q = high_west[k] ^ carry, q_both = high_west[k] & carry;
+            uint64_t odd = p ^ q, more = p_both | q_both | (p & q);
+            uint64_t three = ones & odd & ~more;
+            uint64_t four = ~ones & ~odd & more & ~(p_both & q_both);
+            uint64_t cells = three | (four & middle[k]);
+            if (k + 1 == count && columns % 64) {
+                cells &= ~0ull << (64 - columns % 64);
             }
-            output_mask >>= 1;
-            if (!output_mask) {
-                output_mask = 0x80;
-                output_byte++;
-            }
-            left_sum = middle_sum;
-            middle_sum = right_sum;
-        }
-        uint8_t *reused = above;
-        above = middle;
-        middle = below;
-        below = reused;
-        if (y + 1 < rows) {
-            unpack_row(below, y + 2 == rows ? 0 : y + 2);
+            next[y][k] = cells;
+            any |= cells;
         }
     }
     current = 1 - current;
@@ -199,8 +219,44 @@ static void step(void)
     if (generation < INT32_MAX) {
         generation++;
     }
-    if (!population) {
+    if (!any) {
         pause(EMPTY);
+    }
+}
+/* The scene keeps the field as one run of bits, row after row, as earlier versions did. */
+static void pack_field(uint8_t *packed)
+{
+    for (int32_t i = 0; i < FIELD_BYTES; i++) {
+        packed[i] = 0;
+    }
+    for (int32_t y = 0; y < rows; y++) {
+        for (int32_t index = 0; index < (columns + 7) / 8; index++) {
+            int32_t bit = y * columns + 8 * index, shift = bit % 8;
+            uint8_t cells = row_byte(fields[current][y], index);
+            packed[bit / 8] |= (uint8_t)(cells >> shift);
+            /* Past the end lie only the dead cells after the last column. */
+            if (shift && bit / 8 + 1 < FIELD_BYTES) {
+                packed[bit / 8 + 1] |= (uint8_t)(cells << (8 - shift));
+            }
+        }
+    }
+}
+static void unpack_field(const uint8_t *packed)
+{
+    zero_fields();
+    for (int32_t y = 0; y < rows; y++) {
+        for (int32_t index = 0; index < (columns + 7) / 8; index++) {
+            int32_t bit = y * columns + 8 * index, shift = bit % 8;
+            int32_t cells = packed[bit / 8] << shift;
+            if (shift && bit / 8 + 1 < FIELD_BYTES) {
+                cells |= packed[bit / 8 + 1] >> (8 - shift);
+            }
+            int32_t past = 8 * index + 8 - columns;
+            if (past > 0) {
+                cells &= 0xFF << past;
+            }
+            fields[current][y][index / 8] |= (uint64_t)(cells & 0xFF) << (56 - 8 * (index % 8));
+        }
     }
 }
 void app_on_focus(void)
@@ -214,14 +270,12 @@ void app_on_focus(void)
     cell = saved.cell;
     columns = WIDTH / cell;
     rows = HEIGHT / cell;
-    current = 0;
     generation = saved.generation;
     reason = saved.reason;
     random_state = saved.random_state;
     running = saved.running;
-    for (int32_t index = 0; index < FIELD_BYTES; index++) {
-        fields[current][index] = saved.field[index];
-    }
+    current = 0;
+    unpack_field(saved.field);
     if (running) {
         timer_set(STEP_TIMER, period());
     }
@@ -235,9 +289,7 @@ void app_on_blur(void)
                                  .reason = reason,
                                  .random_state = random_state,
                                  .running = running };
-    for (int32_t index = 0; index < FIELD_BYTES; index++) {
-        saved.field[index] = fields[current][index];
-    }
+    pack_field(saved.field);
     if (session_set(&saved, sizeof saved) != HOST_OK) {
         static const char message[] = "Could not save resume state; returning may reset this screen.";
         log_write(HOST_LOG_WARN, message, sizeof message - 1);
@@ -303,35 +355,40 @@ void app_on_timer(int32_t id)
         timer_set(STEP_TIMER, period());
     }
 }
-static void make_bitmap(void)
+/* widened[v]: the eight cells of v, the leftmost in its most significant bit, each as `cell` pixels. */
+static void widen_cells(void)
 {
-    for (int32_t i = rows * cell * (WIDTH / 8); i < BITMAP_BYTES; i++) {
-        bitmap[i] = 0;
+    for (int32_t value = 0; value < 256; value++) {
+        uint64_t pixels = 0;
+        for (int32_t bit = 7; bit >= 0; bit--) {
+            pixels = pixels << cell | ((value >> bit & 1) ? (1ull << cell) - 1 : 0);
+        }
+        widened[value] = pixels;
     }
-    for (int32_t y = 0; y < rows; y++) {
-        int32_t  pixel_row = y * cell;
-        uint8_t *line = bitmap + pixel_row * (WIDTH / 8);
-        for (int32_t byte = 0; byte < WIDTH / 8; byte++) {
-            line[byte] = 0;
-        }
-        for (int32_t x = 0; x < columns; x++) {
-            if (!alive(x, y)) {
-                continue;
-            }
-            int32_t  pixel = x * cell;
-            int32_t  shift = pixel % 8;
-            uint16_t mask = (uint16_t)(((1u << cell) - 1) << (16 - cell - shift));
-            line[pixel / 8] |= (uint8_t)(mask >> 8);
-            if (shift + cell > 8) {
-                line[pixel / 8 + 1] |= (uint8_t)mask;
-            }
-        }
-        for (int32_t dy = 1; dy < cell; dy++) {
-            for (int32_t b = 0; b < WIDTH / 8; b++) {
-                bitmap[(pixel_row + dy) * (WIDTH / 8) + b] = bitmap[pixel_row * (WIDTH / 8) + b];
-            }
+    widened_cell = cell;
+}
+/* Fills `line` with the pixels of row y; false, leaving it as it was, when the row is empty. */
+static bool make_line(int32_t y)
+{
+    const uint64_t *row = fields[current][y];
+    uint64_t        any = 0;
+    for (int32_t k = 0; k < words(); k++) {
+        any |= row[k];
+    }
+    if (!any) {
+        return false;
+    }
+    if (widened_cell != cell) {
+        widen_cells();
+    }
+    uint8_t *output = line;
+    for (int32_t index = 0; index < (columns + 7) / 8; index++) {
+        uint64_t pixels = widened[row_byte(row, index)];
+        for (int32_t shift = 8 * (cell - 1); shift >= 0; shift -= 8) {
+            *output++ = (uint8_t)(pixels >> shift);
         }
     }
+    return true;
 }
 static int32_t status_caption(void)
 {
@@ -385,7 +442,12 @@ static void draw_status(void)
 
 void app_on_draw(void)
 {
-    make_bitmap();
-    gfx_draw_bitmap(0, 0, WIDTH, HEIGHT, bitmap);
+    for (int32_t y = 0; y < rows; y++) {
+        if (make_line(y)) {
+            for (int32_t pixel_row = y * cell; pixel_row < (y + 1) * cell; pixel_row++) {
+                gfx_draw_bitmap(0, pixel_row, WIDTH, 1, line);
+            }
+        }
+    }
     draw_status();
 }
