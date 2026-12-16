@@ -76,7 +76,7 @@ seconds. This wait follows uptime within the current boot and survives wall-cloc
 the application keeps no duplicate cooldown. A late refusal does not release another
 outstanding binding. Clock corrections rebase application cadence and list freshness,
 including across restarts. The header shows `Updated 19:20` once the
-upcoming list is 40 minutes old. The refresh poll also updates the visible countdown
+upcoming list is 90 minutes old. The refresh poll also updates the visible countdown
 and freshness caption, without a separate foreground timer.
 
 Annual results are staged separately from the displayed snapshot. Each page must have the

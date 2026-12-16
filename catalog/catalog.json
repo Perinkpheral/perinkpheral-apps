@@ -59,8 +59,8 @@
       "files": [
         {
           "name": "app.wasm",
-          "size": 23706,
-          "sha256": "87d24823003bc8916d8352211ef2389f00bed5613b90ff9d40b06da194f6a837"
+          "size": 23613,
+          "sha256": "588dd004e5595a215cfa5ce3c11c573df8caabc76a5c0d07a20314722956ff59"
         },
         {
           "name": "manifest.ru",
@@ -69,8 +69,8 @@
         },
         {
           "name": "strings.ru",
-          "size": 444,
-          "sha256": "34138bd3193673076a6b10a4e352541e844488b3e479a17fa557d1e6dd9253b8"
+          "size": 407,
+          "sha256": "51805fd850f5539ba48780cac687992dfd2d8d5edc6553f1abb2dc1a2c745f9e"
         },
         {
           "name": "manifest.json",
@@ -156,13 +156,13 @@
     {
       "name": "clock",
       "title": "Clock",
-      "version": "0.2.3",
+      "version": "0.2.2",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
           "size": 1009,
-          "sha256": "680b9e1570daedc8b8e958f16c3bb3d71d0beb0d4aa4efd63fe49d6d00a5ad9b"
+          "sha256": "d068d4ef9d61db099cb88890dafda7183dcba7de3102d6f17fbfba67af713884"
         },
         {
           "name": "manifest.ru",
@@ -177,7 +177,7 @@
         {
           "name": "manifest.json",
           "size": 478,
-          "sha256": "8f47ebd8c12acbff303efb2616fa9843c82d057d86c605e094f27fdd1f220b6c"
+          "sha256": "b7b5afb15e30f1cab168ddfdc2955cd596efad4f842b82b1cde9f74491c7dea8"
         }
       ],
       "author": "Perinkpheral",
@@ -466,8 +466,8 @@
         },
         {
           "name": "manifest.ru",
-          "size": 212,
-          "sha256": "522d6b1f4ee92028e8f48dda682511696149bfd1de703718c99349e04f0ec31f"
+          "size": 191,
+          "sha256": "6860cc660fbd7d49f5d44fe4d5eefe858ca15beb2b67e102a696e9d9a3fb92d3"
         },
         {
           "name": "strings.ru",
@@ -476,8 +476,8 @@
         },
         {
           "name": "manifest.json",
-          "size": 963,
-          "sha256": "c11e04a53150339bfad1704c01060f27796dca836b294146c348885b6f84c090"
+          "size": 945,
+          "sha256": "f9ef508768609081f780c9f99d018cbdfe55b5d2f906f30bd0835e71eca733c2"
         }
       ],
       "author": "Perinkpheral",
@@ -714,13 +714,13 @@
     {
       "name": "pomodoro",
       "title": "Pomodoro",
-      "version": "0.2.3",
+      "version": "0.2.2",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
           "size": 7543,
-          "sha256": "9a24f4181c3b4efd69c3e126ad770cf82036d7da0f4ec709b3ae5d1854c26e5f"
+          "sha256": "860be2d9d851f6b855e99426239829c9c4418ec21fc128a32b79334db7f59478"
         },
         {
           "name": "manifest.ru",
@@ -735,7 +735,7 @@
         {
           "name": "manifest.json",
           "size": 1217,
-          "sha256": "c69f81dab1f6947b5561e3f2f8e152f22d191884ec763608ba3e5ff3e0e4ab93"
+          "sha256": "12dac2ca505d7a8a68f7690072c7ca4664c40c29cc10a3242d1858315fb25f8d"
         }
       ],
       "author": "Perinkpheral",
@@ -854,7 +854,7 @@
         {
           "name": "app.wasm",
           "size": 18594,
-          "sha256": "d592f046669729964bf4e1507fe6aac6d623f67d4913284943b412d256393aea"
+          "sha256": "643e32b0cbf648a5287b1bcc32c8601cbcf85985ebf327814aa21d6889c76fbc"
         },
         {
           "name": "history.bin",
@@ -1064,13 +1064,13 @@
     {
       "name": "timer",
       "title": "Timer",
-      "version": "0.2.3",
+      "version": "0.2.2",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
           "size": 5201,
-          "sha256": "0d8d10da7382f40d3cb782db47688745882e30806f9ac3120b12d59f4f2cc58f"
+          "sha256": "3fab00ff8a302597f13cd599dd7128dc35b41eb048124fccf3be96714eaa84c2"
         },
         {
           "name": "manifest.ru",
@@ -1085,7 +1085,7 @@
         {
           "name": "manifest.json",
           "size": 401,
-          "sha256": "f0cb2e4a0d47c1bbe46caa4907868591dc58497781fcca5633e4e9d16f65073c"
+          "sha256": "e7b95b554e412e452b3923f148113f11e1e198e6d7ca3451a86f3b252eb79c52"
         }
       ],
       "author": "Perinkpheral",

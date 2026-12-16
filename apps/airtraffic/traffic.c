@@ -454,14 +454,7 @@ const traffic_t *traffic_finish(void)
         return NULL;
     }
     pending.at = b->now / 1000;
-    /* 1: more aircraft than the map keeps; 2: a complete answer shorter than its total. */
-    if (b->total > FLIGHTS_MAX) {
-        pending.limited = 1;
-    } else if (b->rows < b->total) {
-        pending.limited = 2;
-    } else {
-        pending.limited = 0;
-    }
+    pending.limited = b->total > FLIGHTS_MAX;
     return &pending;
 }
 

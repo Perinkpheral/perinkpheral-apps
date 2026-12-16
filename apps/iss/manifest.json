@@ -9,7 +9,7 @@
   "format": "json",
   "fullscreen": false,
   "settings": [
-    {"key": "every", "type": "choice", "title": "Refresh interval", "options": ["1 min", "5 min", "15 min"], "default": "1 min"}
+    {"key": "every", "type": "choice", "title": "Refresh interval", "options": ["1 min", "5 min"], "default": "1 min"}
   ],
   "icon": [
     "...........",

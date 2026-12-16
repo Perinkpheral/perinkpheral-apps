@@ -43,9 +43,11 @@ int main(void)
     assert(!strcmp(callsign, "TEST1"));
 
     flights = parse(HEADER "4,\"ac\":[" GOOD "]}");
-    assert(flights && flights->count == 1 && flights->limited);
+    assert(flights && flights->count == 1 && !flights->limited);
     flights = parse(HEADER "1,\"ac\":[]}");
-    assert(flights && !flights->count && flights->limited);
+    assert(flights && !flights->count && !flights->limited);
+    flights = parse(HEADER "501,\"ac\":[" GOOD "]}");
+    assert(flights && flights->count == 1 && flights->limited);
     assert(!parse(HEADER "1,\"ac\":[false]}"));
     assert(!parse(HEADER "3,\"ac\":[null,[],{\"lat\":5,\"lon\":null,\"onGround\":false}]}"));
 

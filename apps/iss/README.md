@@ -5,7 +5,7 @@ track over a world map.
 
 ## Settings
 
-- Refresh interval: 1, 5 or 15 minutes. Default 1 minute.
+- Refresh interval: 1 or 5 minutes. Default 1 minute.
 
 ## Updates
 

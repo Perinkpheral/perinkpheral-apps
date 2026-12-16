@@ -15,8 +15,7 @@
       "title": "Refresh interval",
       "options": [
         "1 min",
-        "5 min",
-        "15 min"
+        "5 min"
       ],
       "default": "1 min"
     }

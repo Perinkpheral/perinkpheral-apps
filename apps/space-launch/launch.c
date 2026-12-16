@@ -49,7 +49,7 @@ enum { ST_GO = 1, ST_TBD, ST_SUCCESS, ST_FAILURE, ST_HOLD, ST_FLIGHT, ST_PARTIAL
 #define MINUTE       60
 #define HOUR         3600
 #define DAY          86400
-#define STALE_S      (40 * MINUTE)
+#define STALE_S      (90 * MINUTE)
 #define COUNTDOWN_S  DAY
 #define SLIP_SHOWN_S DAY
 #define FRESH_S      (3 * HOUR)   /* reminders come only from a list this recent */

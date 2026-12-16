@@ -87,23 +87,11 @@ static void test_restored_empty(void *context)
     standin_leave();
 }
 
-static void test_truncation_notice(void *context)
-{
-    (void)context;
-    test_open(true);
-    /* total over FLIGHTS_MAX: the map keeps the nearest only and says there is more. */
-    test_sample(9, 600, TEST_FLIGHT);
-    test_frame("Equator");
-    test_text("More aircraft nearby");
-    standin_leave();
-}
-
 int main(void)
 {
     test_run(test_opening, NULL);
     test_run(test_complete_and_interrupted_answers, NULL);
     test_run(test_restored_complete, NULL);
     test_run(test_restored_empty, NULL);
-    test_run(test_truncation_notice, NULL);
     return 0;
 }

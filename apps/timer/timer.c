@@ -152,8 +152,7 @@ void app_on_timer(int32_t id)
     if (id != MINUTE_TIMER) {
         return;
     }
-    /* SOON bypasses the data-refresh floor; NORMAL would leave the countdown stale when min_data_s is raised. */
-    screen_redraw(HOST_REDRAW_SOON);
+    screen_redraw(HOST_REDRAW_NORMAL);
     schedule_minute_tick();
 }
 
