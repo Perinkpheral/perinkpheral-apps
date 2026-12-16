@@ -7,7 +7,7 @@ Airborne aircraft around a chosen place, from map.flights. Requires Perinkpheral
 
 - Place.
 - Map width: 200, 400, 600 or 800 km. Default 800 km.
-- Refresh interval: 1, 5 or 15 minutes. Default 1 minute.
+- Refresh interval: 1, 5 or 15 minutes. Default 5 minutes.
 
 ## Behaviour
 

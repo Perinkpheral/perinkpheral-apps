@@ -3,7 +3,7 @@
   "title": "AirTraffic",
   "author": "Perinkpheral",
   "description": "Aircraft on a map around a chosen place",
-  "version": "0.3.19",
+  "version": "0.3.20",
   "firmware": "0.3.0",
   "abi": 3,
   "writes_files": true,
@@ -62,7 +62,7 @@
         "5 min",
         "15 min"
       ],
-      "default": "1 min"
+      "default": "5 min"
     }
   ],
   "polls": [

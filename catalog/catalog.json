@@ -54,7 +54,7 @@
     {
       "name": "airtraffic",
       "title": "AirTraffic",
-      "version": "0.3.19",
+      "version": "0.3.20",
       "abi": 3,
       "files": [
         {
@@ -75,7 +75,7 @@
         {
           "name": "manifest.json",
           "size": 2334,
-          "sha256": "25ff92826f731aa05ede46ba7f11f02421e87aaf61ffc950b331372b8fa6c2c3"
+          "sha256": "e2e94711c0e0541b652afc868754c9d61eaa8b427f90fc7270c697b7f4cd7150"
         }
       ],
       "author": "Perinkpheral",
