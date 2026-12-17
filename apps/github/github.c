@@ -497,6 +497,9 @@ static const uint8_t day_shade[5] = { 2, 6, 10, 13, 16 };
 
 static void draw_day(int32_t x, int32_t y, int32_t size, int32_t value)
 {
+    if (value > 4) {
+        value = 4;
+    }
     gfx_set_color(day_shade[value]);
     gfx_draw_rect(x, y, size, size, HOST_RECT_FILLED);
 }
