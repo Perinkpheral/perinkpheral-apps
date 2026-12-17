@@ -357,13 +357,13 @@
     {
       "name": "github",
       "title": "GitHub Stats",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 17723,
-          "sha256": "bfae6f1dae17c25f77bddd9657e0931bd23ee82c8ae1b84acdd86894587128f1"
+          "size": 17733,
+          "sha256": "8acffe27e360ae15320c7bf7935008a5e4ae6d556d725af0232ca03ccac2f4b0"
         },
         {
           "name": "manifest.ru",
@@ -378,7 +378,7 @@
         {
           "name": "manifest.json",
           "size": 988,
-          "sha256": "39588f0e4995b2a2e112c356ed4bda808f7f9d55c4f592a96d14c314e3b902d8"
+          "sha256": "0af1b04b2de2402c2e3a69dcfa23d431fdc8bf6388a608b0316d6d2b8f340f3d"
         }
       ],
       "author": "Perinkpheral",
