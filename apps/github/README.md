@@ -129,8 +129,10 @@ failure asks nothing and does not invalidate the credential fingerprint.
 
 The drawing functions, dimensions and pictures come from the accepted prototype:
 88 px flame, display-size streak (stepping through large, medium and text until
-the whole value leaves at least 24 px before the details), right-aligned details and 26 columns of 12 px
-squares at 14 px pitch. The flame follows Phosphor's
+the whole value leaves at least 24 px before the details), right-aligned details and 26 columns of 10 px
+squares at 14 px pitch. The five contribution levels are filled squares of dithered greys,
+lightest for an empty day, as in the github.com contribution graph; with the user's dithering
+disabled the greys fall to paper (levels 0, 1) and ink (levels 2 to 4). The flame follows Phosphor's
 [fire](https://github.com/phosphor-icons/core/blob/main/assets/regular/fire.svg)
 (MIT, copyright Phosphor Icons). The calendar is drawn in code. The commit picture
 and the 11-cell menu flame were drawn for this application.

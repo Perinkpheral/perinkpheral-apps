@@ -491,27 +491,14 @@ static void number_text(char *buffer, int32_t size, int64_t value, int32_t digit
     }
     app_text_add_fixed(&text, value, 0, 0);
 }
+/* The five levels as filled squares of dithered grey, lightest for an empty day.
+ * With dithering disabled the greys fall to paper (0, 1) and ink (2..4). */
+static const uint8_t day_shade[5] = { 2, 6, 10, 13, 16 };
+
 static void draw_day(int32_t x, int32_t y, int32_t size, int32_t value)
 {
-    switch (value) {
-    case 0:
-        gfx_draw_rect(x + size / 2 - 1, y + size / 2 - 1, 2, 2, HOST_RECT_FILLED);
-        break;
-    case 1:
-        gfx_draw_rect(x, y, size, size, HOST_RECT_OUTLINE);
-        break;
-    case 2:
-        gfx_draw_rect(x, y, size, size, HOST_RECT_OUTLINE);
-        gfx_draw_rect(x + size / 2 - 1, y + size / 2 - 1, 2, 2, HOST_RECT_FILLED);
-        break;
-    case 3:
-        gfx_draw_rect(x, y, size, size, HOST_RECT_OUTLINE);
-        gfx_draw_rect(x + 2, y + 2, size - 4, size - 4, HOST_RECT_FILLED);
-        break;
-    default:
-        gfx_draw_rect(x, y, size, size, HOST_RECT_FILLED);
-        break;
-    }
+    gfx_set_color(day_shade[value]);
+    gfx_draw_rect(x, y, size, size, HOST_RECT_FILLED);
 }
 
 /* The grid: `weeks` columns of seven days ending with this week (columns start on Sunday), centred
@@ -532,6 +519,7 @@ static void draw_grid(int32_t today, int32_t weeks, int32_t top, int32_t pitch, 
                      calendar_level(&cache.calendar, day - cache.calendar.first_day));
         }
     }
+    gfx_set_color(HOST_INK);
     int32_t first_day = first_week;
     /* Three names, like the electricity price's hours: the first column's month left-aligned
      * under it, the middle column's centred, the last column's right-aligned. */
@@ -636,8 +624,8 @@ static void draw_calendar(void)
     int32_t cap = gfx_font_cap_height(font);
     int32_t cap_top = MARGIN + (HERO_PICTURE - cap) / 2;
     app_draw_text(flame_right + HERO_TEXT_GAP, cap_top - (gfx_font_ascent(font) - cap), font, streak);
-    /* Half a year of days in large squares, a margin under the hero. */
-    draw_grid(today, 26, MARGIN + HERO_PICTURE + MARGIN, 14, 12);
+    /* Half a year of days, a margin under the hero. */
+    draw_grid(today, 26, MARGIN + HERO_PICTURE + MARGIN, 14, 10);
 }
 
 static void draw_error(int32_t string)

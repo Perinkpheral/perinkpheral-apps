@@ -362,8 +362,8 @@
       "files": [
         {
           "name": "app.wasm",
-          "size": 17817,
-          "sha256": "0c5de50f6cc0a71031567b57e7bcca561d2bb85060dc97e68c1bd25a7b959c33"
+          "size": 17723,
+          "sha256": "bfae6f1dae17c25f77bddd9657e0931bd23ee82c8ae1b84acdd86894587128f1"
         },
         {
           "name": "manifest.ru",
