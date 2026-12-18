@@ -306,13 +306,13 @@
     {
       "name": "earthquakes",
       "title": "Earthquakes",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "abi": 3,
       "files": [
         {
           "name": "app.wasm",
-          "size": 19469,
-          "sha256": "03b71a5b35cba5f9c009accaba560f448581dd64505af626c5895811f4b984aa"
+          "size": 19394,
+          "sha256": "a8e8c6c92ac3bb0d8da5c99c97e7871d58f0ab703dd7733a2bdd92d6cb4b4939"
         },
         {
           "name": "manifest.ru",
@@ -321,13 +321,13 @@
         },
         {
           "name": "strings.ru",
-          "size": 404,
-          "sha256": "9aee191e13e09939113de427796160335b4133f83e05b1b9057de674abfa5c3b"
+          "size": 397,
+          "sha256": "3e5ea4324009b14baaa013bdb46835a5b78cfc25519a84837c0851bdf8fcfce9"
         },
         {
           "name": "manifest.json",
           "size": 3165,
-          "sha256": "9154463a057f3eefe3f0f06a4eb8958561c0ca9e0eeb8ae6ae0c4409888cf7aa"
+          "sha256": "471ed4ea6f9f3328542e423808d9375971971930781dd27d0d979bfc91094eac"
         }
       ],
       "author": "Perinkpheral",

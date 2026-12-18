@@ -1335,19 +1335,15 @@ static void marker(const host_map_t *map, int32_t lat, int32_t lon, bool home)
         return;
     }
     if (home) {
-        int32_t width = ui_text_width(HOST_UI_CAPTION, word(STR_YOU), app_text_length(word(STR_YOU)));
-        int32_t height = ui_text_height(HOST_UI_CAPTION);
-        int32_t x = p.x + 10, y = p.y - 32;
-        if (x + width + 18 > map->x + map->w) {
-            x = map->x + map->w - width - 18;
+        /* A paper outline one pixel wide keeps the icon readable on the land's dots. */
+        gfx_set_color(HOST_PAPER);
+        for (int32_t dy = -1; dy <= 1; dy++) {
+            for (int32_t dx = -1; dx <= 1; dx++) {
+                gfx_draw_icon(p.x - 5 + dx, p.y - 5 + dy, HOST_ICON_HOME, 1);
+            }
         }
-        if (y < map->y + 2) {
-            y = map->y + 2;
-        }
-        gfx_draw_line(p.x, p.y, x + 5, y + 10);
-        paper_rect(x - 2, y - 2, width + 18, height + 4);
-        gfx_draw_icon(x, y + 2, HOST_ICON_HOME, 1);
-        draw_text(x + 14, y, HOST_UI_CAPTION, word(STR_YOU), width);
+        gfx_set_color(HOST_INK);
+        gfx_draw_icon(p.x - 5, p.y - 5, HOST_ICON_HOME, 1);
     } else {
         paper_rect(p.x - 7, p.y - 7, 15, 15);
         disc(p.x, p.y);

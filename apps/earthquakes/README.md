@@ -40,7 +40,7 @@ advancement can be retried; storage failure never silently discards identities.
 History pages can contain fewer than eight new reports. Missing Place leaves
 Worldwide available.
 
-The map's filled point is the report; the house and You/Вы label mark your
+The map's filled point is the report; the house marks your
 configured place. Dashed circles show the editorial radius. The regional map
 uses the full area above its summary; nearby details show both places.
 Nearby event pages retain the inset map; distant events use full-width text.
@@ -165,7 +165,7 @@ Regression tests cover the following cases:
 6. Each scope retains its status. Only a missing network says No network; other
    failures say No answer. An idle, unrequested Worldwide view says No data
    (`status_scopes` in `test/presentation.c`).
-7. Both maps show a labeled home marker, the main map reclaims its upper band,
+7. Both maps show an outlined home marker, the main map reclaims its upper band,
    and relevance circles use dashes (`map_markers` in `test/presentation.c`).
 8. USGS shares the date row above the actions, with measured horizontal space
    (`source_clearance` in `test/presentation.c`, plus all four event pictures
