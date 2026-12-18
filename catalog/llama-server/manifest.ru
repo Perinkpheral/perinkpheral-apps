@@ -1,1 +1,0 @@
-{"title":"Статистика llama-server","description":"Скорость, нагрузка и модели сервера llama.cpp","settings":{"server":{"title":"Сервер"},"token":{"title":"Ключ API"},"every":{"title":"Обновление","options":{"1 min":"1 мин","5 min":"5 мин","15 min":"15 мин"}}}}

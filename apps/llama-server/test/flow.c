@@ -545,19 +545,40 @@ static void a_long_retry_is_capped(void)
     take_one("/models");
 }
 
-/* With nothing loaded, Now shows no Idle it has not read. */
+/* With nothing loaded, Now shows no speed it has not read. */
 static void nothing_loaded_is_not_idle(void)
 {
     setup();
     due();
     const char *body = "{\"data\":[{\"id\":\"a\",\"status\":{\"value\":\"unloaded\"}}]}";
     answer(take_ref("/models"), 200, body, (int32_t)strlen(body), 17);
-    assert(!shown_model() && !strcmp(rest_word(NULL), "-"));
+    assert(!shown_model() && !is_read(NULL));
+    standin_draw();
+}
+
+/* A poll between two requests of a busy model: it generated since the reading before, so it
+ * stays shown, busy and on the chart; a minute with nothing generated adds no sample. */
+static void a_pause_between_requests_is_not_idle(void)
+{
+    setup();
+    cycle(128, busy_text(696366, "14413.8", 1));
+    standin_pass(60000);
+    cycle(128, busy_text(696366 + 3000, "14473.8", 0)); /* between requests, 3000 tokens in 60 s */
+    const loaded_t *busy = loaded_named(BUSY_ID);
+    assert(is_busy(busy) && busy->speed == 500 && !strcmp(data.models[0].id, BUSY_ID));
+    assert(data.history_count == 2 && data.history[1].speed == 500);
+    standin_pass(60000);
+    cycle(128, busy_text(696366 + 3000, "14473.8", 0)); /* nothing generated: idle */
+    const loaded_t *rested = loaded_named(BUSY_ID);
+    char            shown[16];
+    speed_text(rested, shown, sizeof shown);
+    assert(!is_busy(rested) && is_read(rested) && !strcmp(shown, "0") && data.history_count == 2);
     standin_draw();
 }
 
 int main(void)
 {
+    a_pause_between_requests_is_not_idle();
     sizes_belong_to_their_record();
     a_long_retry_is_capped();
     nothing_loaded_is_not_idle();

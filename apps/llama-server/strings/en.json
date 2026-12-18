@@ -1,9 +1,8 @@
 {
-  "tok_s": "tok/s",
+  "tok_s": "TPS",
   "running": "running",
   "queued": "queued",
   "cache": "cache",
-  "idle": "Idle",
   "loading": "Loading",
   "sleeping": "Sleeping",
   "unloaded": "Unloaded",
