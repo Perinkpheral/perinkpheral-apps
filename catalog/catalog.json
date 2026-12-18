@@ -661,18 +661,8 @@
       "files": [
         {
           "name": "app.wasm",
-          "size": 24115,
-          "sha256": "ed965d1b50b531d415d2a81473491b0ed390a4ca2ec52e6b74b299ef8f315bb1"
-        },
-        {
-          "name": "manifest.ru",
-          "size": 314,
-          "sha256": "f30aa0a6ba9852d8f058fa7e6da7f1d80586a95d122fc92856e2fa2a9e339a0a"
-        },
-        {
-          "name": "strings.ru",
-          "size": 399,
-          "sha256": "5965734e54086e345e02913ae69bd928ce7fdf8b93a8e88390dda5edce2fd66f"
+          "size": 23793,
+          "sha256": "80c1b2414de70362f8f98e243ae9048db0ec7c070398968e3dd583e5af25aed2"
         },
         {
           "name": "manifest.json",
@@ -696,13 +686,7 @@
         ".#########.",
         "..........."
       ],
-      "description": "Speed, load and models of a llama.cpp server",
-      "translations": {
-        "ru": {
-          "title": "LLaMA-server stats",
-          "description": "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c, \u043d\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u0438 \u043c\u043e\u0434\u0435\u043b\u0438 \u0441\u0435\u0440\u0432\u0435\u0440\u0430 llama.cpp"
-        }
-      }
+      "description": "Speed, load and models of a llama.cpp server"
     },
     {
       "name": "metals",

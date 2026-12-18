@@ -34,7 +34,7 @@
 #define RETRY_MAX_SECONDS 3600
 
 #define STATE_FILE    "state"
-#define STATE_VERSION 1
+#define STATE_VERSION 2
 
 /* Request tags: /models has the first; a model's metrics have one made of its id, so that an
  * answer finds its model in any instance and after the list has changed. */
@@ -50,9 +50,9 @@ typedef struct {
 } model_t;
 
 typedef struct {
-    int16_t   model; /* index in models[] */
-    int16_t   speed; /* the last speed known, SPEED_DECIMALS; -1: none */
-    int32_t   padding;
+    int16_t   model;                /* index in models[] */
+    int16_t   speed;                /* the last speed known, SPEED_DECIMALS; -1: none */
+    int32_t   worked;               /* it generated since the reading before */
     int64_t   memory;               /* bytes on the first device; 0: unknown */
     int64_t   base_tokens, base_ms; /* the reading the next speed is measured from */
     metrics_t now;                  /* the last valid reading; now.seen 0: none */
@@ -196,9 +196,11 @@ static const loaded_t *loaded_of(const model_t *m)
     return m && m->loaded >= 0 ? &data.loaded[m->loaded] : NULL;
 }
 
+/* Working on a request now, or generated since the reading before: a poll that falls between
+ * two requests of a busy model does not make it idle. */
 static bool is_busy(const loaded_t *l)
 {
-    return l && l->now.seen && l->now.processing > 0;
+    return l && l->now.seen && (l->now.processing > 0 || l->worked);
 }
 
 static model_order_t order_of(const model_t *m, char *name, char *quant)
@@ -206,7 +208,7 @@ static model_order_t order_of(const model_t *m, char *name, char *quant)
     char owner[MODEL_ID_MAX + 1];
     model_split(m->id, owner, name, quant);
     const loaded_t *l = loaded_of(m);
-    return (model_order_t){ (model_state_t)m->state, l && l->now.seen ? l->now.processing : 0, name, quant };
+    return (model_order_t){ (model_state_t)m->state, is_busy(l) ? 1 : 0, name, quant };
 }
 
 static void sort_models(void)
@@ -504,6 +506,7 @@ static bool accept_models(void)
     struct {
         char      id[MODEL_ID_MAX + 1];
         int16_t   speed;
+        int32_t   worked;
         int64_t   memory, base_tokens, base_ms;
         metrics_t now;
     } before[LOADED_MAX];
@@ -512,6 +515,7 @@ static bool accept_models(void)
         app_text_copy(before[i].id, sizeof before[i].id, data.models[data.loaded[i].model].id);
         before[i].speed = data.loaded[i].speed;
         before[i].memory = data.loaded[i].memory;
+        before[i].worked = data.loaded[i].worked;
         before[i].base_tokens = data.loaded[i].base_tokens;
         before[i].base_ms = data.loaded[i].base_ms;
         before[i].now = data.loaded[i].now;
@@ -535,6 +539,7 @@ static bool accept_models(void)
                     if (app_text_equal(before[k].id, id)) {
                         l->speed = before[k].speed;
                         l->memory = before[k].memory;
+                        l->worked = before[k].worked;
                         l->base_tokens = before[k].base_tokens;
                         l->base_ms = before[k].base_ms;
                         l->now = before[k].now;
@@ -635,13 +640,16 @@ static void metrics_answer(int32_t tag, const uint8_t *bytes, int32_t length, in
                 l->base_tokens = reader.values.predicted_tokens;
                 l->base_ms = reader.values.predicted_ms;
             }
-            if (speed < 0 && reader.values.processing > 0 && l->speed < 0 && reader.values.speed > 0) {
-                /* No generation ended since the last reading: the server's own average stands in. */
+            bool worked = l->now.seen && reader.values.predicted_tokens > l->now.predicted_tokens;
+            if (speed < 0 && (reader.values.processing > 0 || worked) && l->speed < 0 &&
+                reader.values.speed > 0) {
+                /* No speed measured between readings yet: the server's own average stands in. */
                 speed = reader.values.speed;
             }
             if (speed >= 0) {
                 l->speed = (int16_t)(speed > INT16_MAX ? INT16_MAX : speed);
             }
+            l->worked = worked;
             l->now = reader.values;
         }
     }
@@ -650,6 +658,7 @@ static void metrics_answer(int32_t tag, const uint8_t *bytes, int32_t length, in
             /* No reading, and the model may have left memory: what runs on it is not known. The
              * counters stay for the next speed. */
             data.loaded[index].now.processing = data.loaded[index].now.deferred = 0;
+            data.loaded[index].worked = 0;
         }
         reader_tag = -1;
         if (index >= 0) {
@@ -908,17 +917,20 @@ static void draw_now(void)
     if (other < column) {
         column = other;
     }
+    /* The digits and the unit stand on the line the hourglass stands on. */
+    int32_t side_y = y + (hero - block) / 2;
+    int32_t ground = side_y + text_height() + gap + (text_height() - ICON_SIZE) / 2 + ICON_SIZE;
     if (is_busy(l)) {
         speed_text(l, speed, sizeof speed);
-        value_at(MARGIN, y, HOST_FONT_DISPLAY, speed, word(STR_TOK_S));
+        value_at(MARGIN, ground - gfx_font_ascent(HOST_FONT_DISPLAY), HOST_FONT_DISPLAY, speed,
+                 word(STR_TOK_S));
     } else {
-        /* A long word, as in Russian, takes the smaller face rather than the side column. */
+        /* A long word takes the smaller face rather than the side column. */
         const char *rest = rest_word(l);
         int32_t font = value_width(HOST_FONT_DISPLAY, rest, "") <= column - MARGIN - gap ? HOST_FONT_DISPLAY
                                                                                          : HOST_FONT_LARGE;
         value_at(MARGIN, y + (hero - gfx_font_height(font)) / 2, font, rest, "");
     }
-    int32_t side_y = y + (hero - block) / 2;
     side_at(column, side_y, HOST_ICON_PLAY, running, word(STR_RUNNING));
     side_at(column, side_y + text_height() + gap, HOST_ICON_HOURGLASS, queued, word(STR_QUEUED));
     y += hero + 14;
@@ -1109,7 +1121,7 @@ static void set_header(void)
                        : status == 401 || status == 403                 ? word(STR_DENIED)
                        : status != 0 && (status < 200 || status >= 300) ? word(STR_NO_CONTACT)
                                                                         : "llama.cpp";
-    app_nav_set_header(&place.nav, text, true);
+    app_nav_set_header(&place.nav, text, false);
 }
 
 void app_on_load(void)
