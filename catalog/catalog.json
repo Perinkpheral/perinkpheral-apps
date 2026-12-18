@@ -661,8 +661,8 @@
       "files": [
         {
           "name": "app.wasm",
-          "size": 23793,
-          "sha256": "80c1b2414de70362f8f98e243ae9048db0ec7c070398968e3dd583e5af25aed2"
+          "size": 23677,
+          "sha256": "f77839009d4e547330818583c04e49bae5b804ca40b5dc3a610a1adcc5288a34"
         },
         {
           "name": "manifest.json",

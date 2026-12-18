@@ -792,27 +792,30 @@ static void name_of(const model_t *m, char *out)
 }
 
 /* The speed of a busy model; "-" while no generation has ended to measure it. */
+/* A read model's speed: 0 when not busy, "-" while busy before any speed is known. */
 static void speed_text(const loaded_t *l, char *out, int32_t size)
 {
-    if (l->speed > 0) {
+    if (!is_busy(l)) {
+        app_text_copy(out, size, "0");
+    } else if (l->speed > 0) {
         format_speed(l->speed, out, size);
     } else {
         app_text_copy(out, size, "-");
     }
 }
 
-/* A loaded model that is not busy: Idle when read, "-" when its metrics are not known or no
- * model is loaded. */
-static const char *rest_word(const loaded_t *l)
+/* A model with a reading shows its speed; "-" when its metrics are not known or no model is
+ * loaded. */
+static bool is_read(const loaded_t *l)
 {
-    return l && l->now.seen ? word(STR_IDLE) : "-";
+    return l && l->now.seen;
 }
 
 static const char *state_word(const model_t *m)
 {
     switch ((model_state_t)m->state) {
     case MODEL_LOADED:
-        return rest_word(loaded_of(m));
+        return "-";
     case MODEL_LOADING:
         return word(STR_LOADING);
     case MODEL_SLEEPING:
@@ -920,16 +923,12 @@ static void draw_now(void)
     /* The digits and the unit stand on the line the hourglass stands on. */
     int32_t side_y = y + (hero - block) / 2;
     int32_t ground = side_y + text_height() + gap + (text_height() - ICON_SIZE) / 2 + ICON_SIZE;
-    if (is_busy(l)) {
+    if (is_read(l)) {
         speed_text(l, speed, sizeof speed);
         value_at(MARGIN, ground - gfx_font_ascent(HOST_FONT_DISPLAY), HOST_FONT_DISPLAY, speed,
                  word(STR_TOK_S));
     } else {
-        /* A long word takes the smaller face rather than the side column. */
-        const char *rest = rest_word(l);
-        int32_t font = value_width(HOST_FONT_DISPLAY, rest, "") <= column - MARGIN - gap ? HOST_FONT_DISPLAY
-                                                                                         : HOST_FONT_LARGE;
-        value_at(MARGIN, y + (hero - gfx_font_height(font)) / 2, font, rest, "");
+        value_at(MARGIN, ground - gfx_font_ascent(HOST_FONT_DISPLAY), HOST_FONT_DISPLAY, "-", "");
     }
     side_at(column, side_y, HOST_ICON_PLAY, running, word(STR_RUNNING));
     side_at(column, side_y + text_height() + gap, HOST_ICON_HOURGLASS, queued, word(STR_QUEUED));
@@ -950,7 +949,7 @@ static void draw_row(int32_t index, int32_t top, int32_t height, int32_t right)
     }
     int32_t value_right = right - MARGIN, status_width = 0;
     char    speed[16], name[MODEL_ID_MAX + 1], caption[96];
-    if (is_busy(l)) {
+    if (is_read(l)) {
         speed_text(l, speed, sizeof speed);
         status_width = value_width(HOST_FONT_TEXT, speed, word(STR_TOK_S));
         value_at(value_right - status_width, text_y, HOST_FONT_TEXT, speed, word(STR_TOK_S));
@@ -1039,11 +1038,11 @@ static void draw_model(void)
     int32_t hero = gfx_font_height(HOST_FONT_LARGE);
     int32_t gap = 8, block = 2 * text_height() + gap;
     int32_t zone = block > hero ? block : hero;
-    if (is_busy(l)) {
+    if (is_read(l)) {
         speed_text(l, speed, sizeof speed);
         value_at(MARGIN, y + (zone - hero) / 2, HOST_FONT_LARGE, speed, word(STR_TOK_S));
     } else {
-        value_at(MARGIN, y + (zone - hero) / 2, HOST_FONT_LARGE, rest_word(l), "");
+        value_at(MARGIN, y + (zone - hero) / 2, HOST_FONT_LARGE, "-", "");
     }
     number_text(l->now.processing, running, sizeof running);
     percent_text(cache_percent(l->now.cached_tokens, l->now.prompt_tokens), cache, sizeof cache);

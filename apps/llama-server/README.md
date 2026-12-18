@@ -9,7 +9,7 @@ server, `llama-server`, in router mode or with a single model. Requires Perinkph
 Hold UP/DOWN to switch among three screens.
 
 1. **Now.** A busy loaded model, or else an idle one: its name, its generation speed in tokens per
-   second (TPS) or Idle, the requests running and queued. A model that generated since the
+   second (TPS), 0 when it is not working, the requests running and queued. A model that generated since the
    last refresh counts as busy, even between two requests. Below, the speed over the last 45
    refresh intervals, with the scale top on the right and the interval's ends under it.
    Idle time and gaps in the readings break the line. OK refreshes.
@@ -19,7 +19,7 @@ Hold UP/DOWN to switch among three screens.
    the speed of a busy model or the state of one that is not unloaded. UP and DOWN
    select a model; OK opens its details:
    - owner, quantization and memory;
-   - speed or Idle, running requests and the share of prompt tokens served from the cache;
+   - speed (0 when not working), running requests and the share of prompt tokens served from the cache;
    - tokens generated, prompt tokens and the share of draft tokens accepted.
 
    UP and DOWN go to the previous and next model there; BACK returns to the list. An

@@ -545,14 +545,14 @@ static void a_long_retry_is_capped(void)
     take_one("/models");
 }
 
-/* With nothing loaded, Now shows no Idle it has not read. */
+/* With nothing loaded, Now shows no speed it has not read. */
 static void nothing_loaded_is_not_idle(void)
 {
     setup();
     due();
     const char *body = "{\"data\":[{\"id\":\"a\",\"status\":{\"value\":\"unloaded\"}}]}";
     answer(take_ref("/models"), 200, body, (int32_t)strlen(body), 17);
-    assert(!shown_model() && !strcmp(rest_word(NULL), "-"));
+    assert(!shown_model() && !is_read(NULL));
     standin_draw();
 }
 
@@ -569,7 +569,10 @@ static void a_pause_between_requests_is_not_idle(void)
     assert(data.history_count == 2 && data.history[1].speed == 500);
     standin_pass(60000);
     cycle(128, busy_text(696366 + 3000, "14473.8", 0)); /* nothing generated: idle */
-    assert(!is_busy(loaded_named(BUSY_ID)) && data.history_count == 2);
+    const loaded_t *rested = loaded_named(BUSY_ID);
+    char            shown[16];
+    speed_text(rested, shown, sizeof shown);
+    assert(!is_busy(rested) && is_read(rested) && !strcmp(shown, "0") && data.history_count == 2);
     standin_draw();
 }
 
