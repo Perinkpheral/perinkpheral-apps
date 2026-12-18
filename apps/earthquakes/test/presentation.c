@@ -27,7 +27,7 @@ __attribute__((unused)) static int32_t spy_ring(const host_map_t *, int32_t, int
 #undef gfx_draw_map_radius
 #include "standin.h"
 static bool    offline, loading, unavailable, no_data, no_events, expired, you;
-static int     home_icons, dashes, solid_rings, map_top, source_bottom;
+static int     home_paper, home_ink, dashes, solid_rings, map_top, source_bottom;
 static int32_t color, paper_x, paper_y, paper_width, paper_height;
 static int     caption_backings;
 static int32_t spy_text(int32_t x, int32_t y, int32_t style, const char *s, int32_t n, int32_t width)
@@ -78,7 +78,11 @@ static int32_t map_draw(const host_map_t *m)
 static int32_t spy_icon(int32_t x, int32_t y, int32_t id, int32_t cell)
 {
     if (id == HOST_ICON_HOME) {
-        home_icons++;
+        if (color == HOST_PAPER) {
+            home_paper++;
+        } else if (color == HOST_INK) {
+            home_ink++;
+        }
     }
     return gfx_draw_icon(x, y, id, cell);
 }
@@ -207,15 +211,16 @@ static void map_markers(void)
     cache.events[0][0] = e;
     cache.count[0] = 1;
     you = false;
-    home_icons = dashes = solid_rings = 0;
+    home_paper = home_ink = dashes = solid_rings = 0;
     standin_draw();
-    assert(you && home_icons && dashes >= 16 && !solid_rings && map_top == 0);
+    /* The home stands on its point outlined in paper, without a label. */
+    assert(home_paper == 9 && home_ink == 1 && !you && dashes >= 16 && !solid_rings && map_top == 0);
     scene.nav.depth = 1;
     scene.detail = e;
     you = false;
-    home_icons = 0;
+    home_paper = home_ink = 0;
     standin_draw();
-    assert(you && home_icons);
+    assert(home_paper == 9 && home_ink == 1 && !you);
 }
 static void source_clearance(void)
 {
@@ -238,6 +243,7 @@ int main(void)
     stale_empty();
     map_markers();
     source_clearance();
-    puts("earthquakes: independent scope status, labeled home, dashed radius, map area and source clearance");
+    puts(
+        "earthquakes: independent scope status, outlined home, dashed radius, map area and source clearance");
     return 0;
 }
