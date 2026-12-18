@@ -1,0 +1,24 @@
+# HELP llamacpp:prompt_tokens_total Number of prompt tokens processed.
+# TYPE llamacpp:prompt_tokens_total counter
+llamacpp:prompt_tokens_total 2.0707e+06
+# TYPE llamacpp:prompt_tokens_cached_total counter
+llamacpp:prompt_tokens_cached_total 8.02951e+07
+# TYPE llamacpp:prompt_seconds_total counter
+llamacpp:prompt_seconds_total 3401.29
+# TYPE llamacpp:tokens_predicted_total counter
+llamacpp:tokens_predicted_total 696366
+# TYPE llamacpp:tokens_predicted_seconds_total counter
+llamacpp:tokens_predicted_seconds_total 14413.8
+# TYPE llamacpp:n_decode_total counter
+llamacpp:n_decode_total 247383
+# TYPE llamacpp:spec_decode_num_draft_tokens_total counter
+llamacpp:spec_decode_num_draft_tokens_total 759663
+# TYPE llamacpp:spec_decode_num_accepted_tokens_total counter
+llamacpp:spec_decode_num_accepted_tokens_total 442710
+# TYPE llamacpp:predicted_tokens_seconds gauge
+llamacpp:predicted_tokens_seconds 50.6273
+# TYPE llamacpp:requests_processing gauge
+llamacpp:requests_processing 1
+# TYPE llamacpp:requests_deferred gauge
+llamacpp:requests_deferred 0
+llamacpp:spec_decode_num_accepted_tokens_per_pos_total{position="0"} 189394

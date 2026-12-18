@@ -1,0 +1,199 @@
+{
+ "data": [
+  {
+   "id": "Qwen/Qwen3-0.6B-GGUF:Q8_0",
+   "aliases": [],
+   "tags": [],
+   "object": "model",
+   "owned_by": "llamacpp",
+   "created": 1797590176,
+   "status": {
+    "value": "loaded"
+   },
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "source": "preset",
+   "can_remove": false,
+   "context_length": 40960,
+   "memory": {
+    "status": "measured",
+    "effective": {
+     "n_ctx": 8192,
+     "devices": [
+      {
+       "kind": "device",
+       "name": "Vulkan0",
+       "model": 633495552,
+       "context": 939524096,
+       "compute": 37828616,
+       "total": 127775277056,
+       "free": 28047904768
+      },
+      {
+       "kind": "host",
+       "name": "Host",
+       "model": 165306368,
+       "context": 0,
+       "compute": 16871456
+      }
+     ]
+    }
+   },
+   "sidecars": [],
+   "meta": {
+    "vocab_type": 2,
+    "n_vocab": 151936,
+    "n_ctx": 8192,
+    "n_ctx_train": 40960,
+    "n_embd": 1024,
+    "n_params": 596049920,
+    "size": 633495552,
+    "ftype": "Q8_0"
+   }
+  },
+  {
+   "id": "Qwen/Qwen3-8B-GGUF:Q8_0",
+   "aliases": [],
+   "tags": [],
+   "object": "model",
+   "owned_by": "llamacpp",
+   "created": 1797590176,
+   "status": {
+    "value": "unloaded"
+   },
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "source": "cache",
+   "can_remove": true,
+   "context_length": 40960,
+   "memory": {
+    "status": "measured",
+    "effective": null
+   },
+   "sidecars": []
+  },
+  {
+   "id": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF:Q4_K_XL",
+   "aliases": [],
+   "tags": [],
+   "object": "model",
+   "owned_by": "llamacpp",
+   "created": 1797590176,
+   "status": {
+    "value": "unloaded"
+   },
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "source": "preset",
+   "can_remove": false,
+   "context_length": 262144,
+   "memory": {
+    "status": "measured",
+    "effective": null
+   }
+  },
+  {
+   "id": "unsloth/Qwen4-35B-A3B-GGUF:Q4_K_XL",
+   "aliases": [],
+   "tags": [],
+   "object": "model",
+   "owned_by": "llamacpp",
+   "created": 1797590176,
+   "status": {
+    "value": "loaded"
+   },
+   "architecture": {
+    "input_modalities": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "source": "preset",
+   "can_remove": false,
+   "context_length": 1048576,
+   "memory": {
+    "status": "measured",
+    "effective": {
+     "n_ctx": 1048576,
+     "devices": [
+      {
+       "kind": "device",
+       "name": "Vulkan0",
+       "model": 24422034944,
+       "context": 26989948928,
+       "compute": 6312633776,
+       "total": 127775277056,
+       "free": 26492157952
+      },
+      {
+       "kind": "host",
+       "name": "Host",
+       "model": 11806322688,
+       "context": 0,
+       "compute": 1173930048
+      }
+     ]
+    }
+   },
+   "meta": {
+    "vocab_type": 2,
+    "n_vocab": 248320,
+    "n_ctx": 524288,
+    "n_ctx_train": 1048576,
+    "n_embd": 2048,
+    "n_params": 56376690560,
+    "size": 36228357632,
+    "ftype": "Q4_K - Medium"
+   }
+  },
+  {
+   "id": "unsloth/Qwen4-35B-A3B-GGUF:Q8_K_XL",
+   "aliases": [],
+   "tags": [],
+   "object": "model",
+   "owned_by": "llamacpp",
+   "created": 1797590176,
+   "status": {
+    "value": "unloaded"
+   },
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "output_modalities": [
+     "text"
+    ]
+   },
+   "source": "preset",
+   "can_remove": false,
+   "context_length": 1048576,
+   "memory": {
+    "status": "measured",
+    "effective": null
+   }
+  }
+ ],
+ "object": "list"
+}
