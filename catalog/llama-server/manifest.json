@@ -1,9 +1,9 @@
 {
   "name": "llama-server",
-  "title": "llama-server stats",
+  "title": "LLaMA-server stats",
   "author": "Perinkpheral",
   "description": "Speed, load and models of a llama.cpp server",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "firmware": "0.2.2",
   "abi": 3,
   "format": "raw",

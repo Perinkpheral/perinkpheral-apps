@@ -1,4 +1,4 @@
-# llama-server stats
+# LLaMA-server stats
 
 Generation speed, load and models of a [llama.cpp](https://github.com/ggml-org/llama.cpp)
 server, `llama-server`, in router mode or with a single model. Requires Perinkpheral OS

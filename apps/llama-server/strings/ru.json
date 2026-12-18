@@ -17,7 +17,7 @@
   "no_contact": "Нет связи",
   "denied": "Доступ запрещён",
   "manifest": {
-    "title": "Статистика llama-server",
+    "title": "LLaMA-server stats",
     "description": "Скорость, нагрузка и модели сервера llama.cpp",
     "settings": {
       "server": {
