@@ -1,0 +1,17 @@
+{
+  "app": "apps/llama-server",
+  "at": 1797591600,
+  "tz": "Europe/Moscow",
+  "language": "en",
+  "font": "departure",
+  "glyphs": "glyphs",
+  "store": {
+    "server": "http://192.0.2.10:8080",
+    "every": "1 min"
+  },
+  "mocks": "mocks.json",
+  "steps": [
+    "wait 3",
+    "shot offline"
+  ]
+}

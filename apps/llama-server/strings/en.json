@@ -1,0 +1,20 @@
+{
+  "tok_s": "tok/s",
+  "running": "running",
+  "queued": "queued",
+  "cache": "cache",
+  "idle": "Idle",
+  "loading": "Loading",
+  "sleeping": "Sleeping",
+  "unloaded": "Unloaded",
+  "downloading": "Downloading",
+  "generated": "Generated",
+  "prompt": "Prompt",
+  "prompt_cache": "Prompt cache",
+  "drafts": "Drafts",
+  "no_model": "No model loaded",
+  "no_models": "No models",
+  "no_contact": "No contact",
+  "denied": "Access denied",
+  "storage_error": "Storage error."
+}

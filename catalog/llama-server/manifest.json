@@ -1,0 +1,58 @@
+{
+  "name": "llama-server",
+  "title": "llama-server stats",
+  "author": "Perinkpheral",
+  "description": "Speed, load and models of a llama.cpp server",
+  "version": "0.2.0",
+  "firmware": "0.2.2",
+  "abi": 3,
+  "format": "raw",
+  "fullscreen": false,
+  "writes_files": true,
+  "hosts": [
+    "{{server}}"
+  ],
+  "settings": [
+    {
+      "key": "server",
+      "type": "url",
+      "title": "Server",
+      "help": "http://192.168.1.10:8080",
+      "required": true
+    },
+    {
+      "key": "token",
+      "type": "secret",
+      "title": "API key"
+    },
+    {
+      "key": "every",
+      "type": "choice",
+      "title": "Refresh",
+      "options": [
+        "1 min",
+        "5 min",
+        "15 min"
+      ],
+      "default": "1 min"
+    }
+  ],
+  "polls": [
+    {
+      "every": "{{every}}"
+    }
+  ],
+  "icon": [
+    "...........",
+    ".#########.",
+    ".#.......#.",
+    ".#.#.#.#.#.",
+    ".#.......#.",
+    ".#.#.#...#.",
+    ".#.......#.",
+    ".#.#.....#.",
+    ".#.......#.",
+    ".#########.",
+    "..........."
+  ]
+}

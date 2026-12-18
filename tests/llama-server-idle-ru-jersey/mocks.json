@@ -1,0 +1,4 @@
+{
+  "http://192.0.2.10:8080/models": { "status": 200, "file": "../fixtures/llama-server/models.json" },
+  "http://192.0.2.10:8080/metrics*": { "status": 200, "file": "../fixtures/llama-server/metrics-idle.txt" }
+}

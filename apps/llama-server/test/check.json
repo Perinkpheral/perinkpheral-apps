@@ -1,0 +1,13 @@
+{
+  "at": 1797591600,
+  "tz": "Europe/Moscow",
+  "store": {
+    "server": "http://192.0.2.10:8080",
+    "every": "1 min"
+  },
+  "mocks": "../../../tests/fixtures/llama-server/mocks.json",
+  "exceptions": {
+    "responses.empty-lists": "A router without models answers an empty list: the screen says No models.",
+    "store.identical-answers": "The chart takes one sample of the speed a refresh interval; an instance off the screen lives for one answer, so the sample is written when it is taken. Unchanged answers inside an interval write nothing."
+  }
+}
