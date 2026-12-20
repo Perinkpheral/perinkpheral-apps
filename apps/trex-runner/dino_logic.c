@@ -554,7 +554,7 @@ static bool record_before(dino_record_t a, dino_record_t b)
     if (a.score != b.score) {
         return a.score > b.score;
     }
-    if (a.at != b.at) {
+    if (a.at > 0 && b.at > 0 && a.at != b.at) {
         return a.at < b.at;
     }
     return a.id < b.id;
@@ -576,9 +576,6 @@ int32_t dino_records_add(dino_records_t *records, int32_t score, int64_t at)
     }
     records->entries[position] = fresh;
     records->count = count;
-    records->next_id++;
-    if (records->next_id <= 0) {
-        records->next_id = 1;
-    }
+    records->next_id = records->next_id == INT32_MAX ? 1 : records->next_id + 1;
     return position;
 }

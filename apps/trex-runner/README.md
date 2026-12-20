@@ -14,11 +14,13 @@ telemetry, or sound.
 - **DOWN** opens records from waiting, Game Over, or victory. On the
   high-score accent, DOWN shows the top-5 table immediately.
 
-Game Over and victory remain on screen until the player chooses an action.
-A new high score gets a `NEW HIGH SCORE` accent; the table then appears after
-five seconds or on DOWN. Records are ordered by score, then by the older
-timestamp and record ID. The five best scores and their dates persist in the
-application store under `records`.
+A top-five finish opens records automatically five seconds after Game Over.
+DOWN opens them immediately. OK cancels the pending transition and restarts.
+Other Game Over results and victory wait for input. A new high score shows
+`NEW HIGH SCORE` for five seconds before the table. Equal scores use the
+older timestamp first, falling back to entry order when a date is missing
+or both dates are the same. The five best scores and dates persist under
+`records`.
 
 The score reaches a maximum of **99999**, where the victory screen appears.
 The scoreboard spans the top of the panel: the high score at the left edge,
@@ -26,14 +28,19 @@ the current score at the right, both padded to five digits.
 
 ## E-Ink behaviour
 
-Game logic uses fixed-point Q16 values and a 16.667 ms logical frame. The
-panel timer fires every 250 ms and every tick advances exactly 15 logical
-frames; there is no wall-clock catch-up, so a panel that refreshes more
-slowly makes the game run slower in step with it instead of bursting.
-Button presses never redraw the panel between ticks; the timer owns the
-running refreshes and they are non-blinking. Pause, records, and other state
-changes request clean refreshes. The high-score accent stays five seconds,
-longer than the documented 2-3 second clean panel refresh.
+Game logic uses fixed-point Q16 values and a 16.667 ms logical frame.
+The timer advances five frames per callback (83, 83, 84 ms). Buttons can
+change the next step three times per display interval. A late callback
+advances the same five frames, preserving each opportunity to act.
+Every 15 frames (250 ms nominal) the game publishes a picture. Intervening
+draws and session restores reuse the last published picture. The session
+includes both simulation and display state. Updating from session version 2
+discards an unfinished run and preserves the separate records store.
+
+Running refreshes use NO_BLINK, including night transitions. Pause, Game
+Over and records request clean refreshes. The five-second transition delay
+allows for the documented 2-3 second clean refresh. Verify inversion and
+ghosting on a physical panel.
 
 Running and paused screens are preserved through stack unload/focus through
 the application session. A run that was going comes back frozen on its last
@@ -80,11 +87,20 @@ From the repository root:
 ../perinkpheral-os/tools/perinkpheral sim-test tests/trex-runner --jobs 1
 ```
 
-The native tests cover mechanics, hitboxes, seeded generation, scoring,
-records, controls, sessions, dates, refresh requests, debug settings, and the
-sky (cloud drift, night, score flash, blink). The simulator scenarios cover
-the basic lifecycle, a deterministic 500-point run, the cake/party hat, the
-duck pose with its hat, night, and victory/records.
+The native tests cover mechanics, hitboxes, records, controls, session
+restoration and the display cadence. The long-run check sends short UP
+taps through the button handler on seeds 1 through 1000. Each run must
+reach 500 without a collision. This checks reachability under scripted
+input. Human reaction time and panel latency still need device testing.
+
+The simulator runs the ordinary application for victory and records.
+Two unseeded runs exercise the automatic high-score screen, the table,
+an equal score in second place and restart. Seeded and debug runs leave
+the table empty. For moving scenes, `tests/fixtures/trex-runner` links
+the production sources and holds a specified frame for pixel comparison.
+Only the long scenario enables the same test player as the native check.
+It runs from zero on seed 123 to frame 3945 (519 points). The test player
+and frame hold are excluded from the catalog package.
 
 ## Differences from the reference
 
@@ -92,8 +108,7 @@ The mechanics, hitboxes and sprites follow `arnellebalane/trex-runner`, with
 deliberate differences for the 400 x 300 panel: speeds and acceleration are
 retuned so reaction time matches the reference on the narrower field, the
 ducking outer hitbox is 59 px wide where the reference uses 44, and the
-timing model is a fixed number of logical frames per panel tick instead of
-wall-clock catch-up.
+timer always processes five logical frames per callback.
 
 ## License
 

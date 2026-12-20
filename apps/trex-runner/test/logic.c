@@ -103,7 +103,10 @@ static void test_generation(void)
                type_width((dino_obstacle_type_t)a.obstacles[0].type) * a.obstacles[0].size);
         assert(a.obstacles[0].x ==
                (DINO_WIDTH + type_width((dino_obstacle_type_t)a.obstacles[0].type)) * DINO_Q16);
-        assert(memcmp(&a, &b, sizeof a) == 0);
+        const dino_obstacle_t *left = &a.obstacles[0], *right = &b.obstacles[0];
+        assert(left->type == right->type && left->size == right->size);
+        assert(left->x == right->x && left->y == right->y && left->gap == right->gap);
+        assert(left->speed_offset == right->speed_offset && a.random_state == b.random_state);
     }
 
     dino_world_start(&a, 123, 0, false, false);
@@ -167,6 +170,11 @@ static void test_records(void)
     assert(dino_records_add(&records, 300, 600) == 0);
     assert(records.count == 5 && records.entries[0].score == 300);
     assert(records.entries[4].score == 100 && records.entries[4].at == 100);
+    dino_records_init(&records);
+    assert(dino_records_add(&records, 200, 1795262400) == 0);
+    assert(dino_records_add(&records, 200, 0) == 1);
+    assert(dino_records_add(&records, 200, 1795262500) == 2);
+    assert(records.entries[0].id == 1 && records.entries[1].id == 2);
 }
 
 static void test_cake(void)

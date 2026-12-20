@@ -10,12 +10,9 @@
   "steps": [
     "shot waiting",
     "press 2",
-    "wait 2",
+    "wait 3",
     "shot victory",
     "press 3",
-    "shot high-score",
-    "wait 2",
-    "press 3",
-    "shot records"
+    "shot empty"
   ]
 }

@@ -6,10 +6,11 @@
 #include "../dino_runner.c"
 #include "../dino_logic.c"
 #include "standin.h"
+#include "pilot.h"
 
 static int32_t frame_timer_ms(void)
 {
-    assert((standin_timers() & ~((1u << FRAME_TIMER) | (1u << ACCENT_TIMER))) == 0);
+    assert((standin_timers() & ~((1u << FRAME_TIMER) | (1u << TRANSITION_TIMER))) == 0);
     return standin_timer_left(FRAME_TIMER);
 }
 
@@ -51,25 +52,25 @@ static void test_controls_and_session(void)
     reset_app();
     assert(screen == SCREEN_WAITING && frame_timer_ms() == FRAME_INTERVAL_MS);
     app_on_button(BTN_OK_PRESSED);
-    assert(screen == SCREEN_RUNNING && world.phase == DINO_PHASE_RUNNING &&
-           frame_timer_ms() == FRAME_INTERVAL_MS);
+    assert(screen == SCREEN_RUNNING && world.phase == DINO_PHASE_RUNNING && frame_timer_ms() == 83);
     assert(world.score == 0);
+    uint64_t first_picture = standin_draw();
     standin()->redraw_flags = 0;
     app_on_button(BTN_UP_KEYDOWN);
     app_on_button(BTN_UP_KEYUP);
     app_on_button(BTN_DOWN_KEYDOWN);
     app_on_button(BTN_DOWN_KEYUP);
     assert(standin()->redraw_flags == 0);
-    standin_pass(FRAME_INTERVAL_MS);
+    standin_pass(frame_timer_ms());
     app_on_timer(FRAME_TIMER);
-    assert(world.frame == FRAMES_PER_TICK && frame_timer_ms() == FRAME_INTERVAL_MS);
-    assert(standin()->redraw_flags == HOST_REDRAW_NO_BLINK);
+    assert(world.frame == FRAMES_PER_TICK && frame_timer_ms() == 83);
+    assert(standin_draw() == first_picture);
+    assert(standin()->redraw_flags == 0);
 
     app_on_button(BTN_OK_PRESSED);
     assert(screen == SCREEN_PAUSED && world.phase == DINO_PHASE_PAUSED && frame_timer_ms() == 0);
     app_on_button(BTN_OK_PRESSED);
-    assert(screen == SCREEN_RUNNING && world.phase == DINO_PHASE_RUNNING &&
-           frame_timer_ms() == FRAME_INTERVAL_MS);
+    assert(screen == SCREEN_RUNNING && world.phase == DINO_PHASE_RUNNING && frame_timer_ms() == 83);
     app_on_button(BTN_DOWN_KEYDOWN);
     assert(world.player.ducking);
     app_on_button(BTN_DOWN_KEYUP);
@@ -87,8 +88,7 @@ static void test_controls_and_session(void)
            world.obstacle_count == before.obstacle_count);
     assert(standin_timer_left(FRAME_TIMER) == FROZEN_TIMER_MS);
     app_on_button(BTN_OK_PRESSED);
-    assert(screen == SCREEN_RUNNING && world.phase == DINO_PHASE_RUNNING &&
-           frame_timer_ms() == FRAME_INTERVAL_MS);
+    assert(screen == SCREEN_RUNNING && world.phase == DINO_PHASE_RUNNING && frame_timer_ms() == 83);
 
     standin_forget_session();
     standin_load();
@@ -136,29 +136,51 @@ static void test_records_and_dates(void)
     finish_run();
     assert(screen == SCREEN_GAME_OVER && records.count == 1 && records.entries[0].score == 123);
     assert(new_high && records_qualified && frame_timer_ms() == 0);
+    assert(standin_timer_left(TRANSITION_TIMER) == TRANSITION_DELAY_MS);
     standin_pass(1000);
-    app_on_timer(FRAME_TIMER);
+    standin_timer(TRANSITION_TIMER);
     assert(screen == SCREEN_GAME_OVER);
-    press_down();
+    standin_pass(TRANSITION_DELAY_MS - 1000);
+    standin_timer(TRANSITION_TIMER);
     assert(screen == SCREEN_RECORDS && records_view == RECORDS_ACCENT);
     press_down();
     assert(records_view == RECORDS_TABLE && frame_timer_ms() == 0);
-    accent_done = false;
-    screen = SCREEN_GAME_OVER;
-    open_records();
+    app_on_button(BTN_OK_PRESSED);
+    world.score = 150;
+    world.phase = DINO_PHASE_CRASHED;
+    finish_run();
+    press_down();
     assert(records_view == RECORDS_ACCENT);
-    standin_pass(HIGH_SCORE_DELAY_MS - 1);
-    app_on_timer(ACCENT_TIMER);
+    standin_pass(TRANSITION_DELAY_MS - 1);
+    app_on_timer(TRANSITION_TIMER);
     assert(records_view == RECORDS_ACCENT);
     standin_pass(1);
-    app_on_timer(ACCENT_TIMER);
+    app_on_timer(TRANSITION_TIMER);
     assert(records_view == RECORDS_TABLE && frame_timer_ms() == 0);
 
     standin_leave();
     standin_forget_session();
     standin_load();
     standin_focus();
-    assert(records.count == 1 && records.entries[0].score == 123);
+    assert(records.count == 2 && records.entries[0].score == 150);
+    app_on_button(BTN_OK_PRESSED);
+    world.score = 123;
+    world.phase = DINO_PHASE_CRASHED;
+    finish_run();
+    standin_pass(TRANSITION_DELAY_MS);
+    standin_timer(TRANSITION_TIMER);
+    assert(screen == SCREEN_RECORDS && records_view == RECORDS_TABLE);
+    assert(!new_high && highlight && new_record_index == 2);
+    assert(standin_timer_left(TRANSITION_TIMER) == 0);
+
+    app_on_button(BTN_OK_PRESSED);
+    world.score = 400;
+    world.phase = DINO_PHASE_CRASHED;
+    finish_run();
+    app_on_button(BTN_OK_PRESSED);
+    assert(standin_timer_left(TRANSITION_TIMER) == 0);
+    app_on_timer(TRANSITION_TIMER);
+    assert(screen == SCREEN_RUNNING);
 
     dino_records_init(&records);
     records.entries[0].score = 420;
@@ -184,18 +206,71 @@ static void test_refresh_sequence(void)
 {
     reset_app();
     app_on_button(BTN_OK_PRESSED);
-    for (int i = 0; i < 40; i++) {
+    int32_t elapsed = 0;
+    for (int i = 1; i <= 120; i++) {
         world.running_time_us = 0;
         world.obstacle_count = 0;
-        standin_pass(FRAME_INTERVAL_MS);
+        elapsed += frame_timer_ms();
+        standin_pass(frame_timer_ms());
         standin()->redraw_flags = 0;
         app_on_timer(FRAME_TIMER);
         assert(screen == SCREEN_RUNNING);
-        assert(standin()->redraw_flags == HOST_REDRAW_NO_BLINK);
+        assert(standin()->redraw_flags == (i % 3 == 0 ? HOST_REDRAW_NO_BLINK : 0));
+        if (i % 3 == 0) {
+            assert(elapsed == i / 3 * FRAME_INTERVAL_MS);
+        }
     }
+    world.distance = (int64_t)(DINO_NIGHT_SCORE - 1) * 40 * DINO_Q16;
+    for (int i = 0; i < 3; i++) {
+        app_on_timer(FRAME_TIMER);
+    }
+    assert(world.night_active && standin()->redraw_flags == HOST_REDRAW_NO_BLINK);
     standin()->redraw_flags = 0;
     app_on_button(BTN_OK_PRESSED);
     assert(screen == SCREEN_PAUSED && standin()->redraw_flags == HOST_REDRAW_CLEAN);
+}
+
+static void test_interrupted_input(void)
+{
+    reset_app();
+    app_on_button(BTN_OK_PRESSED);
+    app_on_button(BTN_DOWN_KEYDOWN);
+    app_on_button(BTN_OK_PRESSED);
+    app_on_button(BTN_DOWN_KEYUP);
+    app_on_button(BTN_OK_PRESSED);
+    assert(!world.player.down_held && !world.player.ducking);
+    app_on_button(BTN_DOWN_KEYDOWN);
+    standin_leave();
+    standin_load();
+    standin_focus();
+    app_on_button(BTN_OK_PRESSED);
+    app_on_button(BTN_UP_KEYDOWN);
+    assert(!world.player.down_held && world.player.jumping);
+    world.score = 102;
+    world.score_flash_frames = 10;
+    world.phase = DINO_PHASE_CRASHED;
+    finish_run();
+    standin_draw();
+    assert(strstr(standin()->draw_text, "00102") != NULL);
+}
+
+static void test_long_runs(void)
+{
+    reset_app();
+    for (int seed = 1; seed <= 1000; seed++) {
+        char value[12];
+        snprintf(value, sizeof value, "%d", seed);
+        standin_set("seed", value);
+        start_game();
+        assert(world.random_state == (uint32_t)seed);
+        while (world.score < 500 && world.frame < 4000) {
+            tap_before_obstacle();
+            standin_pass(frame_timer_ms());
+            app_on_timer(FRAME_TIMER);
+            assert(screen == SCREEN_RUNNING && world.phase == DINO_PHASE_RUNNING);
+        }
+        assert(world.score >= 500);
+    }
 }
 
 static void test_debug_runs_keep_no_records(void)
@@ -269,6 +344,8 @@ int main(void)
     test_down_pressed_guard();
     test_records_and_dates();
     test_refresh_sequence();
+    test_interrupted_input();
+    test_long_runs();
     test_debug_runs_keep_no_records();
     test_cake_settings();
     puts("trex-runner: controls, sessions, records, dates and debug cake pass");
