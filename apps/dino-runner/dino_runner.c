@@ -8,17 +8,17 @@
 #include "pictures.h"
 #include "strings.h"
 
-#define GAME_TOP                 60
-#define FRAME_TIMER              0
-#define ACCENT_TIMER             1
-#define FRAME_INTERVAL_MS        250
-#define FRAMES_PER_TICK          15
-#define FROZEN_TIMER_MS          3600000
-#define GROUND_LINE_Y            (GAME_TOP + DINO_GROUND_Y + DINO_TREX_HEIGHT)
-#define HIGH_SCORE_DELAY_MS      5000
-#define SESSION_VERSION          1
-#define RECORDS_KEY              "records"
-#define MARGIN                   16
+#define GAME_TOP            60
+#define FRAME_TIMER         0
+#define ACCENT_TIMER        1
+#define FRAME_INTERVAL_MS   250
+#define FRAMES_PER_TICK     15
+#define FROZEN_TIMER_MS     3600000
+#define GROUND_LINE_Y       (GAME_TOP + DINO_GROUND_Y + DINO_TREX_HEIGHT)
+#define HIGH_SCORE_DELAY_MS 5000
+#define SESSION_VERSION     1
+#define RECORDS_KEY         "records"
+#define MARGIN              16
 
 typedef enum {
     SCREEN_WAITING,
@@ -147,8 +147,7 @@ static void schedule_timer(void)
         return;
     }
     /* A frozen run keeps the frame timer armed at a long delay: the timer set survives unload/focus. */
-    timer_set(FRAME_TIMER,
-              world.phase == DINO_PHASE_RUNNING ? FRAME_INTERVAL_MS : FROZEN_TIMER_MS);
+    timer_set(FRAME_TIMER, world.phase == DINO_PHASE_RUNNING ? FRAME_INTERVAL_MS : FROZEN_TIMER_MS);
 }
 
 static bool debug_run(void)
