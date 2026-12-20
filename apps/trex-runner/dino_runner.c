@@ -621,11 +621,6 @@ static void draw_centered(int32_t y, int32_t font, const char *text)
     app_draw_centered(DINO_WIDTH / 2, y, font, text);
 }
 
-static void draw_restart(int32_t y)
-{
-    gfx_draw_picture((DINO_WIDTH - 36) / 2, y, PICTURE_RESTART, 1);
-}
-
 static void draw_game(void)
 {
     draw_world();
@@ -644,13 +639,11 @@ static void draw_game(void)
         break;
     case SCREEN_GAME_OVER:
         draw_centered(75, HOST_FONT_MEDIUM, app_string(STR_GAME_OVER));
-        draw_restart(120);
         draw_centered(250, HOST_FONT_SMALL, app_string(STR_RESTART));
         break;
     case SCREEN_VICTORY:
         draw_centered(60, HOST_FONT_MEDIUM, app_string(STR_VICTORY));
         draw_centered(100, HOST_FONT_SMALL, app_string(STR_VICTORY_SCORE));
-        draw_restart(128);
         draw_centered(250, HOST_FONT_SMALL, app_string(STR_RESTART));
         break;
     default:

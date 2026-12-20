@@ -1154,8 +1154,8 @@
       "files": [
         {
           "name": "app.wasm",
-          "size": 19971,
-          "sha256": "2b661b437935d7fc51e232295c54c9122b723ad5e46e1a56e0376cf61783fd4f"
+          "size": 19753,
+          "sha256": "42c29cf382873d1de40d68f401bc16509d3395daa60343500a23211b5dfcb23d"
         },
         {
           "name": "strings.ru",
