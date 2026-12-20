@@ -707,15 +707,16 @@ static void draw_record_row(int32_t index, int32_t y)
 
 static void draw_records(void)
 {
+    draw_centered(18, HOST_FONT_MEDIUM, app_string(STR_RECORDS));
     if (records_view == RECORDS_ACCENT) {
-        char score[16];
-        format_current(score, sizeof score, panel.score);
-        draw_centered(59, HOST_FONT_MEDIUM, app_string(STR_NEW_HIGH_SCORE));
-        draw_centered(105, HOST_FONT_DISPLAY | HOST_FONT_TABULAR, score);
-        draw_centered(230, HOST_FONT_SMALL, app_string(STR_TABLE_HINT));
+        draw_centered(78, HOST_FONT_MEDIUM, app_string(STR_NEW_HIGH_SCORE));
+        char       score[16];
+        app_text_t text;
+        app_text_start(&text, score, sizeof score);
+        app_text_add_padded(&text, panel.score, 5);
+        draw_centered(125, HOST_FONT_LARGE | HOST_FONT_TABULAR, score);
         draw_centered(250, HOST_FONT_SMALL, app_string(STR_NEW_GAME));
     } else {
-        draw_centered(18, HOST_FONT_MEDIUM, app_string(STR_RECORDS));
         for (int32_t i = 0; i < DINO_RECORDS_MAX; i++) {
             draw_record_row(i, 64 + i * 32);
         }
