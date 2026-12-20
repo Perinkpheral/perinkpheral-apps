@@ -143,8 +143,17 @@ static void test_records_and_dates(void)
     standin_pass(TRANSITION_DELAY_MS - 1000);
     standin_timer(TRANSITION_TIMER);
     assert(screen == SCREEN_RECORDS && records_view == RECORDS_ACCENT);
+    standin_draw();
+    assert(strstr(standin()->draw_text, "NEW HIGH SCORE") != NULL);
+    assert(strstr(standin()->draw_text, "00123") != NULL);
+    assert(strstr(standin()->draw_text, "DOWN: TABLE") != NULL);
+    assert(strstr(standin()->draw_text, "OK: NEW GAME") != NULL);
+    assert(strstr(standin()->draw_text, "RECORDS") == NULL);
     press_down();
     assert(records_view == RECORDS_TABLE && frame_timer_ms() == 0);
+    standin_draw();
+    assert(strstr(standin()->draw_text, "RECORDS") != NULL);
+    assert(strstr(standin()->draw_text, "DOWN: TABLE") == NULL);
     app_on_button(BTN_OK_PRESSED);
     world.score = 150;
     world.phase = DINO_PHASE_CRASHED;
