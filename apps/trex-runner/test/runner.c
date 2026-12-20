@@ -13,9 +13,19 @@ static int32_t frame_timer_ms(void)
     return standin_timer_left(FRAME_TIMER);
 }
 
+static void clear_settings(void)
+{
+    standin_set("seed", NULL);
+    standin_set("debug_score", NULL);
+    standin_set("debug_cake", NULL);
+    standin_set("debug_duck", NULL);
+    standin_set("debug_win", NULL);
+}
+
 static void reset_app(void)
 {
     standin_reset();
+    clear_settings();
     standin_set("seed", "123");
     standin_load();
     standin_focus();
@@ -24,6 +34,7 @@ static void reset_app(void)
 static void reset_app_plain(void)
 {
     standin_reset();
+    clear_settings();
     standin_load();
     standin_focus();
 }
@@ -93,8 +104,8 @@ static void test_waiting_blink(void)
         standin()->redraw_flags = 0;
         standin_pass(FRAME_INTERVAL_MS);
         app_on_timer(FRAME_TIMER);
-        bool blink = t >= 10 && (t % 10) < 2;
-        assert(standin()->redraw_flags == (blink ? HOST_REDRAW_NO_BLINK : 0));
+        bool change = t == 10 || t == 12 || t == 20 || t == 22 || t == 30 || t == 32;
+        assert(standin()->redraw_flags == (change ? HOST_REDRAW_NO_BLINK : 0));
         assert(world.waiting_ticks == t);
         assert(frame_timer_ms() == (t < 32 ? FRAME_INTERVAL_MS : 0));
     }

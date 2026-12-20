@@ -70,7 +70,7 @@ static bool flag_setting(const char *key)
 static uint32_t run_seed(void)
 {
     int32_t seed;
-    if (app_setting_number("seed", 0, &seed)) {
+    if (app_setting_number("seed", 0, &seed) && seed != 0) {
         return (uint32_t)seed;
     }
     return (uint32_t)time_uptime_ms() ^ time_boot_id();
@@ -160,7 +160,8 @@ static bool debug_run(void)
 {
     int32_t number;
     return app_setting_number("debug_score", 0, &number) || flag_setting("debug_win") ||
-           flag_setting("debug_cake");
+           flag_setting("debug_cake") || flag_setting("debug_duck") ||
+           (app_setting_number("seed", 0, &number) && number != 0);
 }
 
 static void finish_run(void)
@@ -390,10 +391,14 @@ void app_on_button(int32_t event)
     }
 }
 
+static bool blink_at(int32_t tick)
+{
+    return tick >= 10 && (tick % 10) < 2;
+}
+
 static bool waiting_blinking(void)
 {
-    return screen == SCREEN_WAITING && !world.blink_done && world.waiting_ticks >= 10 &&
-           (world.waiting_ticks % 10) < 2;
+    return screen == SCREEN_WAITING && !world.blink_done && blink_at(world.waiting_ticks);
 }
 
 void app_on_timer(int32_t id)
@@ -413,12 +418,13 @@ void app_on_timer(int32_t id)
         return;
     }
     if (screen == SCREEN_WAITING) {
+        int32_t previous = world.waiting_ticks;
         world.waiting_ticks++;
         if (world.waiting_ticks >= 32) {
             world.blink_done = true;
         }
         timer_set(FRAME_TIMER, world.blink_done ? 0 : FRAME_INTERVAL_MS);
-        if (waiting_blinking()) {
+        if (blink_at(previous) != blink_at(world.waiting_ticks)) {
             screen_redraw(HOST_REDRAW_NO_BLINK);
         }
         return;
@@ -430,6 +436,7 @@ void app_on_timer(int32_t id)
         timer_set(FRAME_TIMER, FROZEN_TIMER_MS);
         return;
     }
+    bool night_before = world.night_active;
     for (int32_t i = 0; i < FRAMES_PER_TICK; i++) {
         dino_world_step(&world);
         if (world.phase != DINO_PHASE_RUNNING) {
@@ -439,7 +446,7 @@ void app_on_timer(int32_t id)
     }
     schedule_timer();
     if (screen == SCREEN_RUNNING) {
-        screen_redraw(HOST_REDRAW_NO_BLINK);
+        screen_redraw(world.night_active != night_before ? HOST_REDRAW_CLEAN : HOST_REDRAW_NO_BLINK);
     }
 }
 
@@ -694,9 +701,9 @@ static void draw_records(void)
         draw_centered(250, HOST_FONT_SMALL, app_string(STR_NEW_GAME));
     } else {
         records_layout_t layout = records_layout();
-        app_draw_text(layout.place, 52, HOST_FONT_SMALL, app_string(STR_TABLE_PLACE));
-        app_draw_text(layout.score, 52, HOST_FONT_SMALL, app_string(STR_TABLE_SCORE));
-        app_draw_text(layout.date, 52, HOST_FONT_SMALL, app_string(STR_TABLE_DATE));
+        app_draw_text(layout.place, 56, HOST_FONT_SMALL, app_string(STR_TABLE_PLACE));
+        app_draw_text(layout.score, 56, HOST_FONT_SMALL, app_string(STR_TABLE_SCORE));
+        app_draw_text(layout.date, 56, HOST_FONT_SMALL, app_string(STR_TABLE_DATE));
         for (int32_t i = 0; i < DINO_RECORDS_MAX; i++) {
             draw_record_row(i, 82 + i * 32, &layout);
         }
