@@ -1,0 +1,16 @@
+{
+  "app": "tests/fixtures/trex-runner",
+  "at": 1795262400,
+  "tz": "UTC",
+  "serial": true,
+  "store": {
+    "seed": "123",
+    "pilot": "1",
+    "stop_frame": "3945"
+  },
+  "steps": [
+    "press 2",
+    "wait 80",
+    "shot long"
+  ]
+}

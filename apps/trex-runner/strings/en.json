@@ -1,0 +1,18 @@
+{
+  "hi": "HI",
+  "title": "T-REX RUNNER",
+  "start_hint": "UP / OK: START",
+  "records_hint": "DOWN: RECORDS",
+  "paused": "PAUSED",
+  "resume": "OK: RESUME",
+  "game_over": "GAME OVER",
+  "restart": "OK: RESTART",
+  "records": "RECORDS",
+  "new_high_score": "NEW HIGH SCORE",
+  "new_game": "OK: NEW GAME",
+  "victory": "YOU WIN!",
+  "victory_score": "SCORE 99999",
+  "unknown_date": "----------",
+  "dash": "-----",
+  "storage_error": "STORAGE ERROR"
+}

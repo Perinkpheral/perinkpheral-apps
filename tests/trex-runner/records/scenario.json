@@ -1,0 +1,20 @@
+{
+  "app": "apps/trex-runner",
+  "at": 1795262400,
+  "tz": "UTC",
+  "serial": true,
+  "steps": [
+    "press 2",
+    "wait 12",
+    "shot high-score",
+    "wait 5",
+    "shot records",
+    "press 2",
+    "wait 12",
+    "shot tied",
+    "press 2",
+    "wait 6",
+    "press 2",
+    "shot restarted"
+  ]
+}

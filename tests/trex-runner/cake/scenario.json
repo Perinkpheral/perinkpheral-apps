@@ -1,0 +1,18 @@
+{
+  "app": "tests/fixtures/trex-runner",
+  "at": 1795262400,
+  "tz": "UTC",
+  "serial": true,
+  "store": {
+    "seed": "123",
+    "debug_cake": "1",
+    "stop_frame": "60"
+  },
+  "steps": [
+    "shot waiting",
+    "press 2",
+    "shot cake",
+    "wait 2",
+    "shot party-hat"
+  ]
+}

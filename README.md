@@ -21,6 +21,7 @@ Application guide (PDF):
 | [`airtraffic`](apps/airtraffic/) | Nearby aircraft on a map with flight callsigns |
 | [`calendar`](apps/calendar/) | Calendar events |
 | [`clock`](apps/clock/) | Large clock with the date |
+| [`trex-runner`](apps/trex-runner/) | Endless runner for the E-Ink panel |
 | [`donut`](apps/donut/) | The famous spinning torus |
 | [`earthquakes`](apps/earthquakes/) | Recent earthquakes worldwide, with optional nearby notices |
 | [`ha`](apps/ha/) | Home Assistant dashboard |

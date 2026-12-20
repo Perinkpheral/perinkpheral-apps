@@ -1147,6 +1147,45 @@
       }
     },
     {
+      "name": "trex-runner",
+      "title": "T-Rex Runner",
+      "version": "0.2.0",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 19753,
+          "sha256": "42c29cf382873d1de40d68f401bc16509d3395daa60343500a23211b5dfcb23d"
+        },
+        {
+          "name": "strings.ru",
+          "size": 209,
+          "sha256": "e3d44307d1e51d86ba3ca968543d8672fff55ec8e44a2b93ad544e5d732e0a07"
+        },
+        {
+          "name": "manifest.json",
+          "size": 1109,
+          "sha256": "8be7fc0c28f5fb65c7599d6d694c8f2f58f6290db9df1aa43348c73e5878df8d"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.0",
+      "icon": [
+        "...........",
+        "....##.....",
+        "...####....",
+        "....##.....",
+        "..######...",
+        ".###..###..",
+        ".##....##..",
+        ".##.##.##..",
+        "..######...",
+        "...####....",
+        "..........."
+      ],
+      "description": "Endless runner for the E-Ink panel"
+    },
+    {
       "name": "weather",
       "title": "Weather",
       "version": "0.2.2",
