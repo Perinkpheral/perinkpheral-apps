@@ -12,9 +12,6 @@
   "new_game": "OK: NEW GAME",
   "victory": "YOU WIN!",
   "victory_score": "SCORE 99999",
-  "table_place": "#",
-  "table_score": "SCORE",
-  "table_date": "DATE",
   "unknown_date": "----------",
   "dash": "-----",
   "storage_error": "STORAGE ERROR"

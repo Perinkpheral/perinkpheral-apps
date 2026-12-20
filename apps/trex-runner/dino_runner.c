@@ -632,38 +632,12 @@ static void format_date(char *buffer, int32_t size, int64_t at)
     app_text_add_padded(&text, parts.day, 2);
 }
 
-typedef struct {
-    int32_t place, score, date;
-    int32_t box_x, box_width;
-} records_layout_t;
-
-static records_layout_t records_layout(void)
-{
-    records_layout_t layout;
-    int32_t          gap = 24;
-    int32_t          place = app_text_width(HOST_FONT_SMALL, "5.");
-    int32_t          score = app_text_width(HOST_FONT_SMALL | HOST_FONT_TABULAR, "00000");
-    int32_t          date = app_text_width(HOST_FONT_SMALL, "2026-12-20");
-    int32_t          unknown = app_text_width(HOST_FONT_SMALL, app_string(STR_UNKNOWN_DATE));
-    int32_t          total;
-    if (unknown > date) {
-        date = unknown;
-    }
-    total = place + gap + score + gap + date;
-    layout.place = (DINO_WIDTH - total) / 2;
-    layout.score = layout.place + place + gap;
-    layout.date = layout.score + score + gap;
-    layout.box_x = layout.place - 8;
-    layout.box_width = total + 16;
-    return layout;
-}
-
-static void draw_record_row(int32_t index, int32_t y, const records_layout_t *layout)
+static void draw_record_row(int32_t index, int32_t y)
 {
     bool filled = index == new_record_index && highlight;
     if (filled) {
         gfx_set_color(HOST_INK);
-        gfx_draw_rect(layout->box_x, y - 4, layout->box_width, 26, HOST_RECT_FILLED);
+        gfx_draw_rect(0, y - 4, DINO_WIDTH, 26, HOST_RECT_FILLED);
         gfx_set_color(HOST_PAPER);
     } else {
         gfx_set_color(HOST_INK);
@@ -682,9 +656,10 @@ static void draw_record_row(int32_t index, int32_t y, const records_layout_t *la
         app_text_start(&text, date, sizeof date);
         app_text_add(&text, app_string(STR_UNKNOWN_DATE));
     }
-    app_draw_text(layout->place, y, HOST_FONT_SMALL, place);
-    app_draw_text(layout->score, y, HOST_FONT_SMALL | HOST_FONT_TABULAR, score);
-    app_draw_text(layout->date, y, HOST_FONT_SMALL, date);
+    int32_t score_w = app_text_width(HOST_FONT_SMALL | HOST_FONT_TABULAR, "00000");
+    app_draw_text(MARGIN, y, HOST_FONT_SMALL, place);
+    app_draw_text((DINO_WIDTH - score_w) / 2, y, HOST_FONT_SMALL | HOST_FONT_TABULAR, score);
+    app_draw_right(DINO_WIDTH - MARGIN, y, HOST_FONT_SMALL, date);
     gfx_set_color(HOST_INK);
 }
 
@@ -700,12 +675,8 @@ static void draw_records(void)
         draw_centered(125, HOST_FONT_LARGE | HOST_FONT_TABULAR, score);
         draw_centered(250, HOST_FONT_SMALL, app_string(STR_NEW_GAME));
     } else {
-        records_layout_t layout = records_layout();
-        app_draw_text(layout.place, 56, HOST_FONT_SMALL, app_string(STR_TABLE_PLACE));
-        app_draw_text(layout.score, 56, HOST_FONT_SMALL, app_string(STR_TABLE_SCORE));
-        app_draw_text(layout.date, 56, HOST_FONT_SMALL, app_string(STR_TABLE_DATE));
         for (int32_t i = 0; i < DINO_RECORDS_MAX; i++) {
-            draw_record_row(i, 82 + i * 32, &layout);
+            draw_record_row(i, 64 + i * 32);
         }
         if (storage_error) {
             draw_centered(242, HOST_FONT_SMALL, app_string(STR_STORAGE_ERROR));
