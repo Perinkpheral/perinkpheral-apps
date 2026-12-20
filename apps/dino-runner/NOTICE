@@ -1,0 +1,15 @@
+Dino Runner
+Copyright (c) 2026 GrakovNe
+
+The game mechanics and sprite artwork are derived from
+arnellebalane/trex-runner:
+https://github.com/arnellebalane/trex-runner
+
+That project extracts Chromium's Running T-Rex game. The following
+copyright notices are preserved from its source and license:
+
+Copyright (c) 2014 The Chromium Authors. All rights reserved.
+Copyright 2015 The Chromium Authors. All rights reserved.
+
+The cake and party-hat pixel art are original to Dino Runner.
+See LICENSE for the MIT and BSD-3-Clause license texts.

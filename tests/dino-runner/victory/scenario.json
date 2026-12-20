@@ -1,0 +1,21 @@
+{
+  "app": "apps/dino-runner",
+  "at": 1795262400,
+  "tz": "UTC",
+  "serial": true,
+  "store": {
+    "seed": "123",
+    "debug_win": "1"
+  },
+  "steps": [
+    "shot waiting",
+    "press 2",
+    "wait 2",
+    "shot victory",
+    "press 3",
+    "shot high-score",
+    "wait 2",
+    "press 3",
+    "shot records"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "dino-runner",
+  "title": "Dino Runner",
+  "author": "Perinkpheral",
+  "description": "Endless runner for the E-Ink panel",
+  "version": "0.2.0",
+  "firmware": "0.2.0",
+  "abi": 3,
+  "format": "raw",
+  "fullscreen": true,
+  "settings": [
+    {
+      "key": "seed",
+      "type": "number",
+      "title": "Seed",
+      "hidden": true
+    },
+    {
+      "key": "debug_score",
+      "type": "number",
+      "title": "Debug score",
+      "hidden": true
+    },
+    {
+      "key": "debug_cake",
+      "type": "toggle",
+      "title": "Debug cake",
+      "hidden": true,
+      "default": "0"
+    },
+    {
+      "key": "debug_win",
+      "type": "toggle",
+      "title": "Debug victory",
+      "hidden": true,
+      "default": "0"
+    }
+  ],
+  "icon": [
+    "...........",
+    "....##.....",
+    "...####....",
+    "....##.....",
+    "..######...",
+    ".###..###..",
+    ".##....##..",
+    ".##.##.##..",
+    "..######...",
+    "...####....",
+    "..........."
+  ]
+}

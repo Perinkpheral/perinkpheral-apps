@@ -204,6 +204,45 @@
       }
     },
     {
+      "name": "dino-runner",
+      "title": "Dino Runner",
+      "version": "0.2.0",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 16247,
+          "sha256": "c0648173d0c3860983dd90c6122c3978a776c6b58ac0fbedc4b6119e307da29e"
+        },
+        {
+          "name": "strings.ru",
+          "size": 211,
+          "sha256": "116e2f67a69b0739be319c0609550d461a1a69e10d60370753827741ff29ae35"
+        },
+        {
+          "name": "manifest.json",
+          "size": 972,
+          "sha256": "2fbcfdcaba442cfc2f6760c5be3e45bd8141b0c796b2225af6f667d386df1c2d"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.0",
+      "icon": [
+        "...........",
+        "....##.....",
+        "...####....",
+        "....##.....",
+        "..######...",
+        ".###..###..",
+        ".##....##..",
+        ".##.##.##..",
+        "..######...",
+        "...####....",
+        "..........."
+      ],
+      "description": "Endless runner for the E-Ink panel"
+    },
+    {
       "name": "donut",
       "title": "donut.c",
       "version": "0.2.3",
