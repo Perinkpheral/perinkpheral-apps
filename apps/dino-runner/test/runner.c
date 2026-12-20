@@ -9,7 +9,7 @@
 
 static int32_t frame_timer_ms(void)
 {
-    assert((standin_timers() & ~(1u << FRAME_TIMER)) == 0 || screen == SCREEN_RECORDS);
+    assert((standin_timers() & ~((1u << FRAME_TIMER) | (1u << ACCENT_TIMER))) == 0);
     return standin_timer_left(FRAME_TIMER);
 }
 

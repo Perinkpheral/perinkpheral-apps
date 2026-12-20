@@ -29,6 +29,13 @@
       "default": "0"
     },
     {
+      "key": "debug_duck",
+      "type": "toggle",
+      "title": "Debug duck",
+      "hidden": true,
+      "default": "0"
+    },
+    {
       "key": "debug_win",
       "type": "toggle",
       "title": "Debug victory",

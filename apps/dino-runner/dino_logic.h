@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND BSD-3-Clause
 // Copyright (c) 2026 GrakovNe
+// Copyright (c) 2014 The Chromium Authors. All rights reserved.
 // Game mechanics derived from arnellebalane/trex-runner; see NOTICE.
 #pragma once
 
