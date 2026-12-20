@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT AND BSD-3-Clause
 // Copyright (c) 2026 GrakovNe
 // Copyright (c) 2014 The Chromium Authors. All rights reserved.
 // Mechanics and hitboxes are ported from arnellebalane/trex-runner (BSD-3-Clause).
@@ -12,7 +12,6 @@
 #define DINO_PTERO_HEIGHT        40
 #define DINO_CAKE_WIDTH          24
 #define DINO_CAKE_HEIGHT         24
-#define DINO_TREX_HEIGHT         47
 #define DINO_MAX_GAP_NUMERATOR   3
 #define DINO_MAX_GAP_DENOMINATOR 2
 #define DINO_GAP_COEFFICIENT_NUM 3
@@ -85,9 +84,9 @@ static void clear_world(dino_world_t *world, uint32_t seed)
     world->cake_enabled = false;
     world->cake_spawned = false;
     world->cake_active = false;
-    world->cake_collected = false;
     world->party_hat = false;
     world->cake_x = world->cake_y = 0;
+    world->duck_forced = false;
     for (int32_t i = 0; i < DINO_MAX_OBSTACLES; i++) {
         world->obstacles[i] = (dino_obstacle_t){ 0 };
     }
@@ -102,7 +101,6 @@ static void spawn_cake(dino_world_t *world, int32_t x)
 {
     world->cake_spawned = true;
     world->cake_active = true;
-    world->cake_collected = false;
     world->cake_x = x;
     world->cake_y = DINO_GROUND_Y + DINO_TREX_HEIGHT - DINO_CAKE_HEIGHT;
 }
@@ -224,9 +222,9 @@ static int32_t type_multiple_speed(dino_obstacle_type_t type)
 {
     switch (type) {
     case DINO_OBSTACLE_SMALL:
-        return 4;
+        return 3;
     case DINO_OBSTACLE_LARGE:
-        return 7;
+        return 5;
     default:
         return 999;
     }
@@ -263,7 +261,7 @@ static int32_t obstacle_gap(dino_world_t *world, dino_obstacle_type_t type, int3
 static bool add_obstacle(dino_world_t *world, dino_obstacle_type_t type)
 {
     if (world->obstacle_count >= DINO_MAX_OBSTACLES || duplicate_obstacle(world, type) ||
-        (type == DINO_OBSTACLE_PTERO && world->speed < (8 * DINO_Q16 + DINO_Q16 / 2))) {
+        (type == DINO_OBSTACLE_PTERO && world->speed < (6 * DINO_Q16 + DINO_Q16 / 2))) {
         return false;
     }
     int32_t size = random_range(world, 1, 3);
@@ -289,15 +287,15 @@ static bool add_obstacle(dino_world_t *world, dino_obstacle_type_t type)
     return true;
 }
 
-static void add_new_obstacle(dino_world_t *world)
+static bool add_new_obstacle(dino_world_t *world)
 {
     for (int32_t attempt = 0; attempt < 16; attempt++) {
         dino_obstacle_type_t type = (dino_obstacle_type_t)random_range(world, 0, 2);
         if (add_obstacle(world, type)) {
-            return;
+            return true;
         }
     }
-    add_obstacle(world, DINO_OBSTACLE_SMALL);
+    return add_obstacle(world, DINO_OBSTACLE_SMALL);
 }
 
 static void move_obstacles(dino_world_t *world)
@@ -323,8 +321,7 @@ static void move_obstacles(dino_world_t *world)
     dino_obstacle_t *last = &world->obstacles[kept - 1];
     int64_t          following_at = last->x + (last->width + pixels_from_q16(last->gap)) * DINO_Q16;
     if (!last->following_created && following_at < DINO_WIDTH * DINO_Q16) {
-        add_new_obstacle(world);
-        last->following_created = true;
+        last->following_created = add_new_obstacle(world);
     }
 }
 
@@ -408,7 +405,7 @@ int32_t dino_score_for_distance(int64_t distance)
     if (distance <= 0) {
         return 0;
     }
-    int64_t pixels = (distance + DINO_Q16 - 1) / DINO_Q16;
+    int64_t pixels = (distance + DINO_Q16 / 2) / DINO_Q16;
     return (int32_t)((pixels * DINO_SCORE_NUM + DINO_SCORE_DEN / 2) / DINO_SCORE_DEN);
 }
 
@@ -421,7 +418,6 @@ static void move_cake(dino_world_t *world)
     dino_rect_t cake = { world->cake_x, world->cake_y, DINO_CAKE_WIDTH, DINO_CAKE_HEIGHT };
     if (overlaps(player_outer(world), cake)) {
         world->cake_active = false;
-        world->cake_collected = true;
         world->party_hat = true;
     } else if (world->cake_x + DINO_CAKE_WIDTH < 0) {
         world->cake_active = false;
@@ -436,6 +432,9 @@ void dino_world_step(dino_world_t *world)
     world->frame++;
     if (world->player.jumping) {
         update_jump(world);
+    }
+    if (world->duck_forced && !world->player.jumping) {
+        world->player.ducking = true;
     }
     world->running_time_us += DINO_FRAME_US;
     if (world->running_time_us > DINO_CLEAR_TIME_US) {

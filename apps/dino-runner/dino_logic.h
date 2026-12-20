@@ -7,7 +7,6 @@
 #include <stdint.h>
 
 #define DINO_WIDTH           400
-#define DINO_HEIGHT          150
 #define DINO_GROUND_Y        93
 #define DINO_TREX_X          50
 #define DINO_MAX_SCORE       99999
@@ -16,10 +15,11 @@
 #define DINO_FRAME_US        16667
 #define DINO_CLEAR_TIME_US   3000000
 #define DINO_PTERO_FRAME_US  166667
+#define DINO_TREX_HEIGHT     47
 #define DINO_Q16             65536
-#define DINO_SPEED_INITIAL   (6 * DINO_Q16)
-#define DINO_SPEED_MAX       (13 * DINO_Q16)
-#define DINO_ACCELERATION    66
+#define DINO_SPEED_INITIAL   (4 * DINO_Q16)
+#define DINO_SPEED_MAX       (8 * DINO_Q16)
+#define DINO_ACCELERATION    42
 #define DINO_GRAVITY         39322
 #define DINO_DROP_VELOCITY   (-5 * DINO_Q16)
 #define DINO_MIN_JUMP_HEIGHT (-30 * DINO_Q16)
@@ -66,8 +66,9 @@ typedef struct {
     int32_t         speed, score;
     int64_t         distance, running_time_us;
     uint32_t        random_state, frame;
-    bool            cake_enabled, cake_spawned, cake_active, cake_collected, party_hat;
+    bool            cake_enabled, cake_spawned, cake_active, party_hat;
     int32_t         cake_x, cake_y;
+    bool            duck_forced;
 } dino_world_t;
 
 typedef struct {

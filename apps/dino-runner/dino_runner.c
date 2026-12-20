@@ -8,14 +8,14 @@
 #include "pictures.h"
 #include "strings.h"
 
-#define PANEL_HEIGHT             300
 #define GAME_TOP                 60
 #define FRAME_TIMER              0
+#define ACCENT_TIMER             1
 #define FRAME_INTERVAL_MS        250
-#define MAX_CATCHUP_FRAMES       12
-#define MAX_CATCHUP_US           ((int64_t)MAX_CATCHUP_FRAMES * DINO_FRAME_US)
+#define FRAMES_PER_TICK          15
+#define FROZEN_TIMER_MS          3600000
+#define GROUND_LINE_Y            (GAME_TOP + DINO_GROUND_Y + DINO_TREX_HEIGHT)
 #define HIGH_SCORE_DELAY_MS      5000
-#define CLEAN_REDRAW_INTERVAL_MS 10000
 #define SESSION_VERSION          1
 #define RECORDS_KEY              "records"
 #define MARGIN                   16
@@ -49,8 +49,8 @@ static records_view_t records_view;
 static int32_t        new_record_index;
 static bool           records_qualified, new_high, highlight, accent_done;
 static bool           records_dirty, restore_failed, storage_error;
-static int64_t        last_uptime_ms, accent_since_ms, clean_redraw_since_ms;
-static int64_t        logic_remainder_us;
+static int32_t        down_begin_screen = -1;
+static int64_t        accent_since_ms;
 
 static int32_t q16_pixels(int32_t value)
 {
@@ -142,26 +142,29 @@ static bool save_records(void)
 
 static void schedule_timer(void)
 {
-    bool waiting = screen == SCREEN_RUNNING || (screen == SCREEN_RECORDS && records_view == RECORDS_ACCENT);
-    timer_set(FRAME_TIMER, waiting ? FRAME_INTERVAL_MS : 0);
+    if (screen != SCREEN_RUNNING) {
+        timer_set(FRAME_TIMER, 0);
+        return;
+    }
+    /* A frozen run keeps the frame timer armed at a long delay: the timer set survives unload/focus. */
+    timer_set(FRAME_TIMER,
+              world.phase == DINO_PHASE_RUNNING ? FRAME_INTERVAL_MS : FROZEN_TIMER_MS);
 }
 
-static void request_running_redraw(int64_t now)
+static bool debug_run(void)
 {
-    if (now - clean_redraw_since_ms >= CLEAN_REDRAW_INTERVAL_MS) {
-        screen_redraw(HOST_REDRAW_CLEAN);
-        clean_redraw_since_ms = now;
-    } else {
-        screen_redraw(HOST_REDRAW_NO_BLINK);
-    }
+    int32_t number;
+    return app_setting_number("debug_score", 0, &number) || flag_setting("debug_win") ||
+           flag_setting("debug_cake");
 }
 
 static void finish_run(void)
 {
     int32_t old_high = records.count ? records.entries[0].score : 0;
-    new_high = world.score > old_high;
+    bool    counted = !debug_run() && !restore_failed;
+    new_high = counted && world.score > old_high;
     new_record_index = -1;
-    if (world.score > 0) {
+    if (counted && world.score > 0) {
         new_record_index = dino_records_add(&records, world.score, time_now());
     }
     records_qualified = new_record_index >= 0;
@@ -180,13 +183,11 @@ static void start_game(void)
 {
     bool debug_cake = flag_setting("debug_cake");
     dino_world_start(&world, run_seed(), initial_score(), debug_cake || birthday(), debug_cake);
+    world.duck_forced = flag_setting("debug_duck");
     screen = SCREEN_RUNNING;
     records_view = RECORDS_TABLE;
     new_record_index = -1;
     records_qualified = new_high = highlight = accent_done = false;
-    last_uptime_ms = time_uptime_ms();
-    clean_redraw_since_ms = last_uptime_ms;
-    logic_remainder_us = 0;
     if (world.phase == DINO_PHASE_VICTORY) {
         finish_run();
         return;
@@ -202,7 +203,6 @@ static void pause_game(void)
     }
     world.phase = DINO_PHASE_PAUSED;
     screen = SCREEN_PAUSED;
-    clean_redraw_since_ms = time_uptime_ms();
     schedule_timer();
     screen_redraw(HOST_REDRAW_CLEAN);
 }
@@ -214,9 +214,6 @@ static void resume_game(void)
     }
     world.phase = DINO_PHASE_RUNNING;
     screen = SCREEN_RUNNING;
-    last_uptime_ms = time_uptime_ms();
-    clean_redraw_since_ms = last_uptime_ms;
-    logic_remainder_us = 0;
     schedule_timer();
     screen_redraw(HOST_REDRAW_NO_BLINK);
 }
@@ -225,6 +222,7 @@ static void show_table(void)
 {
     records_view = RECORDS_TABLE;
     accent_done = true;
+    timer_set(ACCENT_TIMER, 0);
     schedule_timer();
     screen_redraw(HOST_REDRAW_CLEAN);
 }
@@ -235,38 +233,13 @@ static void open_records(void)
     if (new_high && records_qualified && !accent_done) {
         records_view = RECORDS_ACCENT;
         accent_since_ms = time_uptime_ms();
+        timer_set(ACCENT_TIMER, HIGH_SCORE_DELAY_MS);
     } else {
         records_view = RECORDS_TABLE;
         accent_done = true;
     }
     schedule_timer();
     screen_redraw(HOST_REDRAW_CLEAN);
-}
-
-static void advance_world(int64_t now)
-{
-    int64_t elapsed = (now - last_uptime_ms) * 1000;
-    last_uptime_ms = now;
-    if (elapsed <= 0) {
-        return;
-    }
-    if (elapsed > MAX_CATCHUP_US) {
-        elapsed = MAX_CATCHUP_US;
-    }
-    logic_remainder_us += elapsed;
-    while (logic_remainder_us >= DINO_FRAME_US && screen == SCREEN_RUNNING &&
-           world.phase == DINO_PHASE_RUNNING) {
-        dino_world_step(&world);
-        logic_remainder_us -= DINO_FRAME_US;
-        if (world.phase != DINO_PHASE_RUNNING) {
-            logic_remainder_us = 0;
-            finish_run();
-            break;
-        }
-    }
-    if (screen != SCREEN_RUNNING) {
-        logic_remainder_us = 0;
-    }
 }
 
 void app_on_load(void)
@@ -277,25 +250,31 @@ void app_on_load(void)
     records_view = RECORDS_TABLE;
     new_record_index = -1;
     records_qualified = new_high = highlight = accent_done = false;
-    logic_remainder_us = 0;
 }
 
 void app_on_focus(void)
 {
     dino_session_t saved;
-    last_uptime_ms = time_uptime_ms();
-    clean_redraw_since_ms = last_uptime_ms;
-    logic_remainder_us = 0;
-    if (app_session_load(&saved, sizeof saved) && saved.version == SESSION_VERSION) {
+    if (app_session_load(&saved, sizeof saved) && saved.version == SESSION_VERSION &&
+        saved.screen >= SCREEN_WAITING && saved.screen <= SCREEN_VICTORY &&
+        saved.world.phase >= DINO_PHASE_WAITING && saved.world.phase <= DINO_PHASE_VICTORY &&
+        saved.world.obstacle_count >= 0 && saved.world.obstacle_count <= DINO_MAX_OBSTACLES &&
+        saved.world.history_count >= 0 && saved.world.history_count <= 2) {
         world = saved.world;
         screen = (screen_t)saved.screen;
+        if (screen == SCREEN_RUNNING) {
+            /* A run that was going comes back frozen on its last frame; OK moves it again. */
+            world.phase = DINO_PHASE_PAUSED;
+        }
         records_view = (records_view_t)saved.records_view;
         new_record_index = saved.new_record_index;
         records_qualified = saved.qualified != 0;
         new_high = saved.new_high != 0;
         highlight = saved.highlight != 0;
         accent_done = saved.accent_done != 0;
-        accent_since_ms = last_uptime_ms;
+        if (screen == SCREEN_RECORDS && records_view == RECORDS_ACCENT) {
+            timer_set(ACCENT_TIMER, HIGH_SCORE_DELAY_MS);
+        }
     } else {
         dino_world_init(&world, run_seed());
         screen = SCREEN_WAITING;
@@ -332,46 +311,51 @@ void app_on_terminate(void)
     save_records();
 }
 
-void app_on_settings(void)
-{
-    last_uptime_ms = time_uptime_ms();
-}
-
 void app_on_button(int32_t event)
 {
     switch (event) {
     case BTN_UP_KEYDOWN:
         if (screen == SCREEN_WAITING) {
             start_game();
-        }
-        if (screen == SCREEN_RUNNING) {
+        } else if (screen == SCREEN_RUNNING) {
             dino_player_jump(&world);
-            screen_redraw(HOST_REDRAW_NO_BLINK);
         }
         break;
     case BTN_UP_KEYUP:
         if (screen == SCREEN_RUNNING) {
             dino_player_jump_end(&world);
-            screen_redraw(HOST_REDRAW_NO_BLINK);
         }
         break;
     case BTN_DOWN_KEYDOWN:
+        down_begin_screen = screen;
         if (screen == SCREEN_RUNNING) {
             dino_player_down(&world);
-            screen_redraw(HOST_REDRAW_NO_BLINK);
         }
         break;
     case BTN_DOWN_KEYUP:
         if (screen == SCREEN_RUNNING) {
             dino_player_up(&world);
-            screen_redraw(HOST_REDRAW_NO_BLINK);
         }
         break;
     case BTN_DOWN_PRESSED:
-        if (screen == SCREEN_WAITING || screen == SCREEN_GAME_OVER || screen == SCREEN_VICTORY) {
+        if (down_begin_screen != (int32_t)screen) {
+            down_begin_screen = -1;
+            break;
+        }
+        down_begin_screen = -1;
+        switch (screen) {
+        case SCREEN_WAITING:
+        case SCREEN_GAME_OVER:
+        case SCREEN_VICTORY:
             open_records();
-        } else if (screen == SCREEN_RECORDS && records_view == RECORDS_ACCENT) {
-            show_table();
+            break;
+        case SCREEN_RECORDS:
+            if (records_view == RECORDS_ACCENT) {
+                show_table();
+            }
+            break;
+        default:
+            break;
         }
         break;
     case BTN_OK_PRESSED:
@@ -383,7 +367,13 @@ void app_on_button(int32_t event)
             start_game();
             break;
         case SCREEN_RUNNING:
-            pause_game();
+            if (world.phase == DINO_PHASE_PAUSED) {
+                world.phase = DINO_PHASE_RUNNING;
+                schedule_timer();
+                screen_redraw(HOST_REDRAW_NO_BLINK);
+            } else {
+                pause_game();
+            }
             break;
         case SCREEN_PAUSED:
             resume_game();
@@ -397,38 +387,62 @@ void app_on_button(int32_t event)
 
 void app_on_timer(int32_t id)
 {
+    if (id == ACCENT_TIMER) {
+        int64_t elapsed = time_uptime_ms() - accent_since_ms;
+        if (screen == SCREEN_RECORDS && records_view == RECORDS_ACCENT) {
+            if (elapsed >= HIGH_SCORE_DELAY_MS) {
+                show_table();
+            } else {
+                timer_set(ACCENT_TIMER, HIGH_SCORE_DELAY_MS - elapsed);
+            }
+        }
+        return;
+    }
     if (id != FRAME_TIMER) {
         return;
     }
-    int64_t now = time_uptime_ms();
-    if (screen == SCREEN_RUNNING) {
-        advance_world(now);
+    if (screen != SCREEN_RUNNING) {
+        return;
     }
-    if (screen == SCREEN_RECORDS && records_view == RECORDS_ACCENT &&
-        now - accent_since_ms >= HIGH_SCORE_DELAY_MS) {
-        show_table();
+    if (world.phase != DINO_PHASE_RUNNING) {
+        timer_set(FRAME_TIMER, FROZEN_TIMER_MS);
+        return;
+    }
+    for (int32_t i = 0; i < FRAMES_PER_TICK; i++) {
+        dino_world_step(&world);
+        if (world.phase != DINO_PHASE_RUNNING) {
+            finish_run();
+            break;
+        }
     }
     schedule_timer();
     if (screen == SCREEN_RUNNING) {
-        request_running_redraw(now);
+        screen_redraw(HOST_REDRAW_NO_BLINK);
     }
 }
 
-static void format_score(char *buffer, int32_t size, int32_t score)
+static void format_hi(char *buffer, int32_t size)
 {
     app_text_t text;
     app_text_start(&text, buffer, size);
     app_text_add(&text, app_string(STR_HI));
     app_text_add(&text, " ");
     app_text_add_padded(&text, records.count ? records.entries[0].score : 0, 5);
-    app_text_add(&text, "  ");
+}
+
+static void format_current(char *buffer, int32_t size, int32_t score)
+{
+    app_text_t text;
+    app_text_start(&text, buffer, size);
     app_text_add_padded(&text, score, 5);
 }
 
 static void draw_score(void)
 {
-    char line[32];
-    format_score(line, sizeof line, world.score);
+    char line[16];
+    format_hi(line, sizeof line);
+    app_draw_text(MARGIN, 10, HOST_FONT_SMALL | HOST_FONT_TABULAR, line);
+    format_current(line, sizeof line, world.score);
     app_draw_right(DINO_WIDTH - MARGIN, 10, HOST_FONT_SMALL | HOST_FONT_TABULAR, line);
 }
 
@@ -480,14 +494,21 @@ static void draw_dino(void)
     }
     gfx_draw_picture(DINO_TREX_X, y, picture, 1);
     if (world.party_hat) {
-        gfx_draw_picture(DINO_TREX_X + 10, y - 12, PICTURE_HAT, 1);
+        int32_t hat_x = DINO_TREX_X + 19, hat_y = y - 12;
+        if (world.player.ducking) {
+            hat_x = DINO_TREX_X + 36;
+            hat_y = y + 6;
+        } else if (world.phase == DINO_PHASE_CRASHED) {
+            hat_y = y - 10;
+        }
+        gfx_draw_picture(hat_x, hat_y, PICTURE_HAT, 1);
     }
 }
 
 static void draw_world(void)
 {
-    gfx_draw_line(0, GAME_TOP + 127, DINO_WIDTH - 1, GAME_TOP + 127);
-    gfx_draw_picture(285, GAME_TOP + 15, PICTURE_CLOUD, 1);
+    gfx_draw_line(0, GROUND_LINE_Y, DINO_WIDTH - 1, GROUND_LINE_Y);
+    gfx_draw_picture(330, GAME_TOP + 6, PICTURE_CLOUD, 1);
     draw_obstacles();
     if (world.cake_active) {
         gfx_draw_picture(world.cake_x, GAME_TOP + world.cake_y, PICTURE_CAKE, 1);
@@ -500,9 +521,9 @@ static void draw_centered(int32_t y, int32_t font, const char *text)
     app_draw_centered(DINO_WIDTH / 2, y, font, text);
 }
 
-static void draw_restart(void)
+static void draw_restart(int32_t y)
 {
-    gfx_draw_picture((DINO_WIDTH - 36) / 2, 120, PICTURE_RESTART, 1);
+    gfx_draw_picture((DINO_WIDTH - 36) / 2, y, PICTURE_RESTART, 1);
 }
 
 static void draw_game(void)
@@ -522,13 +543,13 @@ static void draw_game(void)
         break;
     case SCREEN_GAME_OVER:
         draw_centered(75, HOST_FONT_MEDIUM, app_string(STR_GAME_OVER));
-        draw_restart();
+        draw_restart(120);
         draw_centered(250, HOST_FONT_SMALL, app_string(STR_RESTART));
         break;
     case SCREEN_VICTORY:
-        draw_centered(70, HOST_FONT_MEDIUM, app_string(STR_VICTORY));
-        draw_centered(105, HOST_FONT_SMALL, app_string(STR_VICTORY_SCORE));
-        draw_restart();
+        draw_centered(60, HOST_FONT_MEDIUM, app_string(STR_VICTORY));
+        draw_centered(100, HOST_FONT_SMALL, app_string(STR_VICTORY_SCORE));
+        draw_restart(128);
         draw_centered(250, HOST_FONT_SMALL, app_string(STR_RESTART));
         break;
     default:
@@ -552,12 +573,38 @@ static void format_date(char *buffer, int32_t size, int64_t at)
     app_text_add_padded(&text, parts.day, 2);
 }
 
-static void draw_record_row(int32_t index, int32_t y)
+typedef struct {
+    int32_t place, score, date;
+    int32_t box_x, box_width;
+} records_layout_t;
+
+static records_layout_t records_layout(void)
+{
+    records_layout_t layout;
+    int32_t          gap = 24;
+    int32_t          place = app_text_width(HOST_FONT_SMALL, "5.");
+    int32_t          score = app_text_width(HOST_FONT_SMALL | HOST_FONT_TABULAR, "00000");
+    int32_t          date = app_text_width(HOST_FONT_SMALL, "2026-12-20");
+    int32_t          unknown = app_text_width(HOST_FONT_SMALL, app_string(STR_UNKNOWN_DATE));
+    int32_t          total;
+    if (unknown > date) {
+        date = unknown;
+    }
+    total = place + gap + score + gap + date;
+    layout.place = (DINO_WIDTH - total) / 2;
+    layout.score = layout.place + place + gap;
+    layout.date = layout.score + score + gap;
+    layout.box_x = layout.place - 8;
+    layout.box_width = total + 16;
+    return layout;
+}
+
+static void draw_record_row(int32_t index, int32_t y, const records_layout_t *layout)
 {
     bool filled = index == new_record_index && highlight;
     if (filled) {
         gfx_set_color(HOST_INK);
-        gfx_draw_rect(MARGIN, y - 4, DINO_WIDTH - 2 * MARGIN, 26, HOST_RECT_FILLED);
+        gfx_draw_rect(layout->box_x, y - 4, layout->box_width, 26, HOST_RECT_FILLED);
         gfx_set_color(HOST_PAPER);
     } else {
         gfx_set_color(HOST_INK);
@@ -576,9 +623,9 @@ static void draw_record_row(int32_t index, int32_t y)
         app_text_start(&text, date, sizeof date);
         app_text_add(&text, app_string(STR_UNKNOWN_DATE));
     }
-    app_draw_text(MARGIN + 4, y, HOST_FONT_SMALL, place);
-    app_draw_text(72, y, HOST_FONT_SMALL | HOST_FONT_TABULAR, score);
-    app_draw_text(164, y, HOST_FONT_SMALL, date);
+    app_draw_text(layout->place, y, HOST_FONT_SMALL, place);
+    app_draw_text(layout->score, y, HOST_FONT_SMALL | HOST_FONT_TABULAR, score);
+    app_draw_text(layout->date, y, HOST_FONT_SMALL, date);
     gfx_set_color(HOST_INK);
 }
 
@@ -594,9 +641,12 @@ static void draw_records(void)
         draw_centered(125, HOST_FONT_LARGE | HOST_FONT_TABULAR, score);
         draw_centered(250, HOST_FONT_SMALL, app_string(STR_NEW_GAME));
     } else {
-        draw_centered(52, HOST_FONT_SMALL, app_string(STR_TABLE_HEADER));
+        records_layout_t layout = records_layout();
+        app_draw_text(layout.place, 52, HOST_FONT_SMALL, app_string(STR_TABLE_PLACE));
+        app_draw_text(layout.score, 52, HOST_FONT_SMALL, app_string(STR_TABLE_SCORE));
+        app_draw_text(layout.date, 52, HOST_FONT_SMALL, app_string(STR_TABLE_DATE));
         for (int32_t i = 0; i < DINO_RECORDS_MAX; i++) {
-            draw_record_row(i, 82 + i * 32);
+            draw_record_row(i, 82 + i * 32, &layout);
         }
         if (storage_error) {
             draw_centered(242, HOST_FONT_SMALL, app_string(STR_STORAGE_ERROR));

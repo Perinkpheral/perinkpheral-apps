@@ -107,9 +107,9 @@ static void test_generation(void)
     }
 
     dino_world_start(&a, 123, 0, false, false);
-    a.speed = 8 * DINO_Q16;
+    a.speed = 6 * DINO_Q16;
     assert(!add_obstacle(&a, DINO_OBSTACLE_PTERO));
-    a.speed = 8 * DINO_Q16 + DINO_Q16 / 2;
+    a.speed = 6 * DINO_Q16 + DINO_Q16 / 2;
     assert(add_obstacle(&a, DINO_OBSTACLE_PTERO));
     assert(a.obstacles[0].size == 1);
     assert(a.obstacles[0].speed_offset == 52429 || a.obstacles[0].speed_offset == -52429);
@@ -125,6 +125,7 @@ static void test_score_speed_and_victory(void)
 {
     assert(dino_score_for_distance(0) == 0);
     assert(dino_score_for_distance(19 * DINO_Q16) == 0);
+    assert(dino_score_for_distance(19 * DINO_Q16 + DINO_Q16 / 4) == 0);
     assert(dino_score_for_distance(20 * DINO_Q16) == 1);
     assert(dino_score_for_distance(60 * DINO_Q16) == 2);
     assert(dino_score_for_distance(100 * DINO_Q16) == 3);
@@ -177,12 +178,12 @@ static void test_cake(void)
     for (int32_t i = 0; i < 100 && world.cake_active; i++) {
         dino_world_step(&world);
     }
-    assert(world.cake_collected && world.party_hat && !world.cake_active);
+    assert(world.party_hat && !world.cake_active);
 
     dino_world_start(&world, 9, 0, true, true);
     world.cake_x = -DINO_CAKE_WIDTH;
     dino_world_step(&world);
-    assert(!world.cake_active && !world.cake_collected && !world.party_hat);
+    assert(!world.cake_active && !world.party_hat);
 }
 
 int main(void)
