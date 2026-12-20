@@ -1,0 +1,15 @@
+{
+  "app": "apps/trex-runner",
+  "at": 1795262400,
+  "tz": "UTC",
+  "serial": true,
+  "store": {
+    "seed": "123",
+    "debug_score": "690"
+  },
+  "steps": [
+    "press 2",
+    "wait 4",
+    "shot night"
+  ]
+}

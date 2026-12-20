@@ -204,45 +204,6 @@
       }
     },
     {
-      "name": "dino-runner",
-      "title": "Dino Runner",
-      "version": "0.2.0",
-      "abi": 3,
-      "files": [
-        {
-          "name": "app.wasm",
-          "size": 16496,
-          "sha256": "c95c265211a21eb554bd7ba4802c0142d416af2d4ca955128976434706c8b7b9"
-        },
-        {
-          "name": "strings.ru",
-          "size": 213,
-          "sha256": "779107ffa7656bd391abec2e598b9cdb50d8855dd694f430f7ae33fa003f63e8"
-        },
-        {
-          "name": "manifest.json",
-          "size": 1108,
-          "sha256": "194d2ed471a24cd1217b0c2692dd69b3d922d92a0578d0142227681eea83cf86"
-        }
-      ],
-      "author": "Perinkpheral",
-      "firmware": "0.2.0",
-      "icon": [
-        "...........",
-        "....##.....",
-        "...####....",
-        "....##.....",
-        "..######...",
-        ".###..###..",
-        ".##....##..",
-        ".##.##.##..",
-        "..######...",
-        "...####....",
-        "..........."
-      ],
-      "description": "Endless runner for the E-Ink panel"
-    },
-    {
       "name": "donut",
       "title": "donut.c",
       "version": "0.2.3",
@@ -1184,6 +1145,45 @@
           "description": "\u041e\u0431\u0440\u0430\u0442\u043d\u044b\u0439 \u043e\u0442\u0441\u0447\u0451\u0442"
         }
       }
+    },
+    {
+      "name": "trex-runner",
+      "title": "T-Rex Runner",
+      "version": "0.2.0",
+      "abi": 3,
+      "files": [
+        {
+          "name": "app.wasm",
+          "size": 19640,
+          "sha256": "c9a263164d9cbd2da0f69a344642442d85613a2cd11d7aee075be337b0438069"
+        },
+        {
+          "name": "strings.ru",
+          "size": 228,
+          "sha256": "962d3302ab5b36c02028fa268e22954fbb8ed7637d27f70b1012b0aeec3ea06f"
+        },
+        {
+          "name": "manifest.json",
+          "size": 1109,
+          "sha256": "8be7fc0c28f5fb65c7599d6d694c8f2f58f6290db9df1aa43348c73e5878df8d"
+        }
+      ],
+      "author": "Perinkpheral",
+      "firmware": "0.2.0",
+      "icon": [
+        "...........",
+        "....##.....",
+        "...####....",
+        "....##.....",
+        "..######...",
+        ".###..###..",
+        ".##....##..",
+        ".##.##.##..",
+        "..######...",
+        "...####....",
+        "..........."
+      ],
+      "description": "Endless runner for the E-Ink panel"
     },
     {
       "name": "weather",
